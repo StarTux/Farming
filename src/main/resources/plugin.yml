@@ -1,0 +1,32 @@
+main: com.cavetale.farming.FarmingPlugin
+name: Farming
+
+version: ${version}
+api-version: '26.3'
+
+author: StarTux
+website: https://github.com/StarTux/Farming
+description: Crops, fruit trees and seasons
+
+depend:
+- Core
+- Mytems
+- WorldMarker
+
+softdepend:
+- Connect
+
+commands:
+
+  farming:
+    aliases: []
+    description: Farming admin commands
+    permission: farming.farming
+    usage: |-
+      /farming
+
+permissions:
+
+  farming.farming:
+    description: Use /farming
+    default: op

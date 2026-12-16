@@ -3,8 +3,8 @@
 These notes record the evidence and design decisions behind the first realism
 pass. Keep the original estimates when balancing changes so we can tell why a
 crop differs from its real counterpart. For current settings, follow the mapping
-from [PlantVariety](../src/main/java/com/cavetale/mytems/farming/PlantVariety.java)
-to [PlantRulePresets](../src/main/java/com/cavetale/mytems/farming/PlantRulePresets.java).
+from [PlantVariety](../src/main/java/com/cavetale/farming/PlantVariety.java)
+to [PlantRulePresets](../src/main/java/com/cavetale/farming/PlantRulePresets.java).
 
 See the [balance review](farming-balance.md) for seasonal availability,
 watering effort and simulated daily visits.
