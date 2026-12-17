@@ -256,7 +256,16 @@ public final class FruitTree implements PlantBehavior, PlantSegments.Grower {
         if (!(soil.getBlockData() instanceof Farmland)) return;
         final boolean thirsty = wateringDays(root, now) > 0
             && PlantWater.timeUntilDry(soil.getBlockData(), root.getTag(), WATERING_DAYS, now).isZero();
-        displays.showSaplingCondition(root, thirsty ? PlantCondition.THIRSTY : PlantCondition.HEALTHY);
+        showCondition(root, thirsty ? PlantCondition.THIRSTY : PlantCondition.HEALTHY);
+    }
+
+    /** Only seeds and saplings have a display that can show a condition. */
+    @Override
+    public boolean showCondition(final PlacedBlock root, final PlantCondition condition) {
+        if (!(root.block().getBlockData() instanceof Farmland) || FarmingKeys.AGE.getInt(root.getTag(), 0) >= FIRST_LOG_DAY) {
+            return false;
+        }
+        return displays.showSaplingCondition(root, condition);
     }
 
     /** Seeds and saplings drink while they grow in season, like crops. */

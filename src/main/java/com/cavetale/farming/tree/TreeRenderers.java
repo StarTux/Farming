@@ -93,21 +93,24 @@ final class TreeRenderers {
     }
 
     /** Item display saplings show the whole condition. Block display saplings can only droop. */
-    void showSaplingCondition(final PlacedBlock placement, final PlantCondition condition) {
+    boolean showSaplingCondition(final PlacedBlock placement, final PlantCondition condition) {
         final Block soil = placement.block();
         if (!variety.getSaplingModels().isEmpty()) {
             final Location location = displayLocation(soil, true);
-            placements().getRenderers().findItemDisplays(soil, location, ignored -> false).forEach(condition::apply);
-            return;
+            final List<ItemDisplay> displays = placements().getRenderers().findItemDisplays(soil, location, ignored -> false);
+            displays.forEach(condition::apply);
+            return !displays.isEmpty();
         }
         final Location location = soil.getLocation().add(0.0, 15.0 / 16.0, 0.0);
-        for (final BlockDisplay display : placements().getRenderers().findNearby(soil, location, BlockDisplay.class, ignored -> false)) {
+        final List<BlockDisplay> displays = placements().getRenderers().findNearby(soil, location, BlockDisplay.class, ignored -> false);
+        for (final BlockDisplay display : displays) {
             final Transformation transformation = display.getTransformation();
             if (transformation.getScale().y == condition.getHeightFactor()) continue;
             // A block display grows from its lower corner, so its base stays put.
             transformation.getScale().set(1.0f, condition.getHeightFactor(), 1.0f);
             display.setTransformation(transformation);
         }
+        return !displays.isEmpty();
     }
 
     void reconcileDisplay(final PlacedBlock placement, final ItemStack item, final boolean sapling) {

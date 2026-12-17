@@ -35,6 +35,11 @@ public interface PlantBehavior extends BlockBehavior.Ticking {
         return 0;
     }
 
-    /** Show on the plant whether something is wrong. Call with the root placement. */
+    /** Work out whether something is wrong and show it. Call with the root placement. */
     default void refreshCondition(PlacedBlock root, Instant now) { }
+
+    /** Show a condition on the plant until the next refresh. Return false if it cannot show any. */
+    default boolean showCondition(PlacedBlock root, PlantCondition condition) {
+        return false;
+    }
 }

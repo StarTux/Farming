@@ -200,6 +200,7 @@ public final class FarmingTest {
             PlantVariety.CAVENDISH_BANANA, PlantModel.CAVENDISH_BANANA_SAPLING,
             PlantVariety.EUREKA_LEMON, PlantModel.EUREKA_LEMON_SAPLING,
             PlantVariety.GIANT_COCONUT, PlantModel.GIANT_COCONUT_SAPLING,
+            PlantVariety.PICUAL_OLIVE, PlantModel.PICUAL_OLIVE_0,
             PlantVariety.PLANTAIN, PlantModel.PLAINTAIN_0,
             PlantVariety.SIMCA_PLUM, PlantModel.SIMCA_PLUM_SAPLING);
         for (PlantVariety variety : PlantVariety.values()) {

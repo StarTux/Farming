@@ -108,13 +108,19 @@ public final class CropBlock implements PlantBehavior, BlockBehavior.Rendered {
 
     @Override
     public void refreshCondition(final PlacedBlock root, final Instant now) {
-        final ItemDisplay display = root.getCustomData(ItemDisplay.class);
-        if (display == null || !display.isValid()) return;
         final int wateringDays = wateringDays(root, now);
         // Thirsty means neither water left nor any stored in the soil.
         final boolean thirsty = wateringDays > 0
             && PlantWater.timeUntilDry(root.block().getBlockData(), root.getTag(), wateringDays, now).isZero();
-        (thirsty ? PlantCondition.THIRSTY : PlantCondition.HEALTHY).apply(display);
+        showCondition(root, thirsty ? PlantCondition.THIRSTY : PlantCondition.HEALTHY);
+    }
+
+    @Override
+    public boolean showCondition(final PlacedBlock root, final PlantCondition condition) {
+        final ItemDisplay display = root.getCustomData(ItemDisplay.class);
+        if (display == null || !display.isValid()) return false;
+        condition.apply(display);
+        return true;
     }
 
     @Override
