@@ -28,6 +28,7 @@ import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
 import org.bukkit.Tag;
+import org.bukkit.attribute.Attribute;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.entity.ArmorStand;
@@ -64,6 +65,8 @@ public final class CropPests {
     static final double SPREAD_CHANCE = 0.2;
     static final double CARRIER_CHANCE = 0.25;
     static final double DAMAGE_CHANCE = 0.5;
+    /** Pesticide leaves a collectible Bug, otherwise the bug flees as a silverfish. */
+    static final double BUG_DROP_CHANCE = 0.1;
     static final int FIELD_RADIUS = 3;
     static final int COMPANION_RADIUS = 2;
     static final int GUARD_RADIUS = 12;
@@ -75,6 +78,10 @@ public final class CropPests {
     static final int SUNNY_SKY_LIGHT = 14;
     static final int SHADE_SKY_LIGHT = 13;
     static final long FLEE_TICKS = 600L;
+    /** Scale attribute of the silverfish released by bugs. */
+    static final double SILVERFISH_SCALE = 0.5;
+    /** Scale attribute of the rabbit flushed from its burrow. */
+    static final double RABBIT_SCALE = 0.5;
     private static final Set<CropGroup> ALLIUMS = EnumSet.of(CropGroup.ONION, CropGroup.GARLIC, CropGroup.LEEK);
     /** Game rules, loosely based on gardening advice. Only onions against carrot fly hold up in trials. */
     private static final Map<CropGroup, Set<CropGroup>> BUG_COMPANIONS = Map.of(
@@ -372,7 +379,7 @@ public final class CropPests {
         FarmingKeys.PEST_INCIDENT.setString(root.getTag(), Pest.CROWS.getKey());
         root.save();
         final Location location = soil.getLocation().add(0.5, 1.5, 0.5);
-        soil.getWorld().dropItem(location, new ItemStack(Material.FEATHER));
+        soil.getWorld().dropItem(location, Mytems.CROW_FEATHER.createItemStack());
         soil.getWorld().playSound(location, Sound.ENTITY_PARROT_AMBIENT, SoundCategory.NEUTRAL, 1.5f, 0.5f);
         plant.refreshCondition(root, Instant.now());
         return true;
@@ -421,12 +428,13 @@ public final class CropPests {
         farming().getWeed().sprout(options.get(ThreadLocalRandom.current().nextInt(options.size())), now);
     }
 
-    /** Bugs eat a harvest and leave as a silverfish. */
+    /** Bugs leave as a silverfish, after a harvest or a spray. */
     static void releaseBug(final Block soil) {
         final Location location = soil.getLocation().add(0.5, 1.2, 0.5);
         final Silverfish silverfish = soil.getWorld().spawn(location, Silverfish.class, entity -> {
                 entity.setPersistent(false);
                 entity.setRemoveWhenFarAway(true);
+                entity.getAttribute(Attribute.SCALE).setBaseValue(SILVERFISH_SCALE);
             });
         despawnLater(silverfish);
         soil.getWorld().playSound(location, Sound.ENTITY_SILVERFISH_AMBIENT, SoundCategory.HOSTILE, 1f, 1.2f);
@@ -439,6 +447,7 @@ public final class CropPests {
                 entity.setPersistent(false);
                 entity.setRemoveWhenFarAway(true);
                 if (entity.getRabbitType() == Rabbit.Type.THE_KILLER_BUNNY) entity.setRabbitType(Rabbit.Type.BROWN);
+                entity.getAttribute(Attribute.SCALE).setBaseValue(RABBIT_SCALE);
             });
         despawnLater(rabbit);
         soil.getWorld().playSound(location, Sound.ENTITY_RABBIT_JUMP, SoundCategory.NEUTRAL, 1f, 1f);
@@ -486,7 +495,11 @@ public final class CropPests {
         switch (cures) {
         case BUGS -> {
             setPest(root, null);
-            releaseBug(soil);
+            if (ThreadLocalRandom.current().nextDouble() < BUG_DROP_CHANCE) {
+                soil.getWorld().dropItem(location, Mytems.BUG.createItemStack());
+            } else {
+                releaseBug(soil);
+            }
             soil.getWorld().playSound(location, Sound.BLOCK_FIRE_EXTINGUISH, SoundCategory.PLAYERS, 0.4f, 1.6f);
         }
         case FUNGUS -> {

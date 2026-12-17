@@ -46,8 +46,9 @@ Teaches crop mixing.
   [Arizona](https://extension.arizona.edu/sites/default/files/attachment/VegetablePests.pdf)).
 - **Spread:** to neighbors of the same crop group.
 - **Damage:** eats the next harvest. The lost harvest releases a silverfish.
-- **Cure:** pesticide, which releases the bug as a silverfish too. Released
-  animals despawn after 30 seconds.
+- **Cure:** pesticide. One time in ten the sprayed bug drops as a Bug item,
+  a collectible. Otherwise it flees as a silverfish. Released animals
+  despawn after 30 seconds.
 - **Look:** chewed leaves and a small bug display on the plant.
 - **Companions:** onions protect carrots. In trials, four rows of onions per
   row of carrots reduced carrot fly
@@ -125,7 +126,8 @@ Teach prompt picking.
   scarecrow, so the check stays cheap.
 - **Damage:** takes the ripe harvest. It does not count as a pick. Single
   harvest crops lose a stage instead of disappearing.
-- **Evidence:** a feather drops where the fruit was and a caw plays nearby.
+- **Evidence:** a Crow Feather drops where the fruit was and a caw plays
+  nearby. The feather is meant as a collectible too.
   Green Thumb reports the theft until the plant next ripens or is picked.
 - **Targets:** grains, corn, berries, grapes, strawberries.
 
@@ -159,8 +161,8 @@ first. Trees come later.
 ## Items and art
 
 Mytems owns the items. `PESTICIDE` and `FUNGICIDE` are `PlantSpray`s with
-eight uses, and `WITHERED_CLIPPINGS` is a plain item. Their textures are
-placeholders, and nothing sells or crafts them yet.
+eight uses. `WITHERED_CLIPPINGS`, `CROW_FEATHER` and `BUG` are plain items. Their
+textures are placeholders, and nothing sells or crafts them yet.
 
 The resource pack bakes three damage variants of every crop texture:
 mildew, chewed and nibbled. A hand-drawn `<model>_<variant>.png` next to
@@ -168,8 +170,9 @@ the crop texture replaces the generated one. The display selects a variant
 by the first custom model data string, next to the tint color.
 
 `PestModel` lists the bug, the burrow and three weed stages. Until
-`src/farming/pest/farming_<name>.png` exists, the pack shows a vanilla
-model instead. Weeds use a plain cross model, the bug a flat item.
+`src/farming/pest/farming_<name>.png` exists, the pack shows the fallback
+model instead. The bug marker falls back to the Bug item's model, so one
+texture serves both. Weeds use a plain cross model.
 
 ## Testing
 
@@ -182,5 +185,5 @@ optional variant to preview the textures.
 
 - Rates and thresholds. These belong in a balance simulation.
 - Whether trees get problems, and whether birds take orchard fruit.
-- What the bug and the withered clippings are good for.
+- What the Bug, the withered clippings and the crow feather are good for.
 - Where players get sprays.

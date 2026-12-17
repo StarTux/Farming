@@ -11,12 +11,13 @@ import org.bukkit.inventory.ItemStack;
 
 /**
  * Resource-pack models for pest markers and weeds. Until their
- * textures exist, the pack shows the vanilla fallback model.
+ * textures exist, the pack shows the fallback model. The bug marker
+ * shares the model of the Bug item.
  */
 @Getter
 @RequiredArgsConstructor
 public enum PestModel {
-    BUG("minecraft:item/silverfish_spawn_egg", false),
+    BUG("mytems:item/bug", false),
     BURROW("minecraft:block/coarse_dirt", false),
     WEED_0("minecraft:block/short_dry_grass", true),
     WEED_1("minecraft:block/tall_dry_grass", true),
