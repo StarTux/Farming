@@ -40,6 +40,11 @@ public interface PlantBehavior extends BlockBehavior.Ticking {
 
     /** Show a condition on the plant until the next refresh. Return false if it cannot show any. */
     default boolean showCondition(PlacedBlock root, PlantCondition condition) {
+        return showCondition(root, condition, PlantVariant.NORMAL);
+    }
+
+    /** Show a condition and texture variant until the next refresh. Plants without variants ignore them. */
+    default boolean showCondition(PlacedBlock root, PlantCondition condition, PlantVariant variant) {
         return false;
     }
 }

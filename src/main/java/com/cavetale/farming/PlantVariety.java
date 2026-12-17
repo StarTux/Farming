@@ -3,17 +3,21 @@ package com.cavetale.farming;
 import com.cavetale.farming.crop.CropRules;
 import com.cavetale.farming.fruiting.BlueshellBanana;
 import com.cavetale.farming.fruiting.CandyGrape;
+import com.cavetale.farming.fruiting.FalsePickle;
 import com.cavetale.farming.fruiting.FruitingRequirement;
 import com.cavetale.farming.fruiting.SunsetTea;
 import com.cavetale.farming.fruiting.TurboCoffee;
+import com.cavetale.farming.pest.Pest;
 import com.cavetale.farming.segment.GlowBerryRules;
 import com.cavetale.farming.segment.SeaweedRules;
 import com.cavetale.farming.tree.FruitTreeRules;
 import com.cavetale.mytems.Mytems;
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import lombok.Getter;
 import static com.cavetale.core.util.CamelCase.toCamelCase;
 
@@ -72,7 +76,7 @@ public enum PlantVariety {
          PlantModel.ETHEREAL_CHORUS_FRUIT_6, PlantModel.ETHEREAL_CHORUS_FRUIT_7),
     EUREKA_LEMON(CropGroup.LEMON, Mytems.EUREKA_LEMON, Mytems.EUREKA_LEMON_SEEDS, PlantRulePresets.LEMON,
          PlantModel.EUREKA_LEMON_SAPLING),
-    FALSE_PICKLE(CropGroup.CUCUMBER, Mytems.FALSE_PICKLE, Mytems.FALSE_PICKLE_SEEDS, PlantRulePresets.FALSE_PICKLE,
+    FALSE_PICKLE(CropGroup.CUCUMBER, Mytems.FALSE_PICKLE, Mytems.FALSE_PICKLE_SEEDS, PlantRulePresets.FALSE_PICKLE, new FalsePickle(),
          PlantModel.FALSE_PICKLE_0, PlantModel.FALSE_PICKLE_1, PlantModel.FALSE_PICKLE_2,
          PlantModel.FALSE_PICKLE_3),
     FLY_AGARIC_MUSHROOM(CropGroup.MUSHROOM, Mytems.FLY_AGARIC_MUSHROOM, Mytems.FLY_AGARIC_MUSHROOM_SPORES, PlantRulePresets.FLY_AGARIC_MUSHROOM,
@@ -292,6 +296,15 @@ public enum PlantVariety {
 
     public static PlantVariety ofPlantingItem(final Mytems item) {
         return BY_PLANTING_ITEM.get(item);
+    }
+
+    /** The pests of the crop group, minus those the variety is immune to. */
+    public Set<Pest> getPests() {
+        final Set<Pest> pests = cropGroup.getPests();
+        if (!(fruiting instanceof FalsePickle) || !pests.contains(Pest.WITHERING)) return pests;
+        final Set<Pest> result = EnumSet.copyOf(pests);
+        result.remove(Pest.WITHERING);
+        return result;
     }
 
     public String getDisplayName() {

@@ -1,16 +1,21 @@
 package com.cavetale.farming;
 
 import com.cavetale.core.event.block.PlayerBlockAbilityQuery;
+import com.cavetale.farming.pest.Weed;
 import com.cavetale.mytems.Mytem;
 import com.cavetale.mytems.Mytems;
+import com.cavetale.mytems.block.PlacedBlock;
 import java.time.Instant;
+import java.util.Locale;
 import java.util.Objects;
+import java.util.stream.Collectors;
 import lombok.Getter;
 import net.kyori.adventure.text.Component;
 import org.bukkit.GameMode;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
 import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Event;
 import org.bukkit.event.player.PlayerInteractEvent;
@@ -42,6 +47,12 @@ public final class PlantingItem implements Mytem {
         final PlantLore lore = new PlantLore(displayName);
         variety.getRules().addLore(lore);
         variety.getFruiting().addLore(lore);
+        if (!variety.getPests().isEmpty()) {
+            lore.section();
+            lore.paragraph("Watch out for " + variety.getPests().stream()
+                           .map(pest -> pest.getDisplayName().toLowerCase(Locale.ROOT))
+                           .collect(Collectors.joining(", ")) + ".");
+        }
         tooltip(prototype, lore.lines());
         key.markItemStack(prototype);
     }
@@ -58,6 +69,11 @@ public final class PlantingItem implements Mytem {
         final Block clicked = event.getClickedBlock();
         final PlantBehavior plant = farming().getPlant(variety);
         if (clicked == null || event.getBlockFace() != plant.plantingFace()) return;
+        final PlacedBlock existing = PlacedBlock.at(clicked);
+        if (existing != null && existing.type().behavior() instanceof Weed && plant.plantingFace() == BlockFace.UP) {
+            denyPlanting(player, "Pull the weed first.");
+            return;
+        }
         if (blockRegistry().getPlacements().isMarked(clicked) || !PlayerBlockAbilityQuery.Action.BUILD.query(player, clicked)) return;
         final String error = plant.plant(player, clicked, Instant.now());
         if (error != null) {

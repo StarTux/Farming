@@ -5,8 +5,12 @@ import com.cavetale.core.command.CommandArgCompleter;
 import com.cavetale.core.command.CommandWarn;
 import com.cavetale.core.event.block.PlayerBlockAbilityQuery;
 import com.cavetale.core.struct.Vec3i;
+import com.cavetale.farming.crop.CropBlock;
+import com.cavetale.farming.crop.CropPests;
 import com.cavetale.farming.crop.PlantWater;
 import com.cavetale.farming.inspection.PlantDebug;
+import com.cavetale.farming.pest.Pest;
+import com.cavetale.farming.pest.Weed;
 import com.cavetale.farming.season.SeasonCalendar;
 import com.cavetale.farming.season.SeasonCycle;
 import com.cavetale.farming.season.SeasonWindow;
@@ -44,8 +48,9 @@ public final class FarmingCommand extends AbstractCommand<JavaPlugin> {
     protected void onEnable() {
         rootNode.addChild("lockgrowth").denyTabCompletion().description("Toggle decorative mode for the targeted plant")
             .playerCaller(this::lockGrowth);
-        rootNode.addChild("condition").arguments("<condition>")
-            .completers(CommandArgCompleter.enumLowerList(PlantCondition.class))
+        rootNode.addChild("condition").arguments("<condition> [variant]")
+            .completers(CommandArgCompleter.enumLowerList(PlantCondition.class),
+                        CommandArgCompleter.enumLowerList(PlantVariant.class))
             .description("Preview a condition on the targeted crop until its next check")
             .playerCaller(this::condition);
         rootNode.addChild("inspect").denyTabCompletion().description("Inspect the crop or tree you are looking at")
@@ -57,6 +62,12 @@ public final class FarmingCommand extends AbstractCommand<JavaPlugin> {
             .completers(CommandArgCompleter.list("dry", "due", "full"))
             .description("Dry out, end the current drink of, or fill the targeted plant")
             .playerCaller(this::setWater);
+        rootNode.addChild("pest").arguments("<pest|clear|check>")
+            .completers(CommandArgCompleter.list(pestArguments()))
+            .description("Infect, clear or run the daily pest check of the targeted crop")
+            .playerCaller(this::pest);
+        rootNode.addChild("weed").denyTabCompletion().description("Sprout a weed on the targeted bare farmland")
+            .playerCaller(this::weed);
         rootNode.addChild("getseason").denyTabCompletion()
             .description("Show the current farming season and when it changes")
             .senderCaller(this::getSeason);
@@ -133,16 +144,75 @@ public final class FarmingCommand extends AbstractCommand<JavaPlugin> {
     }
 
     private boolean condition(final Player player, final String[] args) {
-        if (args.length != 1) return false;
+        if (args.length < 1 || args.length > 2) return false;
         final PlantCondition condition = CommandArgCompleter.requireEnum(PlantCondition.class, args[0]);
+        final PlantVariant variant = args.length == 2 ? CommandArgCompleter.requireEnum(PlantVariant.class, args[1]) : PlantVariant.NORMAL;
         final Block root = targetPlant(player).root();
         if (root == null) throw new CommandWarn("Plant root is unavailable.");
         final PlacedBlock placement = PlacedBlock.at(root);
-        if (!((PlantBehavior) placement.type().behavior()).showCondition(placement, condition)) {
+        final PlantBehavior plant = (PlantBehavior) placement.type().behavior();
+        final boolean shown = variant == PlantVariant.NORMAL
+            ? plant.showCondition(placement, condition)
+            : plant.showCondition(placement, condition, variant);
+        if (!shown) {
             throw new CommandWarn("This plant cannot show a condition yet.");
         }
         player.sendMessage(text("Condition set to " + condition.name().toLowerCase(Locale.ROOT) + ".", YELLOW));
         return true;
+    }
+
+    private static List<String> pestArguments() {
+        final List<String> result = new ArrayList<>();
+        for (final Pest pest : Pest.values()) result.add(pest.getKey());
+        result.add("clear");
+        result.add("check");
+        return result;
+    }
+
+    private boolean pest(final Player player, final String[] args) {
+        if (args.length != 1) return false;
+        final Block block = targetPlant(player).root();
+        if (block == null) throw new CommandWarn("Plant root is unavailable.");
+        final PlacedBlock root = PlacedBlock.at(block);
+        if (!(root.type().behavior() instanceof CropBlock crop)) throw new CommandWarn("Only ground crops get pests for now.");
+        requireEntitiesLoaded(block);
+        final Instant now = Instant.now();
+        switch (args[0]) {
+        case "clear" -> {
+            root.editTag(tag -> {
+                    CropPests.setCondition(tag, null);
+                    FarmingKeys.PEST_INCIDENT.remove(tag);
+                    return true;
+                });
+            crop.refreshCondition(root, now);
+        }
+        case "check" -> CropPests.check(crop, root, now, true);
+        case "crows" -> {
+            if (!CropPests.steal(crop, root)) throw new CommandWarn("Crows only take a ripe harvest.");
+        }
+        default -> {
+            final Pest pest = Pest.ofKey(args[0]);
+            if (pest == null) throw new CommandWarn("Unknown pest: " + args[0]);
+            CropPests.setPest(root, pest);
+        }
+        }
+        final PlacedBlock after = PlacedBlock.at(block);
+        if (after == null || after.type() != root.type()) {
+            player.sendMessage(text("The plant died.", YELLOW));
+            return true;
+        }
+        final Pest pest = CropPests.of(after.getTag());
+        final Pest incident = CropPests.incident(after.getTag());
+        player.sendMessage(text("Pest: " + (pest == null ? "none" : pest.getKey())
+                                + (incident == null ? "" : " · Incident: " + incident.getKey()), YELLOW));
+        return true;
+    }
+
+    private void weed(final Player player) {
+        final Block block = player.getTargetBlockExact((int) Math.ceil(player.getAttribute(Attribute.BLOCK_INTERACTION_RANGE).getValue()));
+        if (block == null || !Weed.canGrowOn(block)) throw new CommandWarn("Look at bare farmland.");
+        if (!Farming.farming().getWeed().sprout(block, Instant.now())) throw new CommandWarn("The weed did not sprout.");
+        player.sendMessage(text("A weed sprouted.", YELLOW));
     }
 
     private void lockGrowth(final Player player) {

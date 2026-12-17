@@ -1,59 +1,80 @@
 package com.cavetale.farming;
 
-/** Groups harvested items for recipe substitution. */
+import com.cavetale.farming.pest.Pest;
+import java.util.Collections;
+import java.util.EnumSet;
+import java.util.Set;
+import static com.cavetale.farming.pest.Pest.*;
+
+/**
+ * Groups harvested items for recipe substitution. Plants of a group
+ * share their pests, and bugs spread within a group.
+ */
 public enum CropGroup {
     APPLE,
     AVOCADO,
     BANANA,
-    BEET,
+    BEET(BUGS, RABBITS),
     BERRY,
-    BLACKBERRY,
-    BLUEBERRY,
-    CABBAGE,
-    CARROT,
+    BLACKBERRY(CROWS, FUNGUS),
+    BLUEBERRY(CROWS, FUNGUS),
+    CABBAGE(BUGS, RABBITS),
+    CARROT(BUGS, RABBITS),
     CHERRY,
     CHORUS,
     COCOA,
     COCONUT,
-    COFFEE,
-    CORN,
-    CUCUMBER,
+    COFFEE(BUGS, FUNGUS),
+    CORN(CROWS, FUNGUS),
+    CUCUMBER(BUGS, FUNGUS, WITHERING),
     DRAGONBLOOM,
-    EGGPLANT,
+    EGGPLANT(BUGS, FUNGUS, WITHERING),
     FIG,
-    GARLIC,
+    GARLIC(FUNGUS),
     GLOWROOT,
     GLOW_BERRY,
-    GOOSEBERRY,
-    GRAPE,
-    HONEYDEW,
+    GOOSEBERRY(CROWS, FUNGUS),
+    GRAPE(CROWS, FUNGUS),
+    HONEYDEW(BUGS, FUNGUS, WITHERING),
     KIWI,
-    LEEK,
+    LEEK(FUNGUS),
     LEMON,
-    LETTUCE,
-    MELON,
+    LETTUCE(BUGS, RABBITS),
+    MELON(BUGS, FUNGUS, WITHERING),
     MUSHROOM,
     NETHER_WART,
     NORI,
-    OAT,
+    OAT(CROWS, FUNGUS),
     OLIVE,
-    ONION,
+    ONION(FUNGUS),
     ORANGE,
-    PARSNIP,
-    PEPPER,
+    PARSNIP(BUGS, RABBITS),
+    PEPPER(BUGS, FUNGUS, WITHERING),
     PINEAPPLE,
     PITAYA,
     PLUM,
-    POTATO,
-    PUMPKIN,
-    RADISH,
-    RASPBERRY,
-    RICE,
-    SQUASH,
-    STRAWBERRY,
-    TEA,
-    TOMATO,
+    POTATO(BUGS, FUNGUS, WITHERING),
+    PUMPKIN(BUGS, FUNGUS, WITHERING),
+    RADISH(BUGS, RABBITS),
+    RASPBERRY(CROWS, FUNGUS),
+    RICE(CROWS, FUNGUS),
+    SQUASH(BUGS, FUNGUS, WITHERING),
+    STRAWBERRY(CROWS, FUNGUS, RABBITS),
+    TEA(BUGS, FUNGUS),
+    TOMATO(BUGS, FUNGUS, WITHERING),
     WAKAME,
-    WHEAT,
+    WHEAT(CROWS, FUNGUS),
     ;
+
+    private final Set<Pest> pests;
+
+    CropGroup(final Pest... pests) {
+        final Set<Pest> set = EnumSet.noneOf(Pest.class);
+        Collections.addAll(set, pests);
+        this.pests = Collections.unmodifiableSet(set);
+    }
+
+    public Set<Pest> getPests() {
+        return pests;
+    }
 }

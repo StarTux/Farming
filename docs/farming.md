@@ -223,8 +223,8 @@ describes daily picking at peak production. Washington State estimates
 and [summer squash](https://extension.wsu.edu/pierce/mg-home/beginning-kitchen-gardening/growers-guides/summer-squash/).
 Group cucumber pickings into five batches. Smaller squash batches average
 12 fruit over eight visits. The two elongated squash textures fit summer
-types, so both can keep one preset. Leave False Pickle separate until its
-disease mechanic is designed.
+types, so both can keep one preset. False Pickle keeps its own preset. It
+fruits among withering plants, as described in [pests](pests.md).
 
 **Mature fruit.** Combine a vine's yield into one harvest even when fruit
 ripen at different times. [Sugar Pie](https://dianeseeds.com/products/pumpkin-sugar-pie)

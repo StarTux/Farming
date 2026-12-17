@@ -2,6 +2,7 @@ package com.cavetale.farming;
 
 import com.cavetale.farming.crop.CropBlock;
 import com.cavetale.farming.crop.CropRules;
+import com.cavetale.farming.pest.Weed;
 import com.cavetale.farming.season.SeasonCycle;
 import com.cavetale.farming.season.SeasonSync;
 import com.cavetale.farming.season.SeasonWindow;
@@ -31,6 +32,7 @@ public final class Farming {
     @Getter private final JavaPlugin plugin;
     private final Map<PlantVariety, PlantBehavior> plants = new EnumMap<>(PlantVariety.class);
     private SeasonSync seasonSync;
+    @Getter private Weed weed;
 
     public void enable() {
         instance = this;
@@ -56,6 +58,7 @@ public final class Farming {
     }
 
     void registerBlocks(final BlockRegistry registry) {
+        weed = new Weed(plugin, registry);
         for (PlantVariety variety : PlantVariety.values()) {
             final PlantBehavior behavior = switch (variety.getRules()) {
             case CropRules rules -> new CropBlock(plugin, registry, variety, rules);

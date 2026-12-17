@@ -9,9 +9,12 @@ import com.cavetale.farming.GrowthLock;
 import com.cavetale.farming.PlantBehavior;
 import com.cavetale.farming.PlantCondition;
 import com.cavetale.farming.PlantModel;
+import com.cavetale.farming.PlantVariant;
 import com.cavetale.farming.PlantVariety;
 import com.cavetale.farming.inspection.PlantDebug;
 import com.cavetale.farming.inspection.PlantOverview;
+import com.cavetale.farming.pest.Pest;
+import com.cavetale.farming.pest.PestMarker;
 import com.cavetale.farming.season.SeasonCycle;
 import com.cavetale.mytems.block.BlockBehavior;
 import com.cavetale.mytems.block.BlockRegistry;
@@ -112,14 +115,27 @@ public final class CropBlock implements PlantBehavior, BlockBehavior.Rendered {
         // Thirsty means neither water left nor any stored in the soil.
         final boolean thirsty = wateringDays > 0
             && PlantWater.timeUntilDry(root.block().getBlockData(), root.getTag(), wateringDays, now).isZero();
-        showCondition(root, thirsty ? PlantCondition.THIRSTY : PlantCondition.HEALTHY);
+        final Pest pest = CropPests.of(root.getTag());
+        // Disease looks worse than thirst. Damage shows in the texture either way.
+        final PlantCondition condition = pest == Pest.FUNGUS ? PlantCondition.MOLDY
+            : pest == Pest.WITHERING ? PlantCondition.SICK
+            : thirsty ? PlantCondition.THIRSTY
+            : PlantCondition.HEALTHY;
+        final PlantVariant variant = pest == null ? PlantVariant.NORMAL : switch (pest) {
+        case BUGS -> PlantVariant.CHEWED;
+        case FUNGUS -> PlantVariant.MILDEW;
+        case RABBITS -> PlantVariant.NIBBLED;
+        default -> PlantVariant.NORMAL;
+        };
+        showCondition(root, condition, variant);
+        if (root.block().getChunk().isEntitiesLoaded()) PestMarker.show(root.block(), PestMarker.of(pest));
     }
 
     @Override
-    public boolean showCondition(final PlacedBlock root, final PlantCondition condition) {
+    public boolean showCondition(final PlacedBlock root, final PlantCondition condition, final PlantVariant variant) {
         final ItemDisplay display = root.getCustomData(ItemDisplay.class);
         if (display == null || !display.isValid()) return false;
-        condition.apply(display);
+        condition.apply(display, variant);
         return true;
     }
 
@@ -151,6 +167,9 @@ public final class CropBlock implements PlantBehavior, BlockBehavior.Rendered {
                 return Duration.ZERO;
             }
             new CropTick(this, placement, now, index).run();
+            CropPests.check(this, placement, now, false);
+            // Withering can kill the plant.
+            if (PlacedBlock.at(block) != placement) return Duration.ZERO;
         }
         refreshCondition(placement, now);
         return rules instanceof DragonbloomRules ? Duration.ZERO : GrowthClock.cooldown(tag, before, now, Duration.ofMinutes(1));
@@ -216,7 +235,8 @@ public final class CropBlock implements PlantBehavior, BlockBehavior.Rendered {
         newStage.ensureDisplay(block);
     }
 
-    private void removePlant(final Block block, final int index) {
+    void removePlant(final Block block, final int index) {
+        if (block.getChunk().isEntitiesLoaded()) PestMarker.show(block, null);
         stages.get(index).remove(block, blockType);
         blockRegistry().getPlacements().remove(block, blockType);
     }
@@ -246,6 +266,12 @@ public final class CropBlock implements PlantBehavior, BlockBehavior.Rendered {
     @Override
     public void onPlayerInteract(final PlayerInteractEvent event, final PlacedBlock placement) {
         if (event.getHand() != EquipmentSlot.HAND || event.useInteractedBlock() == Event.Result.DENY) return;
+        final Block block = placement.root();
+        final PlacedBlock root = block == null ? null : PlacedBlock.at(block);
+        if (root != null && root.type() == blockType && block.getChunk().isEntitiesLoaded()
+            && CropPests.treat(this, event, root)) {
+            return;
+        }
         if (!rules.doesRegrow() && event.getAction() == Action.LEFT_CLICK_BLOCK) interact(event, placement);
     }
 
@@ -275,12 +301,19 @@ public final class CropBlock implements PlantBehavior, BlockBehavior.Rendered {
         if (!canHarvest(tag, block, Instant.now())) return;
         final int oldIndex = stageIndex(tag);
         final CropProgress progress = new CropProgress(rules, tag);
+        if (CropPests.of(tag) == Pest.BUGS) {
+            event.setCancelled(true);
+            loseHarvestToBugs(root, progress, oldIndex);
+            return;
+        }
         if (progress.survivesHarvest()) {
             final int newIndex = stageForAge(block, progress.age());
             if (!stages.get(newIndex).canPlace(block)) return;
             blockRegistry().getPlacements().editTag(block, writable -> {
                     new CropProgress(rules, writable).harvest();
                     FarmingKeys.GROWTH_STAGE.setInt(writable, newIndex);
+                    FarmingKeys.RIPE_SINCE.remove(writable);
+                    FarmingKeys.PEST_INCIDENT.remove(writable);
                     return true;
                 });
             replaceStage(block, oldIndex, newIndex);
@@ -289,6 +322,26 @@ public final class CropBlock implements PlantBehavior, BlockBehavior.Rendered {
         }
         event.setCancelled(true);
         dropCrop(block);
+    }
+
+    /** Bugs eat the harvest without counting it as a pick. A single harvest takes the plant with it. */
+    private void loseHarvestToBugs(final PlacedBlock root, final CropProgress progress, final int oldIndex) {
+        final Block block = root.block();
+        if (rules.doesRegrow()) {
+            final int newIndex = stageForAge(block, progress.age());
+            if (!stages.get(newIndex).canPlace(block)) return;
+            blockRegistry().getPlacements().editTag(block, writable -> {
+                    new CropProgress(rules, writable).clearFruit();
+                    FarmingKeys.GROWTH_STAGE.setInt(writable, newIndex);
+                    CropPests.setCondition(writable, null);
+                    return true;
+                });
+            replaceStage(block, oldIndex, newIndex);
+            refreshCondition(root, Instant.now());
+        } else {
+            removePlant(block, oldIndex);
+        }
+        CropPests.releaseBug(block);
     }
 
     boolean expired(final PersistentDataContainer tag, final Block block, final Instant now) {

@@ -29,6 +29,13 @@ public enum FarmingKeys {
     LAST_SEASON_CHECK,
     SEAWEED_LIMIT,
     SEAWEED_PRODUCED,
+    PEST,
+    PEST_CHECK,
+    PEST_RECOVERY,
+    PEST_INCIDENT,
+    RIPE_SINCE,
+    WEED_AGE,
+    WITHERING_NEIGHBORS,
     ;
 
     private final NamespacedKey namespacedKey = NamespacedKey.fromString("mytems:" + name().toLowerCase(Locale.ROOT));
@@ -59,6 +66,14 @@ public enum FarmingKeys {
 
     public void setInt(final PersistentDataContainer tag, final int value) {
         tag.set(getNamespacedKey(), PersistentDataType.INTEGER, value);
+    }
+
+    public String getString(final PersistentDataContainer tag) {
+        return tag.get(getNamespacedKey(), PersistentDataType.STRING);
+    }
+
+    public void setString(final PersistentDataContainer tag, final String value) {
+        tag.set(getNamespacedKey(), PersistentDataType.STRING, value);
     }
 
     public Instant getInstant(final PersistentDataContainer tag) {

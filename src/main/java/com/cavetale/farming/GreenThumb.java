@@ -1,6 +1,7 @@
 package com.cavetale.farming;
 
 import com.cavetale.farming.inspection.PlantOverview;
+import com.cavetale.farming.pest.Weed;
 import com.cavetale.mytems.Mytem;
 import com.cavetale.mytems.Mytems;
 import com.cavetale.mytems.block.PlacedBlock;
@@ -57,6 +58,12 @@ public final class GreenThumb implements Mytem {
     }
 
     public static void showInspection(final Player player, final PlacedBlock part, final Cancellable event) {
+        if (part != null && part.type().behavior() instanceof Weed) {
+            event.setCancelled(true);
+            player.playSound(player.getLocation(), Sound.ITEM_BONE_MEAL_USE, SoundCategory.MASTER, 0.7f, 1.2f);
+            player.sendMessage(textOfChildren(text("Weed", GREEN), text(" · Pull it by hand", GRAY)));
+            return;
+        }
         if (part == null || !(part.type().behavior() instanceof PlantBehavior plant)) {
             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, SoundCategory.MASTER, 0.6f, 0.7f);
             return;

@@ -4,6 +4,7 @@ import com.cavetale.farming.Climate;
 import com.cavetale.farming.Farming;
 import com.cavetale.farming.FarmingKeys;
 import com.cavetale.farming.GrowthClock;
+import com.cavetale.farming.pest.Pest;
 import com.cavetale.farming.season.SeasonCycle;
 import com.cavetale.farming.season.SeasonWindow;
 import com.cavetale.mytems.block.PlacedBlock;
@@ -79,7 +80,8 @@ public final class CropTick {
         final PersistentDataContainer tag = progress.tag();
         final CropPhase phase = progress.phase(climate, window);
         if (!phase.active()) return stopClock(tag);
-        final boolean suitable = progress.rules().growthProblem(block) == null;
+        // Mildew stalls growth until it is cured.
+        final boolean suitable = progress.rules().growthProblem(block) == null && CropPests.of(tag) != Pest.FUNGUS;
         final int water = progress.wateringDays(phase);
         // Credit the completed day under the old phase before deciding whether to drink.
         final boolean ready = suitable && GrowthClock.due(tag, now) && hasSupplies(tag, phase, water);

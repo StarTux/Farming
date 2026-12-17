@@ -20,6 +20,8 @@ public enum PlantCondition {
     HEALTHY(null, 1.0f),
     THIRSTY(Color.fromRGB(0xD8CC94), 14.0f / 16.0f),
     SICK(Color.fromRGB(0x8C7050), 13.0f / 16.0f),
+    /** Light enough to keep mildew speckles pale. */
+    MOLDY(Color.fromRGB(0xB4B8A8), 14.0f / 16.0f),
     ;
 
     private final Color color;
@@ -28,12 +30,21 @@ public enum PlantCondition {
 
     /** Change the displayed item only if the condition differs. */
     public void apply(final ItemDisplay display) {
+        apply(display, PlantVariant.NORMAL);
+    }
+
+    /** Change the displayed item only if the condition or variant differs. */
+    public void apply(final ItemDisplay display, final PlantVariant variant) {
         final ItemStack item = display.getItemStack();
-        if (item.isEmpty() || this == of(item)) return;
-        if (color == null) {
+        if (item.isEmpty() || (this == of(item) && variant == PlantVariant.of(item))) return;
+        if (color == null && variant.getKey() == null) {
             item.unsetData(DataComponentTypes.CUSTOM_MODEL_DATA);
         } else {
-            item.setData(DataComponentTypes.CUSTOM_MODEL_DATA, CustomModelData.customModelData().addColor(color).build());
+            final CustomModelData.Builder data = CustomModelData.customModelData();
+            // The tint reads the first color, so white keeps the model unchanged.
+            data.addColor(color != null ? color : Color.WHITE);
+            if (variant.getKey() != null) data.addString(variant.getKey());
+            item.setData(DataComponentTypes.CUSTOM_MODEL_DATA, data.build());
         }
         display.setItemStack(item);
         PlantModel.fit(display);

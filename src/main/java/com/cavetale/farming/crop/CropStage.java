@@ -1,6 +1,7 @@
 package com.cavetale.farming.crop;
 
 import com.cavetale.farming.PlantModel;
+import com.cavetale.farming.pest.PestModel;
 import com.cavetale.mytems.Mytems;
 import com.cavetale.mytems.block.BlockPlacements;
 import com.cavetale.mytems.block.BlockType;
@@ -69,13 +70,14 @@ public record CropStage(PlantModel model, Mytems harvestItem, int emittedLight) 
         return root.getLocation().add(0.5, 1.5 - 0.0625, 0.5);
     }
 
-
     private List<ItemDisplay> findDisplays(final Block root) {
-        return blockRegistry().getPlacements().getRenderers().findItemDisplays(root, displayLocation(root), display -> {
+        final List<ItemDisplay> displays = blockRegistry().getPlacements().getRenderers().findItemDisplays(root, displayLocation(root), display -> {
                 final ItemStack item = display.getItemStack();
                 return harvestItem.isEntity(display) && item.getType() == Material.SHORT_GRASS
                     && model.getNamespacedKey().equals(item.getData(DataComponentTypes.ITEM_MODEL));
             });
+        // Pest markers share the owner and sit close by.
+        return displays.stream().filter(display -> PestModel.of(display) == null).toList();
     }
 
     void remove(final Block root, final BlockType type) {

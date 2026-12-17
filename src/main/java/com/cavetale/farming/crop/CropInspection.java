@@ -6,9 +6,12 @@ import com.cavetale.farming.FarmingKeys;
 import com.cavetale.farming.fruiting.FruitingRequirement;
 import com.cavetale.farming.inspection.PlantDebug;
 import com.cavetale.farming.inspection.PlantOverview;
+import com.cavetale.farming.pest.Pest;
 import com.cavetale.farming.season.SeasonCycle;
 import com.cavetale.farming.season.SeasonWindow;
+import java.time.Duration;
 import java.time.Instant;
+import java.util.stream.Collectors;
 import org.bukkit.block.Block;
 import org.bukkit.persistence.PersistentDataContainer;
 import static com.cavetale.farming.inspection.PlantDebug.field;
@@ -110,6 +113,16 @@ final class CropInspection {
     }
 
     private PlantOverview fill(final PlantOverview overview) {
+        final Pest pest = CropPests.of(tag);
+        if (pest != null) {
+            overview.problem(pest.getProblem());
+            overview.note(pest.getHint());
+        }
+        final Pest incident = CropPests.incident(tag);
+        if (incident != null) {
+            overview.note(incident.getProblem());
+            overview.note(incident.getHint());
+        }
         switch (state) {
         case READY: return overview.ready();
         case UNOPENED: return overview.idle("Waiting for midnight under a full moon");
@@ -148,6 +161,7 @@ final class CropInspection {
         if (rules instanceof SeasonalCropRules seasonal) debugSeasonal(seasonal, debug);
         if (rules instanceof DragonbloomRules) debug.row(field("Moon", DragonbloomRules.moonInfo(soil.getWorld())));
         requirement().debug(tag, debug);
+        debugPests(debug);
         debugLight(debug);
         final String status = switch (state) {
         case ACTIVE -> null;
@@ -187,6 +201,23 @@ final class CropInspection {
             debug.row(field("Water", status), field("Interval", wateringDays + " days"),
                       field("Dry in", PlantWater.timeUntilDry(soil.getBlockData(), tag, wateringDays, now).toMinutes() + " minutes"));
         }
+    }
+
+    private void debugPests(final PlantDebug debug) {
+        final Pest pest = CropPests.of(tag);
+        final Pest incident = CropPests.incident(tag);
+        final String pests = plant.getVariety().getPests().isEmpty() ? "none"
+            : plant.getVariety().getPests().stream().map(Pest::getKey).collect(Collectors.joining(", "));
+        debug.row(field("Pest", pest == null ? "none" : pest.getKey()), field("Catches", pests));
+        final String check = FarmingKeys.PEST_CHECK.has(tag)
+            ? Duration.between(FarmingKeys.PEST_CHECK.getInstant(tag), now).toMinutes() + " min ago"
+            : "never";
+        final String ripe = FarmingKeys.RIPE_SINCE.has(tag)
+            ? Duration.between(FarmingKeys.RIPE_SINCE.getInstant(tag), now).toMinutes() + " min"
+            : "no";
+        debug.row(field("Last pest check", check), field("Ripe for", ripe),
+                  field("Recovery", FarmingKeys.PEST_RECOVERY.getInt(tag, 0) + "/" + CropPests.FUNGUS_RECOVERY));
+        if (incident != null) debug.row(field("Incident", incident.getKey()));
     }
 
     private void debugLight(final PlantDebug debug) {
