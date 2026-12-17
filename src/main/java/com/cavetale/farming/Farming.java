@@ -40,6 +40,7 @@ public final class Farming {
         registerBlocks(blockRegistry());
         new FarmingCommand(plugin).enable();
         Bukkit.getPluginManager().registerEvents(new PlantSegments(), plugin);
+        Bukkit.getPluginManager().registerEvents(new PlantConditions(plugin), plugin);
         for (final PlantVariety variety : plants.keySet()) {
             if (variety.getFruiting() instanceof Listener listener) {
                 Bukkit.getPluginManager().registerEvents(listener, plugin);

@@ -72,6 +72,18 @@ public final class PlantWater {
         return hasWater(data, tag) ? hydration.plus(drinkInterval(wateringDays)) : hydration;
     }
 
+    /** Wet or dry the soil of a root, which holds one drink. */
+    public static void setWater(final Block soil, final PersistentDataContainer tag, final boolean wet) {
+        setWater(soil, soil.getBlockData(), tag, wet);
+    }
+
+    /** Give the plant a fresh drink. */
+    public static void hydrate(final PersistentDataContainer tag, final Instant since) {
+        FarmingKeys.HYDRATED.setBoolean(tag, true);
+        FarmingKeys.LAST_DRINK.setInstant(tag, since);
+        FarmingKeys.NO_WATER_RESERVE.remove(tag);
+    }
+
     private static void setWater(final Block block, final BlockData data, final PersistentDataContainer tag, final boolean wet) {
         if (data instanceof Farmland farmland) {
             farmland.setMoisture(wet ? farmland.getMaximumMoisture() : 0);

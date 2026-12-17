@@ -7,6 +7,7 @@ import com.cavetale.farming.FarmingKeys;
 import com.cavetale.farming.GrowthClock;
 import com.cavetale.farming.GrowthLock;
 import com.cavetale.farming.PlantBehavior;
+import com.cavetale.farming.PlantCondition;
 import com.cavetale.farming.PlantModel;
 import com.cavetale.farming.PlantVariety;
 import com.cavetale.farming.inspection.PlantDebug;
@@ -27,6 +28,7 @@ import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
 import org.bukkit.block.Block;
+import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Event;
 import org.bukkit.event.block.Action;
@@ -95,12 +97,34 @@ public final class CropBlock implements PlantBehavior, BlockBehavior.Rendered {
         final Block block = placement.block();
         final PersistentDataContainer tag = placement.getTag();
         if (tag == null || !rules.accepts(block.getType())) return;
-        if (updateFlower(block, tag)) return;
-        final CropStage stage = stages.get(stageIndex(tag));
-        if (stage.canPlace(block)) {
+        if (!updateFlower(block, tag)) {
+            final CropStage stage = stages.get(stageIndex(tag));
+            if (!stage.canPlace(block)) return;
             stage.placeParts(block, blockType);
             stage.ensureDisplay(block);
         }
+        refreshCondition(placement, Instant.now());
+    }
+
+    @Override
+    public void refreshCondition(final PlacedBlock root, final Instant now) {
+        final ItemDisplay display = root.getCustomData(ItemDisplay.class);
+        if (display == null || !display.isValid()) return;
+        final int wateringDays = wateringDays(root, now);
+        // Thirsty means neither water left nor any stored in the soil.
+        final boolean thirsty = wateringDays > 0
+            && PlantWater.timeUntilDry(root.block().getBlockData(), root.getTag(), wateringDays, now).isZero();
+        (thirsty ? PlantCondition.THIRSTY : PlantCondition.HEALTHY).apply(display);
+    }
+
+    @Override
+    public int wateringDays(final PlacedBlock root, final Instant now) {
+        final PersistentDataContainer tag = root.getTag();
+        if (!(rules instanceof SeasonalCropRules seasonal) || !seasonal.needsWater() || FarmingKeys.LOCKED.getBoolean(tag)) return 0;
+        final SeasonCycle.Window window = Farming.seasons().current(now);
+        if (window == null) return 0;
+        final CropProgress progress = new CropProgress(rules, tag);
+        return progress.wateringDays(progress.phase(Climate.of(root.block()), window.season()));
     }
 
     @Override
@@ -118,10 +142,11 @@ public final class CropBlock implements PlantBehavior, BlockBehavior.Rendered {
         if (!FarmingKeys.LOCKED.getBoolean(tag)) {
             if (expired(tag, block, now)) {
                 removePlant(block, index);
-            } else {
-                new CropTick(this, placement, now, index).run();
+                return Duration.ZERO;
             }
+            new CropTick(this, placement, now, index).run();
         }
+        refreshCondition(placement, now);
         return rules instanceof DragonbloomRules ? Duration.ZERO : GrowthClock.cooldown(tag, before, now, Duration.ofMinutes(1));
     }
 
@@ -129,8 +154,12 @@ public final class CropBlock implements PlantBehavior, BlockBehavior.Rendered {
     public void cheatGrowth(final PlacedBlock placement, final Instant now) {
         if (GrowthLock.isLocked(placement)) return;
         if (rules instanceof SeasonalCropRules && Farming.seasons().current(now) == null) return;
+        final boolean drinks = wateringDays(placement, now) > 0;
         placement.editTag(tag -> {
-                FarmingKeys.GROWTH_START.setInstant(tag, now.minus(CropTick.GROWTH_DAY));
+                final Instant start = now.minus(CropTick.GROWTH_DAY);
+                FarmingKeys.GROWTH_START.setInstant(tag, start);
+                // Supply water for the forced day only. Other conditions still apply.
+                if (drinks) PlantWater.hydrate(tag, start);
                 return true;
             });
         tick(placement, now);
@@ -221,7 +250,9 @@ public final class CropBlock implements PlantBehavior, BlockBehavior.Rendered {
 
     @Override
     public boolean onWater(final PlacedBlock placement) {
-        return PlantWater.waterCrop(placement, rules);
+        if (!PlantWater.waterCrop(placement, rules)) return false;
+        refreshCondition(placement, Instant.now());
+        return true;
     }
 
     private void interact(final PlayerInteractEvent event, final PlacedBlock placement) {

@@ -7,7 +7,9 @@ import com.cavetale.farming.FarmingKeys;
 import com.cavetale.farming.GrowthClock;
 import com.cavetale.farming.GrowthLock;
 import com.cavetale.farming.PlantBehavior;
+import com.cavetale.farming.PlantCondition;
 import com.cavetale.farming.PlantVariety;
+import com.cavetale.farming.crop.PlantWater;
 import com.cavetale.farming.fruiting.FruitTimer;
 import com.cavetale.farming.inspection.PlantDebug;
 import com.cavetale.farming.inspection.PlantOverview;
@@ -103,11 +105,21 @@ public final class FruitTree implements PlantBehavior, PlantSegments.Grower {
         final PersistentDataContainer tag = placement.getTag();
         final Instant before = FarmingKeys.GROWTH_START.getInstant(tag);
         advance(placement, now, false);
-        return GrowthClock.cooldown(tag, before, now, Duration.ofMinutes(5));
+        refreshCondition(placement, now);
+        // Saplings check more often so that they show thirst soon after running dry.
+        final Duration normal = FarmingKeys.AGE.getInt(tag, 0) < FIRST_LOG_DAY ? Duration.ofMinutes(1) : Duration.ofMinutes(5);
+        return GrowthClock.cooldown(tag, before, now, normal);
     }
 
     @Override
     public void cheatGrowth(final PlacedBlock placement, final Instant now) {
+        if (wateringDays(placement, now) > 0) {
+            // Supply water for the forced day only. Other conditions still apply.
+            placement.editTag(tag -> {
+                    PlantWater.hydrate(tag, now);
+                    return true;
+                });
+        }
         advance(placement, now, true);
     }
 
@@ -233,7 +245,29 @@ public final class FruitTree implements PlantBehavior, PlantSegments.Grower {
 
     @Override
     public void onRenderersLoad(final PlacedBlock placement) {
-        if (!destruction.pending(placement)) displays.onLoad(placement);
+        if (destruction.pending(placement)) return;
+        displays.onLoad(placement);
+        refreshCondition(placement, Instant.now());
+    }
+
+    @Override
+    public void refreshCondition(final PlacedBlock root, final Instant now) {
+        final Block soil = root.block();
+        if (!(soil.getBlockData() instanceof Farmland)) return;
+        final boolean thirsty = wateringDays(root, now) > 0
+            && PlantWater.timeUntilDry(soil.getBlockData(), root.getTag(), WATERING_DAYS, now).isZero();
+        displays.showSaplingCondition(root, thirsty ? PlantCondition.THIRSTY : PlantCondition.HEALTHY);
+    }
+
+    /** Seeds and saplings drink while they grow in season, like crops. */
+    @Override
+    public int wateringDays(final PlacedBlock root, final Instant now) {
+        final Block soil = root.block();
+        final PersistentDataContainer tag = root.getTag();
+        if (!(soil.getBlockData() instanceof Farmland) || FarmingKeys.LOCKED.getBoolean(tag)
+            || FarmingKeys.AGE.getInt(tag, 0) >= FIRST_LOG_DAY) return 0;
+        final SeasonCycle.Window window = Farming.seasons().current(now);
+        return window != null && rules.tree().canGrow(Climate.of(soil), window.season()) ? WATERING_DAYS : 0;
     }
 
     @Override

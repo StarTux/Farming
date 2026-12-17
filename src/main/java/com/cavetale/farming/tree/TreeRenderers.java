@@ -1,6 +1,7 @@
 package com.cavetale.farming.tree;
 
 import com.cavetale.farming.FarmingKeys;
+import com.cavetale.farming.PlantCondition;
 import com.cavetale.farming.PlantModel;
 import com.cavetale.farming.PlantVariety;
 import com.cavetale.farming.segment.PlantSegments;
@@ -88,6 +89,24 @@ final class TreeRenderers {
                     display.setBlock(profile.sapling().createBlockData());
                     renderers.bind(display, soil);
                 });
+        }
+    }
+
+    /** Item display saplings show the whole condition. Block display saplings can only droop. */
+    void showSaplingCondition(final PlacedBlock placement, final PlantCondition condition) {
+        final Block soil = placement.block();
+        if (!variety.getSaplingModels().isEmpty()) {
+            final Location location = displayLocation(soil, true);
+            placements().getRenderers().findItemDisplays(soil, location, ignored -> false).forEach(condition::apply);
+            return;
+        }
+        final Location location = soil.getLocation().add(0.0, 15.0 / 16.0, 0.0);
+        for (final BlockDisplay display : placements().getRenderers().findNearby(soil, location, BlockDisplay.class, ignored -> false)) {
+            final Transformation transformation = display.getTransformation();
+            if (transformation.getScale().y == condition.getHeightFactor()) continue;
+            // A block display grows from its lower corner, so its base stays put.
+            transformation.getScale().set(1.0f, condition.getHeightFactor(), 1.0f);
+            display.setTransformation(transformation);
         }
     }
 

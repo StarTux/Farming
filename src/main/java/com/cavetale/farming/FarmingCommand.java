@@ -5,10 +5,7 @@ import com.cavetale.core.command.CommandArgCompleter;
 import com.cavetale.core.command.CommandWarn;
 import com.cavetale.core.event.block.PlayerBlockAbilityQuery;
 import com.cavetale.core.struct.Vec3i;
-import com.cavetale.farming.crop.CropBlock;
-import com.cavetale.farming.crop.CropProgress;
 import com.cavetale.farming.crop.PlantWater;
-import com.cavetale.farming.crop.SeasonalCropRules;
 import com.cavetale.farming.inspection.PlantDebug;
 import com.cavetale.farming.season.SeasonCalendar;
 import com.cavetale.farming.season.SeasonCycle;
@@ -50,16 +47,17 @@ public final class FarmingCommand extends AbstractCommand<JavaPlugin> {
             .playerCaller(this::lockGrowth);
         rootNode.addChild("condition").arguments("<condition>")
             .completers(CommandArgCompleter.enumLowerList(PlantCondition.class))
-            .description("Show a condition on the targeted crop until it changes stage")
+            .description("Preview a condition on the targeted crop until its next check")
             .playerCaller(this::condition);
         rootNode.addChild("inspect").denyTabCompletion().description("Inspect the crop or tree you are looking at")
             .playerCaller(this::inspect);
         rootNode.addChild("cheatgrowth").arguments("[days] [radius]")
             .description("Advance a targeted plant or all plants within a radius of you")
             .playerCaller(this::cheatGrowth);
-        rootNode.addChild("cheatwater").denyTabCompletion()
-            .description("Speed up plant drinking")
-            .playerCaller(this::cheatWater);
+        rootNode.addChild("setwater").arguments("<dry|due|full>")
+            .completers(CommandArgCompleter.list("dry", "due", "full"))
+            .description("Dry out, end the current drink of, or fill the targeted plant")
+            .playerCaller(this::setWater);
         rootNode.addChild("getseason").denyTabCompletion()
             .description("Show the current farming season and when it changes")
             .senderCaller(this::getSeason);
@@ -252,35 +250,37 @@ public final class FarmingCommand extends AbstractCommand<JavaPlugin> {
         }
     }
 
-    private void cheatWater(final Player player) {
-        final Block block = player.getTargetBlockExact((int) player.getAttribute(Attribute.BLOCK_INTERACTION_RANGE).getValue());
-        if (block == null) {
-            throw new CommandWarn("No target block");
-        }
-        final PlacedBlock placement = blockRegistry().getPlacements().findAt(block);
-        if (placement == null) {
-            throw new CommandWarn("No block entry at " + Vec3i.of(block));
-        }
-        if (!(placement.type().behavior() instanceof CropBlock crop) || !(crop.getRules() instanceof SeasonalCropRules rules)) {
-            throw new CommandWarn("No seasonal crop at " + Vec3i.of(block) + ": " + placement.type().id());
-        }
-        if (GrowthLock.isLocked(placement)) throw new CommandWarn("Plant growth is locked.");
-        final PlacedBlock root = PlacedBlock.at(placement.root());
-        if (root == null) throw new CommandWarn("No crop root.");
+    private boolean setWater(final Player player, final String[] args) {
+        if (args.length != 1) return false;
+        final String mode = args[0];
+        if (!List.of("dry", "due", "full").contains(mode)) throw new CommandWarn("Unknown water mode: " + mode);
+        final Block block = targetPlant(player).root();
+        if (block == null) throw new CommandWarn("Plant root is unavailable.");
+        final PlacedBlock root = PlacedBlock.at(block);
+        if (GrowthLock.isLocked(root)) throw new CommandWarn("Plant growth is locked.");
+        final PlantBehavior plant = (PlantBehavior) root.type().behavior();
         final Instant now = Instant.now();
-        final SeasonCycle.Window season = Farming.seasons().current(now);
-        if (season == null) throw new CommandWarn("Waiting for the farming season.");
-        final CropProgress progress = new CropProgress(rules, root.getTag());
-        final int days = progress.wateringDays(progress.phase(Climate.of(root.block()), season.season()));
+        final int days = plant.wateringDays(root, now);
         if (days == 0) throw new CommandWarn("This plant needs no water right now.");
         root.editTag(tag -> {
-                final Instant inst = now.minus(PlantWater.drinkInterval(days));
-                FarmingKeys.LAST_DRINK.setInstant(tag, inst);
-                player.sendMessage(textOfChildren(text("Last drink was set to ", YELLOW),
-                                                  text("" + inst, WHITE),
-                                                  text(": ", YELLOW),
-                                                  text("" + Vec3i.of(block), WHITE)));
+                switch (mode) {
+                case "dry" -> {
+                    FarmingKeys.HYDRATED.remove(tag);
+                    FarmingKeys.NO_WATER_RESERVE.remove(tag);
+                    PlantWater.setWater(block, tag, false);
+                }
+                // The plant drinks from the soil on its next check if there is water.
+                case "due" -> FarmingKeys.LAST_DRINK.setInstant(tag, now.minus(PlantWater.drinkInterval(days)));
+                default -> {
+                    PlantWater.hydrate(tag, now);
+                    PlantWater.setWater(block, tag, true);
+                }
+                }
                 return true;
             });
+        plant.refreshCondition(root, now);
+        player.sendMessage(text("Water set to " + mode + ". Dry in "
+                                + PlantWater.timeUntilDry(block.getBlockData(), root.getTag(), days, now).toMinutes() + " minutes.", YELLOW));
+        return true;
     }
 }

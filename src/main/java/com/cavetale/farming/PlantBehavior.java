@@ -29,4 +29,12 @@ public interface PlantBehavior extends BlockBehavior.Ticking {
     PlantDebug debug(PlacedBlock part, Instant now);
 
     void cheatGrowth(PlacedBlock placement, Instant now);
+
+    /** Growth days covered by one drink at the root right now, or zero if the plant does not drink. */
+    default int wateringDays(PlacedBlock root, Instant now) {
+        return 0;
+    }
+
+    /** Show on the plant whether something is wrong. Call with the root placement. */
+    default void refreshCondition(PlacedBlock root, Instant now) { }
 }
