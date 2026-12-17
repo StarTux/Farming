@@ -45,14 +45,20 @@ final class TreeDestruction {
                 for (Part child : parts.children(part, true).parts()) {
                     // Cocoa must disappear before its support or vanilla will drop beans.
                     if (child.kind() == Kind.POD) {
-                        if (delay == 0L) removePart(child, null);
-                        else pending.add(markForBreak(child, noDrops));
+                        if (delay == 0L) {
+                            removePart(child, null);
+                        } else {
+                            pending.add(markForBreak(child, noDrops));
+                        }
                     } else {
                         next.add(child);
                     }
                 }
-                if (delay == 0L) removePart(part, cut.block());
-                else pending.add(markForBreak(part, noDrops));
+                if (delay == 0L) {
+                    removePart(part, cut.block());
+                } else {
+                    pending.add(markForBreak(part, noDrops));
+                }
             }
             if (!pending.isEmpty()) {
                 Bukkit.getScheduler().runTaskLater(farming().getPlugin(), () -> pending.forEach(this::finishBreak), delay);

@@ -143,7 +143,9 @@ public final class GrowthClockTest {
 
     private static BlockData sand() {
         return (BlockData) Proxy.newProxyInstance(GrowthClockTest.class.getClassLoader(), new Class<?>[] {BlockData.class},
-            (proxy, method, args) -> { throw new AssertionError(method); });
+            (proxy, method, args) -> {
+                throw new AssertionError(method);
+            });
     }
 
     private void checkWater(final int wateringDays, final boolean reserve) {
@@ -157,7 +159,10 @@ public final class GrowthClockTest {
             (proxy, method, args) -> switch (method.getName()) {
                 case "getMoisture" -> moisture[0];
                 case "getMaximumMoisture" -> 7;
-                case "setMoisture" -> moisture[0] = (int) args[0];
+                case "setMoisture" -> {
+                    moisture[0] = (int) args[0];
+                    yield null;
+                }
                 default -> throw new AssertionError(method);
             });
         final Block soil = (Block) Proxy.newProxyInstance(getClass().getClassLoader(), new Class<?>[] {Block.class},

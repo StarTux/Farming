@@ -128,8 +128,11 @@ final class CropInspection {
         }
         if (growthProblem != null) overview.problem(growthProblem);
         if (cramped) overview.problem("Needs more room");
-        if (craving && overview.hasProblems()) overview.problem(requirement().craving());
-        else if (craving) overview.craving(requirement().craving());
+        if (craving && overview.hasProblems()) {
+            overview.problem(requirement().craving());
+        } else if (craving) {
+            overview.craving(requirement().craving());
+        }
         return overview;
     }
 

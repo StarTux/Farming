@@ -246,7 +246,9 @@ public final class Seaweed implements PlantBehavior, PlantSegments.Grower {
             final Climate climate = Climate.of(soil);
             final SeaweedProgress progress = new SeaweedProgress(rules, placements.getTag(soil));
             if (season == null || !rules.growingSeason().allows(climate, season.season())
-                || progress.skippedOffSeason(Farming.seasons(), climate, now)) return;
+                || progress.skippedOffSeason(Farming.seasons(), climate, now)) {
+                return;
+            }
         }
         trim(soil, keep, now);
         if (!locked && player.getGameMode() != GameMode.CREATIVE) {
@@ -258,7 +260,9 @@ public final class Seaweed implements PlantBehavior, PlantSegments.Grower {
     @Override
     public void onBlockBreak(final BlockBreakEvent event, final PlacedBlock placement) {
         if (!placement.block().equals(placement.root()) || !placement.block().getChunk().isEntitiesLoaded()
-            || !PlayerBlockAbilityQuery.Action.BUILD.query(event.getPlayer(), placement.block())) event.setCancelled(true);
+            || !PlayerBlockAbilityQuery.Action.BUILD.query(event.getPlayer(), placement.block())) {
+            event.setCancelled(true);
+        }
     }
 
     @Override

@@ -274,7 +274,9 @@ public final class FruitTree implements PlantBehavior, PlantSegments.Grower {
         final Block soil = root.block();
         final PersistentDataContainer tag = root.getTag();
         if (!(soil.getBlockData() instanceof Farmland) || FarmingKeys.LOCKED.getBoolean(tag)
-            || FarmingKeys.AGE.getInt(tag, 0) >= FIRST_LOG_DAY) return 0;
+            || FarmingKeys.AGE.getInt(tag, 0) >= FIRST_LOG_DAY) {
+            return 0;
+        }
         final SeasonCycle.Window window = Farming.seasons().current(now);
         return window != null && rules.tree().canGrow(Climate.of(soil), window.season()) ? WATERING_DAYS : 0;
     }
@@ -292,7 +294,9 @@ public final class FruitTree implements PlantBehavior, PlantSegments.Grower {
     @Override
     public void onBlockBreak(final BlockBreakEvent event, final PlacedBlock placement) {
         if (destruction.pending(placement)
-            || !PlayerBlockAbilityQuery.Action.BUILD.query(event.getPlayer(), placement.block())) event.setCancelled(true);
+            || !PlayerBlockAbilityQuery.Action.BUILD.query(event.getPlayer(), placement.block())) {
+            event.setCancelled(true);
+        }
     }
 
     @Override

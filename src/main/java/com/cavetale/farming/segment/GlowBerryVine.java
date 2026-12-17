@@ -238,7 +238,9 @@ public final class GlowBerryVine implements PlantBehavior, PlantSegments.Grower 
     @Override
     public void onBlockBreak(final BlockBreakEvent event, final PlacedBlock placement) {
         if (!placement.block().equals(placement.root()) || !placement.block().getChunk().isEntitiesLoaded()
-            || !PlayerBlockAbilityQuery.Action.BUILD.query(event.getPlayer(), placement.block())) event.setCancelled(true);
+            || !PlayerBlockAbilityQuery.Action.BUILD.query(event.getPlayer(), placement.block())) {
+            event.setCancelled(true);
+        }
     }
 
     @Override
@@ -273,9 +275,13 @@ public final class GlowBerryVine implements PlantBehavior, PlantSegments.Grower 
                   field("Can extend", canExtend(support, size, tag)));
         debug.row(field("Brightest light", light), field("Maximum", rules.maxLight()));
         debug.row(field("Berry depth", berry == 0 ? "none" : berry), field("Hourly fruit chance", rules.fruitChance(size) + "%"));
-        if (berry > 0) debug.note("Waiting for the berry to be picked.");
-        else if (light > rules.maxLight()) debug.note("Too bright.");
-        else if (size == 1 && !canExtend(support, size, tag)) debug.note("Needs dark, empty space below.");
+        if (berry > 0) {
+            debug.note("Waiting for the berry to be picked.");
+        } else if (light > rules.maxLight()) {
+            debug.note("Too bright.");
+        } else if (size == 1 && !canExtend(support, size, tag)) {
+            debug.note("Needs dark, empty space below.");
+        }
         return debug;
     }
 }

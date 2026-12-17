@@ -60,8 +60,11 @@ final class TreeSapling {
                 if (growing == FarmingKeys.GROWTH_START.has(writable) && (!growing || (continuousSeason && !drank))) {
                     return drink != PlantWater.DrinkResult.UNCHANGED;
                 }
-                if (growing) FarmingKeys.GROWTH_START.setInstant(writable, now);
-                else FarmingKeys.GROWTH_START.remove(writable);
+                if (growing) {
+                    FarmingKeys.GROWTH_START.setInstant(writable, now);
+                } else {
+                    FarmingKeys.GROWTH_START.remove(writable);
+                }
                 return true;
             });
         final boolean hydrated = FarmingKeys.HYDRATED.getBoolean(updated);
@@ -80,8 +83,11 @@ final class TreeSapling {
             }
             displays.reconcileSapling(placement, nextAge);
             wood.setLog(soil, soil);
-            if (sapling != null) parts.replace(sapling, Kind.TRUNK);
-            else parts.add(above, root, Kind.TRUNK, 0);
+            if (sapling != null) {
+                parts.replace(sapling, Kind.TRUNK);
+            } else {
+                parts.add(above, root, Kind.TRUNK, 0);
+            }
             wood.setLog(above, soil);
             canopy.growLeaf(new GrowthStep(parts.find(above), shoot, Kind.TRUNK_SHOOT, 0));
             wood.growRoot(firstRoot);

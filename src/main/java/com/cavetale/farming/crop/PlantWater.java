@@ -34,7 +34,9 @@ public final class PlantWater {
     static boolean waterCrop(final PlacedBlock root, final CropRules cropRules) {
         final Block soil = root.block();
         if (!(cropRules instanceof SeasonalCropRules rules) || !rules.needsWater()
-            || !rules.accepts(soil.getType()) || !soil.equals(root.root())) return false;
+            || !rules.accepts(soil.getType()) || !soil.equals(root.root())) {
+            return false;
+        }
         final PersistentDataContainer tag = root.getTag();
         if (FarmingKeys.LOCKED.getBoolean(tag) || FarmingKeys.WATERED.getBoolean(tag)) return false;
         final SeasonCycle.Window window = Farming.seasons().current(Instant.now());

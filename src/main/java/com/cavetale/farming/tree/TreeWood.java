@@ -159,7 +159,9 @@ final class TreeWood {
                 }
                 final Part branch = parts.find(target);
                 if (branch == null || branch.kind() != Kind.BRANCH || !branch.tree().equals(tip.tree())
-                    || !parent.block().equals(branch.parent())) break;
+                    || !parent.block().equals(branch.parent())) {
+                    break;
+                }
                 parent = branch;
             }
         }

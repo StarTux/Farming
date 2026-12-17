@@ -53,7 +53,9 @@ public record NetherWartRules(Habitat habitat, int growthDays, HarvestYield yiel
                     if (y < world.getMinHeight() || y >= world.getMaxHeight()) continue;
                     final Block block = soil.getRelative(dx, dy, dz);
                     if (block.getType() == Material.LAVA && block.getBlockData() instanceof Levelled lava
-                        && lava.getLevel() == 0) return true;
+                        && lava.getLevel() == 0) {
+                        return true;
+                    }
                 }
             }
         }

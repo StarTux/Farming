@@ -56,7 +56,9 @@ final class TreeFruit {
         final Block block = placement.block();
         final Part part = parts.find(block);
         if (part == null || !part.kind().isVine() || !block.getChunk().isEntitiesLoaded()
-            || !PlayerBlockAbilityQuery.Action.BUILD.query(player, block)) return;
+            || !PlayerBlockAbilityQuery.Action.BUILD.query(player, block)) {
+            return;
+        }
         if (prune) {
             destruction.removeSubtree(part, null);
         } else if (part.fruit() > 0 && !GrowthLock.isLocked(placement)) {
@@ -98,11 +100,15 @@ final class TreeFruit {
             final Block block = leaf.block();
             if (profile.shape() == Shape.PALM && (Math.abs(block.getX() - soil.getX()) > 1 || Math.abs(block.getZ() - soil.getZ()) > 1)) continue;
             if (block.getType() != profile.leaves() || !block.getChunk().isEntitiesLoaded()
-                || !block.getRelative(BlockFace.DOWN).isEmpty()) continue;
+                || !block.getRelative(BlockFace.DOWN).isEmpty()) {
+                continue;
+            }
             final Part current = parts.find(block);
             if (current == null || current.kind() != Kind.LEAF || !current.tree().equals(leaf.tree())) continue;
             if (profile.shape() == Shape.BANANA && (current.parent().getY() != block.getY()
-                    || Math.abs(block.getX() - soil.getX()) + Math.abs(block.getZ() - soil.getZ()) != 1)) continue;
+                    || Math.abs(block.getX() - soil.getX()) + Math.abs(block.getZ() - soil.getZ()) != 1)) {
+                continue;
+            }
             if (current.fruit() == 0) emptySites.add(new FruitSite(block, null));
         }
         return emptySites;

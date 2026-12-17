@@ -41,7 +41,9 @@ final class TreeCanopy {
         final Instant lastDrop = Instant.ofEpochMilli(tag.getOrDefault(LAST_LEAF_DROP, PersistentDataType.LONG, 0L));
         final boolean enteringDormancy = !FarmingKeys.HIBERNATING.getBoolean(tag);
         if (!forced && !lastDrop.isBefore(season.startsAt()) && (gradual || !enteringDormancy)
-            && now.isBefore(lastDrop.plus(LEAF_DROP_INTERVAL))) return;
+            && now.isBefore(lastDrop.plus(LEAF_DROP_INTERVAL))) {
+            return;
+        }
         final TreeSurvey state = new TreeSurvey(parts, profile, root);
         if (state.incomplete) return;
         if (gradual) {
@@ -163,7 +165,9 @@ final class TreeCanopy {
                 }
                 final Part existing = parts.find(target);
                 if (existing == null || existing.kind() != Kind.LEAF || target.getType() != profile.leaves()
-                    || !tip.tree().equals(existing.tree()) || !parent.block().equals(existing.parent())) break;
+                    || !tip.tree().equals(existing.tree()) || !parent.block().equals(existing.parent())) {
+                    break;
+                }
                 parent = existing;
             }
         }
