@@ -29,6 +29,7 @@ import org.bukkit.attribute.Attribute;
 import org.bukkit.block.Block;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Interaction;
+import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitRunnable;
@@ -47,6 +48,10 @@ public final class FarmingCommand extends AbstractCommand<JavaPlugin> {
     protected void onEnable() {
         rootNode.addChild("lockgrowth").denyTabCompletion().description("Toggle decorative mode for the targeted plant")
             .playerCaller(this::lockGrowth);
+        rootNode.addChild("tint").arguments("<tint>")
+            .completers(CommandArgCompleter.enumLowerList(PlantTint.class))
+            .description("Tint the targeted crop until it changes stage")
+            .playerCaller(this::tint);
         rootNode.addChild("inspect").denyTabCompletion().description("Inspect the crop or tree you are looking at")
             .playerCaller(this::inspect);
         rootNode.addChild("cheatgrowth").arguments("[days] [radius]")
@@ -128,6 +133,18 @@ public final class FarmingCommand extends AbstractCommand<JavaPlugin> {
             : blockRegistry().getPlacements().findAt(hit.getHitBlock());
         if (part == null || !(part.type().behavior() instanceof PlantBehavior)) throw new CommandWarn("No plant here.");
         return part;
+    }
+
+    private boolean tint(final Player player, final String[] args) {
+        if (args.length != 1) return false;
+        final PlantTint tint = CommandArgCompleter.requireEnum(PlantTint.class, args[0]);
+        final Block root = targetPlant(player).root();
+        if (root == null) throw new CommandWarn("Plant root is unavailable.");
+        final ItemDisplay display = PlacedBlock.at(root).getCustomData(ItemDisplay.class);
+        if (display == null || !display.isValid()) throw new CommandWarn("Only ground crops can be tinted for now.");
+        tint.apply(display);
+        player.sendMessage(text("Tint set to " + tint.name().toLowerCase(Locale.ROOT) + ".", YELLOW));
+        return true;
     }
 
     private void lockGrowth(final Player player) {

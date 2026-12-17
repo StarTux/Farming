@@ -4,6 +4,9 @@ import java.util.Locale;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.NamespacedKey;
+import org.bukkit.entity.ItemDisplay;
+import org.bukkit.util.Transformation;
+import org.joml.Vector3f;
 
 /** Resource-pack models used by plant renderers. */
 @Getter
@@ -443,16 +446,30 @@ public enum PlantModel {
     private final String textureFolder;
     private final Shape shape;
 
+    /**
+     * Every shape uses the same one-block cross model. The display
+     * stretches it upward to the height in blocks.
+     */
     @Getter
     @RequiredArgsConstructor
     public enum Shape {
-        X(1, 0.0),
-        XTALL(2, 0.0),
-        X3TALL(3, 1.0),
+        X(1),
+        XTALL(2),
+        X3TALL(3),
         ;
 
         private final int height;
-        private final double offsetY;
+
+        /** Stretch a display of the one-block model upward from its bottom. */
+        public void stretch(final ItemDisplay display) {
+            final Transformation transformation = display.getTransformation();
+            final Vector3f scale = new Vector3f(1.0f, height, 1.0f);
+            final Vector3f translation = new Vector3f(0.0f, (height - 1) * 0.5f, 0.0f);
+            if (scale.equals(transformation.getScale()) && translation.equals(transformation.getTranslation())) return;
+            transformation.getScale().set(scale);
+            transformation.getTranslation().set(translation);
+            display.setTransformation(transformation);
+        }
     }
 
     public String getAssetKey() {

@@ -12,6 +12,7 @@ import com.cavetale.mytems.block.PlacedBlock;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import net.kyori.adventure.key.Key;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
@@ -103,18 +104,29 @@ final class TreeRenderers {
             if (i < displays.size()) {
                 final ItemDisplay display = displays.get(i);
                 if (!item.equals(display.getItemStack())) display.setItemStack(item);
+                if (sapling) stretchSapling(display, item);
                 if (bunch) shapeFruitDisplay(display, true, index);
                 continue;
             }
             block.getWorld().spawn(location, ItemDisplay.class, display -> {
                     display.setItemStack(item);
                     if (sapling) {
+                        stretchSapling(display, item);
                         placements().getRenderers().bind(display, block);
                     } else {
                         shapeFruitDisplay(display, bunch, index);
                         placements().getRenderers().bindPart(display, placement);
                     }
                 });
+        }
+    }
+
+    private void stretchSapling(final ItemDisplay display, final ItemStack item) {
+        final Key key = item.getData(DataComponentTypes.ITEM_MODEL);
+        for (final PlantModel model : variety.getSaplingModels()) {
+            if (!model.getNamespacedKey().equals(key)) continue;
+            model.getShape().stretch(display);
+            return;
         }
     }
 
