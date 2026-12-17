@@ -1,7 +1,7 @@
 package com.cavetale.farming;
 
-import com.cavetale.farming.crop.PlantWater.DrinkResult;
 import com.cavetale.farming.crop.PlantWater;
+import com.cavetale.farming.crop.PlantWater.DrinkResult;
 import java.lang.reflect.Proxy;
 import java.time.Duration;
 import java.time.Instant;
