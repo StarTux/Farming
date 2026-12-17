@@ -77,7 +77,6 @@ public final class CropPests {
     static final int EDGE_NEIGHBORS = 5;
     static final int SUNNY_SKY_LIGHT = 14;
     static final int SHADE_SKY_LIGHT = 13;
-    static final long FLEE_TICKS = 600L;
     /** Scale attribute of the silverfish released by bugs. */
     static final double SILVERFISH_SCALE = 0.5;
     /** Scale attribute of the rabbit flushed from its burrow. */
@@ -436,7 +435,6 @@ public final class CropPests {
                 entity.setRemoveWhenFarAway(true);
                 entity.getAttribute(Attribute.SCALE).setBaseValue(SILVERFISH_SCALE);
             });
-        despawnLater(silverfish);
         soil.getWorld().playSound(location, Sound.ENTITY_SILVERFISH_AMBIENT, SoundCategory.HOSTILE, 1f, 1.2f);
     }
 
@@ -449,14 +447,8 @@ public final class CropPests {
                 if (entity.getRabbitType() == Rabbit.Type.THE_KILLER_BUNNY) entity.setRabbitType(Rabbit.Type.BROWN);
                 entity.getAttribute(Attribute.SCALE).setBaseValue(RABBIT_SCALE);
             });
-        despawnLater(rabbit);
         soil.getWorld().playSound(location, Sound.ENTITY_RABBIT_JUMP, SoundCategory.NEUTRAL, 1f, 1f);
         setPest(root, null);
-    }
-
-    /** Released animals run off. Nobody needs a farm full of them. */
-    private static void despawnLater(final Entity entity) {
-        entity.getScheduler().runDelayed(farming().getPlugin(), task -> entity.remove(), null, FLEE_TICKS);
     }
 
     /**

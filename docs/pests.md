@@ -47,8 +47,10 @@ Teaches crop mixing.
 - **Spread:** to neighbors of the same crop group.
 - **Damage:** eats the next harvest. The lost harvest releases a silverfish.
 - **Cure:** pesticide. One time in ten the sprayed bug drops as a Bug item,
-  a collectible. Otherwise it flees as a silverfish. Released animals
-  despawn after 30 seconds.
+  a collectible. Otherwise it flees as a silverfish. Released animals are
+  small and not persistent, so they despawn like wild mobs. Players may
+  catch them, for example with a Pocket Mob, and a caught one keeps its
+  size.
 - **Look:** chewed leaves and a small bug display on the plant.
 - **Companions:** onions protect carrots. In trials, four rows of onions per
   row of carrots reduced carrot fly
@@ -108,7 +110,7 @@ so no mobs roam the farm.
 - **Spread:** none.
 - **Damage:** nibbles the plant back a stage, never to death.
 - **Cure:** fill the burrow with a shovel. A rabbit hops out and runs off. It
-  despawns after a short while if nobody catches it.
+  despawns like a wild mob if nobody catches it.
 - **Look:** nibbled leaf tops and a small burrow beside the plant.
 - **Targets:** lettuce, cabbage, beets, carrots, strawberries. Not tomatoes,
   potatoes, onions, leeks or squash
