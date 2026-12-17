@@ -9,20 +9,24 @@ import org.bukkit.entity.ItemDisplay;
 import org.bukkit.inventory.ItemStack;
 
 /**
- * Colors multiplied onto a plant model. The resource pack reads the
- * first custom model data color, which defaults to white.
+ * How a plant display shows trouble. The resource pack multiplies the
+ * first custom model data color onto the model, which defaults to
+ * white. A squashed display makes the leaves look like they hang,
+ * which does not depend on telling colors apart.
  */
 @Getter
 @RequiredArgsConstructor
-public enum PlantTint {
-    NONE(null),
-    THIRSTY(Color.fromRGB(0xD8CC94)),
-    SICK(Color.fromRGB(0x8C7050)),
+public enum PlantCondition {
+    HEALTHY(null, 1.0f),
+    THIRSTY(Color.fromRGB(0xD8CC94), 14.0f / 16.0f),
+    SICK(Color.fromRGB(0x8C7050), 13.0f / 16.0f),
     ;
 
     private final Color color;
+    /** Fraction of the full height. */
+    private final float heightFactor;
 
-    /** Change the displayed item only if the tint differs. */
+    /** Change the displayed item only if the condition differs. */
     public void apply(final ItemDisplay display) {
         final ItemStack item = display.getItemStack();
         if (item.isEmpty() || this == of(item)) return;
@@ -32,15 +36,16 @@ public enum PlantTint {
             item.setData(DataComponentTypes.CUSTOM_MODEL_DATA, CustomModelData.customModelData().addColor(color).build());
         }
         display.setItemStack(item);
+        PlantModel.fit(display);
     }
 
-    public static PlantTint of(final ItemStack item) {
+    public static PlantCondition of(final ItemStack item) {
         final CustomModelData data = item.getData(DataComponentTypes.CUSTOM_MODEL_DATA);
-        if (data == null || data.colors().isEmpty()) return NONE;
+        if (data == null || data.colors().isEmpty()) return HEALTHY;
         final Color color = data.colors().getFirst();
-        for (final PlantTint tint : values()) {
-            if (color.equals(tint.color)) return tint;
+        for (final PlantCondition condition : values()) {
+            if (color.equals(condition.color)) return condition;
         }
-        return null;
+        return HEALTHY;
     }
 }

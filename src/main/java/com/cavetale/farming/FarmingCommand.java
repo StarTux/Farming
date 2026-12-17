@@ -48,10 +48,10 @@ public final class FarmingCommand extends AbstractCommand<JavaPlugin> {
     protected void onEnable() {
         rootNode.addChild("lockgrowth").denyTabCompletion().description("Toggle decorative mode for the targeted plant")
             .playerCaller(this::lockGrowth);
-        rootNode.addChild("tint").arguments("<tint>")
-            .completers(CommandArgCompleter.enumLowerList(PlantTint.class))
-            .description("Tint the targeted crop until it changes stage")
-            .playerCaller(this::tint);
+        rootNode.addChild("condition").arguments("<condition>")
+            .completers(CommandArgCompleter.enumLowerList(PlantCondition.class))
+            .description("Show a condition on the targeted crop until it changes stage")
+            .playerCaller(this::condition);
         rootNode.addChild("inspect").denyTabCompletion().description("Inspect the crop or tree you are looking at")
             .playerCaller(this::inspect);
         rootNode.addChild("cheatgrowth").arguments("[days] [radius]")
@@ -135,15 +135,15 @@ public final class FarmingCommand extends AbstractCommand<JavaPlugin> {
         return part;
     }
 
-    private boolean tint(final Player player, final String[] args) {
+    private boolean condition(final Player player, final String[] args) {
         if (args.length != 1) return false;
-        final PlantTint tint = CommandArgCompleter.requireEnum(PlantTint.class, args[0]);
+        final PlantCondition condition = CommandArgCompleter.requireEnum(PlantCondition.class, args[0]);
         final Block root = targetPlant(player).root();
         if (root == null) throw new CommandWarn("Plant root is unavailable.");
         final ItemDisplay display = PlacedBlock.at(root).getCustomData(ItemDisplay.class);
-        if (display == null || !display.isValid()) throw new CommandWarn("Only ground crops can be tinted for now.");
-        tint.apply(display);
-        player.sendMessage(text("Tint set to " + tint.name().toLowerCase(Locale.ROOT) + ".", YELLOW));
+        if (display == null || !display.isValid()) throw new CommandWarn("Only ground crops show conditions for now.");
+        condition.apply(display);
+        player.sendMessage(text("Condition set to " + condition.name().toLowerCase(Locale.ROOT) + ".", YELLOW));
         return true;
     }
 

@@ -1,10 +1,15 @@
 package com.cavetale.farming;
 
+import io.papermc.paper.datacomponent.DataComponentTypes;
+import java.util.HashMap;
 import java.util.Locale;
+import java.util.Map;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import net.kyori.adventure.key.Key;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.ItemDisplay;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.Transformation;
 import org.joml.Vector3f;
 
@@ -446,10 +451,15 @@ public enum PlantModel {
     private final String textureFolder;
     private final Shape shape;
 
-    /**
-     * Every shape uses the same one-block cross model. The display
-     * stretches it upward to the height in blocks.
-     */
+    private static final Map<String, PlantModel> BY_KEY = new HashMap<>();
+
+    static {
+        for (final PlantModel model : values()) {
+            BY_KEY.put(model.getNamespacedKey().asString(), model);
+        }
+    }
+
+    /** The height in blocks. Every shape uses the same one-block cross model. */
     @Getter
     @RequiredArgsConstructor
     public enum Shape {
@@ -459,17 +469,29 @@ public enum PlantModel {
         ;
 
         private final int height;
+    }
 
-        /** Stretch a display of the one-block model upward from its bottom. */
-        public void stretch(final ItemDisplay display) {
-            final Transformation transformation = display.getTransformation();
-            final Vector3f scale = new Vector3f(1.0f, height, 1.0f);
-            final Vector3f translation = new Vector3f(0.0f, (height - 1) * 0.5f, 0.0f);
-            if (scale.equals(transformation.getScale()) && translation.equals(transformation.getTranslation())) return;
-            transformation.getScale().set(scale);
-            transformation.getTranslation().set(translation);
-            display.setTransformation(transformation);
-        }
+    public static PlantModel of(final ItemStack item) {
+        final Key key = item.getData(DataComponentTypes.ITEM_MODEL);
+        return key != null ? BY_KEY.get(key.asString()) : null;
+    }
+
+    /**
+     * Stretch a display to the height of its model, scaled by the
+     * condition of its item. The base stays on the ground.
+     */
+    public static void fit(final ItemDisplay display) {
+        final ItemStack item = display.getItemStack();
+        final PlantModel model = of(item);
+        if (model == null) return;
+        final float height = model.shape.height * PlantCondition.of(item).getHeightFactor();
+        final Transformation transformation = display.getTransformation();
+        final Vector3f scale = new Vector3f(1.0f, height, 1.0f);
+        final Vector3f translation = new Vector3f(0.0f, (height - 1.0f) * 0.5f, 0.0f);
+        if (scale.equals(transformation.getScale()) && translation.equals(transformation.getTranslation())) return;
+        transformation.getScale().set(scale);
+        transformation.getTranslation().set(translation);
+        display.setTransformation(transformation);
     }
 
     public String getAssetKey() {

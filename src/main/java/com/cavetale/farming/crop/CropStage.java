@@ -51,13 +51,13 @@ public record CropStage(PlantModel model, Mytems harvestItem, int emittedLight) 
                     final ItemStack plantItem = new ItemStack(Material.SHORT_GRASS);
                     plantItem.setData(DataComponentTypes.ITEM_MODEL, model.getNamespacedKey());
                     display.setItemStack(plantItem);
-                    model.getShape().stretch(display);
+                    PlantModel.fit(display);
                     harvestItem.markEntity(display);
                     blockRegistry().getPlacements().getRenderers().bind(display, root);
                 });
             PlacedBlock.at(root).setCustomData(ItemDisplay.class, spawned);
         } else {
-            model.getShape().stretch(displays.getFirst());
+            PlantModel.fit(displays.getFirst());
             PlacedBlock.at(root).setCustomData(ItemDisplay.class, displays.getFirst());
             for (int i = 1; i < displays.size(); i += 1) {
                 displays.get(i).remove();
