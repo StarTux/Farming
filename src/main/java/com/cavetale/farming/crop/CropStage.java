@@ -57,8 +57,15 @@ public record CropStage(PlantModel model, Mytems harvestItem, int emittedLight) 
                 });
             PlacedBlock.at(root).setCustomData(ItemDisplay.class, spawned);
         } else {
-            PlantModel.fit(displays.getFirst());
-            PlacedBlock.at(root).setCustomData(ItemDisplay.class, displays.getFirst());
+            final ItemDisplay display = displays.getFirst();
+            // Model keys can change between versions. Condition and variant stay.
+            final ItemStack item = display.getItemStack();
+            if (!model.getNamespacedKey().equals(item.getData(DataComponentTypes.ITEM_MODEL))) {
+                item.setData(DataComponentTypes.ITEM_MODEL, model.getNamespacedKey());
+                display.setItemStack(item);
+            }
+            PlantModel.fit(display);
+            PlacedBlock.at(root).setCustomData(ItemDisplay.class, display);
             for (int i = 1; i < displays.size(); i += 1) {
                 displays.get(i).remove();
             }

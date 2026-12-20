@@ -28,6 +28,14 @@ final class FruitTreeParts {
         boolean isVine() {
             return this == VINE_TIP || this == VINE_BUD || this == VINE;
         }
+
+        /** Unknown names read as no part rather than failing the tick. */
+        static Kind of(final String name) {
+            for (final Kind kind : values()) {
+                if (kind.name().equals(name)) return kind;
+            }
+            return null;
+        }
     }
 
     record Part(Block block, Block parent, String tree, Kind kind, int children, int remaining, int fruit) { }
@@ -40,8 +48,9 @@ final class FruitTreeParts {
         final PersistentDataContainer tag = placement.getTag();
         final String tree = tag.get(TREE, PersistentDataType.STRING);
         final String kind = tag.get(PART, PersistentDataType.STRING);
-        if (tree == null || kind == null) return null;
-        return new Part(block, placement.parent(), tree, Kind.valueOf(kind),
+        final Kind parsed = Kind.of(kind);
+        if (tree == null || parsed == null) return null;
+        return new Part(block, placement.parent(), tree, parsed,
                         tag.getOrDefault(CHILDREN, PersistentDataType.INTEGER, 0),
                         tag.getOrDefault(REMAINING, PersistentDataType.INTEGER, 0),
                         tag.getOrDefault(FRUIT, PersistentDataType.INTEGER, 0));

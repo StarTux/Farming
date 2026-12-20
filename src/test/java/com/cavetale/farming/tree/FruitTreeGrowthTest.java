@@ -5,6 +5,7 @@ import java.util.Set;
 import java.util.UUID;
 import org.junit.Test;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 public final class FruitTreeGrowthTest {
@@ -18,15 +19,9 @@ public final class FruitTreeGrowthTest {
             assertEquals(growth, FruitTreeGrowth.of(tree, FruitTreeProfile.OAK));
             heights.add(growth.height());
             rootSizes.add(growth.roots());
-            final Set<Integer> positions = new HashSet<>();
-            for (int dy = -FruitTreeGrowth.DEPTH; dy <= growth.height() + 5; dy += 1) {
-                for (int dx = -FruitTreeGrowth.RADIUS; dx <= FruitTreeGrowth.RADIUS; dx += 1) {
-                    for (int dz = -FruitTreeGrowth.RADIUS; dz <= FruitTreeGrowth.RADIUS; dz += 1) {
-                        final int index = growth.siteIndex(dx, dy, dz);
-                        if (index >= 0) assertTrue(positions.add(index));
-                    }
-                }
-            }
+            assertTrue(growth.contains(0, growth.height() + 5, 0));
+            assertFalse(growth.contains(0, growth.height() + 6, 0));
+            assertFalse(growth.contains(FruitTreeGrowth.DEPTH + 1, -1, 0));
         }
         assertTrue(heights.size() > 1);
         assertTrue(rootSizes.size() > 1);

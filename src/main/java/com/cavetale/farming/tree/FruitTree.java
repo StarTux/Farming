@@ -93,10 +93,7 @@ public final class FruitTree implements PlantBehavior, PlantSegments.Grower {
             || !PlayerBlockAbilityQuery.Action.BUILD.query(player, soil.getRelative(0, 2, 0))) {
             return "The sapling would grow into a protected plot.";
         }
-        final String tree = UUID.randomUUID().toString();
-        final TreeSite site = TreeSite.prepare(soil, player, tree, profile);
-        parts.plant(soil, tree);
-        site.save(PlacedBlock.at(soil));
+        parts.plant(soil, UUID.randomUUID().toString());
         return null;
     }
 

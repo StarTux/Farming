@@ -7,7 +7,6 @@ import org.bukkit.block.Block;
 record FruitTreeGrowth(int height, int logs, int roots) {
     static final int RADIUS = 7;
     static final int DEPTH = 5;
-    static final int WIDTH = RADIUS * 2 + 1;
 
     static FruitTreeGrowth of(final String tree, final FruitTreeProfile profile) {
         final UUID id = UUID.fromString(tree);
@@ -29,13 +28,13 @@ record FruitTreeGrowth(int height, int logs, int roots) {
         return Math.min(90, 30 * (1 + misses));
     }
 
-    int siteIndex(final int dx, final int dy, final int dz) {
+    /** Whether the tree may grow this far from its soil. */
+    boolean contains(final int dx, final int dy, final int dz) {
         final int distance = Math.abs(dx) + Math.abs(dz);
-        if (dy < -DEPTH || dy > height + 5 || distance > (dy <= 0 ? DEPTH : RADIUS)) return -1;
-        return (dy + DEPTH) * WIDTH * WIDTH + (dx + RADIUS) * WIDTH + dz + RADIUS;
+        return dy >= -DEPTH && dy <= height + 5 && distance <= (dy <= 0 ? DEPTH : RADIUS);
     }
 
-    int siteIndex(final Block soil, final Block block) {
-        return siteIndex(block.getX() - soil.getX(), block.getY() - soil.getY(), block.getZ() - soil.getZ());
+    boolean contains(final Block soil, final Block block) {
+        return contains(block.getX() - soil.getX(), block.getY() - soil.getY(), block.getZ() - soil.getZ());
     }
 }

@@ -27,7 +27,7 @@ public final class PalmCrownTest {
                         assertTrue(Math.abs(offset.x - parent.x) <= 1);
                         assertTrue(Math.abs(offset.y - parent.y) <= 1);
                         assertTrue(Math.abs(offset.z - parent.z) <= 1);
-                        assertTrue(growth.siteIndex(offset.x, growth.height() + offset.y, offset.z) >= 0);
+                        assertTrue(growth.contains(offset.x, growth.height() + offset.y, offset.z));
                         parent = offset;
                     }
                 }

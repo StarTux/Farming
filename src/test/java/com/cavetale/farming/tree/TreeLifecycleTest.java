@@ -11,7 +11,6 @@ import com.cavetale.mytems.block.BlockRegistry;
 import java.lang.reflect.Proxy;
 import java.time.Instant;
 import java.util.ArrayList;
-import java.util.BitSet;
 import java.util.List;
 import java.util.UUID;
 import org.bukkit.World;
@@ -169,7 +168,7 @@ public final class TreeLifecycleTest {
 
     @Test
     public void exhaustedWoodBudgetStaysAtZero() {
-        final TreeSite site = new TreeSite(null, "test", new FruitTreeGrowth(8, 20, 15), new BitSet());
+        final TreeSite site = new TreeSite(null, "test", new FruitTreeGrowth(8, 20, 15));
         final PersistentDataContainer tag = FarmingTestData.tag();
         tag.set(TreeWood.LOGS_GROWN, PersistentDataType.INTEGER, 20);
         assertEquals(5, TreeWood.logsRemaining(site, tag));
