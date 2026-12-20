@@ -10,6 +10,7 @@ import com.cavetale.farming.fruiting.FalsePickle;
 import com.cavetale.farming.pest.Pest;
 import com.cavetale.farming.pest.Weed;
 import com.cavetale.farming.season.SeasonCycle;
+import com.cavetale.farming.season.SeasonWindow;
 import com.cavetale.mytems.Mytems;
 import com.cavetale.mytems.block.PlacedBlock;
 import java.time.Duration;
@@ -33,8 +34,11 @@ import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Cat;
+import org.bukkit.entity.Endermite;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.ItemDisplay;
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.MagmaCube;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Rabbit;
 import org.bukkit.entity.Silverfish;
@@ -79,6 +83,10 @@ public final class CropPests {
     static final int SHADE_SKY_LIGHT = 13;
     /** Scale attribute of the silverfish released by bugs. */
     static final double SILVERFISH_SCALE = 0.5;
+    /** Scale attribute of the endermite released by bugs on End crops. */
+    static final double ENDERMITE_SCALE = 0.5;
+    /** Scale attribute of the magma cube released by bugs on Nether crops. */
+    static final double MAGMA_CUBE_SCALE = 0.5;
     /** Scale attribute of the rabbit flushed from its burrow. */
     static final double RABBIT_SCALE = 0.5;
     private static final Set<CropGroup> ALLIUMS = EnumSet.of(CropGroup.ONION, CropGroup.GARLIC, CropGroup.LEEK);
@@ -130,10 +138,17 @@ public final class CropPests {
     }
 
     private static boolean isActive(final CropBlock plant, final PlacedBlock root, final Instant now) {
-        if (!(plant.getRules() instanceof SeasonalCropRules) || FarmingKeys.LOCKED.getBoolean(root.getTag())) return false;
-        final SeasonCycle.Window window = Farming.seasons().current(now);
-        if (window == null) return false;
-        final CropPhase phase = new CropProgress(plant.getRules(), root.getTag()).phase(Climate.of(root.block()), window.season());
+        if (FarmingKeys.LOCKED.getBoolean(root.getTag())) return false;
+        // Plants without a growing season ignore the season.
+        final SeasonWindow season;
+        if (plant.getRules() instanceof SeasonalCropRules) {
+            final SeasonCycle.Window window = Farming.seasons().current(now);
+            if (window == null) return false;
+            season = window.season();
+        } else {
+            season = null;
+        }
+        final CropPhase phase = new CropProgress(plant.getRules(), root.getTag()).phase(Climate.of(root.block()), season);
         return phase == CropPhase.GROWING || phase == CropPhase.FRUITING || phase == CropPhase.RIPE;
     }
 
@@ -427,15 +442,35 @@ public final class CropPests {
         farming().getWeed().sprout(options.get(ThreadLocalRandom.current().nextInt(options.size())), now);
     }
 
-    /** Bugs leave as a silverfish, after a harvest or a spray. */
-    static void releaseBug(final Block soil) {
+    /**
+     * Bugs leave as a small mob, after a harvest or a spray. End crops
+     * have endermites, Nether crops magma cubes, all others silverfish.
+     */
+    static void releaseBug(final CropBlock plant, final Block soil) {
         final Location location = soil.getLocation().add(0.5, 1.2, 0.5);
-        final Silverfish silverfish = soil.getWorld().spawn(location, Silverfish.class, entity -> {
+        switch (plant.getVariety().getCropGroup()) {
+        case CHORUS, BERRY -> {
+            spawnBug(location, Endermite.class, ENDERMITE_SCALE);
+            soil.getWorld().playSound(location, Sound.ENTITY_ENDERMITE_AMBIENT, SoundCategory.HOSTILE, 1f, 1.2f);
+        }
+        case NETHER_WART, FIG -> {
+            spawnBug(location, MagmaCube.class, MAGMA_CUBE_SCALE);
+            soil.getWorld().playSound(location, Sound.ENTITY_MAGMA_CUBE_JUMP, SoundCategory.HOSTILE, 1f, 1.2f);
+        }
+        default -> {
+            spawnBug(location, Silverfish.class, SILVERFISH_SCALE);
+            soil.getWorld().playSound(location, Sound.ENTITY_SILVERFISH_AMBIENT, SoundCategory.HOSTILE, 1f, 1.2f);
+        }
+        }
+    }
+
+    private static <T extends LivingEntity> void spawnBug(final Location location, final Class<T> type, final double scale) {
+        location.getWorld().spawn(location, type, entity -> {
                 entity.setPersistent(false);
                 entity.setRemoveWhenFarAway(true);
-                entity.getAttribute(Attribute.SCALE).setBaseValue(SILVERFISH_SCALE);
+                if (entity instanceof MagmaCube cube) cube.setSize(1);
+                entity.getAttribute(Attribute.SCALE).setBaseValue(scale);
             });
-        soil.getWorld().playSound(location, Sound.ENTITY_SILVERFISH_AMBIENT, SoundCategory.HOSTILE, 1f, 1.2f);
     }
 
     private static void flushRabbit(final PlacedBlock root) {
@@ -490,7 +525,7 @@ public final class CropPests {
             if (ThreadLocalRandom.current().nextDouble() < BUG_DROP_CHANCE) {
                 soil.getWorld().dropItem(location, Mytems.BUG.createItemStack());
             } else {
-                releaseBug(soil);
+                releaseBug(plant, soil);
             }
             soil.getWorld().playSound(location, Sound.BLOCK_FIRE_EXTINGUISH, SoundCategory.PLAYERS, 0.4f, 1.6f);
         }

@@ -1,7 +1,7 @@
 # Pests and diseases
 
-Ground crops implement everything below. Trees, vines and seaweed have no
-pests yet. Each problem teaches one
+Ground crops implement everything below. Trees, glow berry vines and
+seaweed have no pests yet. Each problem teaches one
 habit, so the problems differ in cause, spread, damage and cure rather than
 only in the medicine they need. See the [crop research](farming.md) for how
 real advice turns into rules.
@@ -46,6 +46,7 @@ Teaches crop mixing.
   [Arizona](https://extension.arizona.edu/sites/default/files/attachment/VegetablePests.pdf)).
 - **Spread:** to neighbors of the same crop group.
 - **Damage:** eats the next harvest. The lost harvest releases a silverfish.
+  Bugs on End crops leave as endermites, on Nether crops as magma cubes.
 - **Cure:** pesticide. One time in ten the sprayed bug drops as a Bug item,
   a collectible. Otherwise it flees as a silverfish. Released animals are
   small and not persistent, so they despawn like wild mobs. Players may
@@ -147,9 +148,10 @@ Teach keeping beds full.
 
 ## Assignments by crop group
 
-Every crop with a growing season has pests. Nether, End, cave and sea
-plants and Midnight Dragonbloom have none yet. They skip the pest check, so
-listing a pest in `CropGroup` is not enough for them. Trees come later.
+Every ground crop has pests except Midnight Dragonbloom, whose seed lore
+says no pest touches it. Crops without a growing season run the pest check
+whenever they grow, fruit or wait to be picked. Glow berry vines, seaweed
+and trees come later.
 
 - Cabbage, lettuce, radish: bugs, rabbits.
 - Cucumber, squash, pumpkin, melons: bugs, fungus, withering.
@@ -165,6 +167,11 @@ listing a pest in `CropGroup` is not enough for them. Trees come later.
   plant.
 - Mushrooms: bugs. Think fungus gnats. They need shade, so fungus would
   strike often and never fade without fungicide.
+- Glowroot: bugs. Silverfish suit a cave plant. Fungus would never fade in
+  the dark.
+- Ethereal Chorus Fruit, Warpal Berry: bugs, which flee as endermites.
+- Nether warts, Spicy Fig: bugs, which flee as magma cubes. Nether warts
+  grow on soul sand, so withering would never leave them.
 
 ## Items and art
 
@@ -194,4 +201,4 @@ optional variant to preview the textures.
 - Rates and thresholds. These belong in a balance simulation.
 - Whether trees get problems, and whether birds take orchard fruit.
 - What the Bug, the withered clippings and the crow feather are good for.
-- Pests for the plants without a growing season.
+- Pests for glow berry vines and seaweed.

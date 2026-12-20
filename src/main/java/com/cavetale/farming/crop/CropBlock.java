@@ -341,7 +341,7 @@ public final class CropBlock implements PlantBehavior, BlockBehavior.Rendered {
         } else {
             removePlant(block, oldIndex);
         }
-        CropPests.releaseBug(block);
+        CropPests.releaseBug(this, block);
     }
 
     boolean expired(final PersistentDataContainer tag, final Block block, final Instant now) {

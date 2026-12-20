@@ -53,6 +53,7 @@ public record DragonbloomRules(int growthDays, int regrowthDays, HarvestYield yi
         lore.paragraph("Plant on sand or red sand in a hot Overworld climate. Needs daylight and two blocks of space."
                        + " Matures in " + PlantLore.growthTime(growthDays) + ". Right-click the sand"
                        + " from midnight to 1 AM under a full moon to pick " + yield.describe() + " flowers."
-                       + " Regrows in " + PlantLore.growthTime(regrowthDays) + ".");
+                       + " Regrows in " + PlantLore.growthTime(regrowthDays) + "."
+                       + " No pest touches it.");
     }
 }

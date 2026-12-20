@@ -2,7 +2,7 @@ package com.cavetale.farming.pest;
 
 import com.cavetale.farming.PlantVariant;
 import com.cavetale.farming.PlantVariety;
-import com.cavetale.farming.crop.SeasonalCropRules;
+import com.cavetale.farming.crop.CropRules;
 import org.junit.Test;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -18,13 +18,19 @@ public final class PestTest {
     }
 
     @Test
-    public void testOnlySeasonalCropsCatchPests() {
+    public void testOnlyGroundCropsCatchPests() {
         // Other plants never run the pest check, so their lore would warn of pests which never come.
         for (final PlantVariety variety : PlantVariety.values()) {
-            if (!(variety.getRules() instanceof SeasonalCropRules)) {
+            if (!(variety.getRules() instanceof CropRules)) {
                 assertTrue(variety + " has pests", variety.getPests().isEmpty());
             }
         }
+    }
+
+    @Test
+    public void testDragonbloomIsImmune() {
+        // Its seed lore says so.
+        assertTrue(PlantVariety.MIDNIGHT_DRAGONBLOOM.getPests().isEmpty());
     }
 
     @Test
