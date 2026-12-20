@@ -9,7 +9,6 @@ import com.cavetale.mytems.block.BlockBehavior;
 import com.cavetale.mytems.block.BlockRegistry;
 import com.cavetale.mytems.block.BlockType;
 import com.cavetale.mytems.block.PlacedBlock;
-import io.papermc.paper.datacomponent.DataComponentTypes;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -23,15 +22,18 @@ import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
-import org.bukkit.entity.ItemDisplay;
+import org.bukkit.entity.BlockDisplay;
+import org.bukkit.entity.Display;
 import org.bukkit.event.Event;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
-import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.plugin.Plugin;
+import org.bukkit.util.Transformation;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 import static com.cavetale.mytems.block.BlockRegistry.blockRegistry;
 
 /**
@@ -45,7 +47,7 @@ public final class Weed implements BlockBehavior.Ticking, BlockBehavior.Rendered
     public static final List<BlockFace> SIDES = List.of(BlockFace.NORTH, BlockFace.EAST, BlockFace.SOUTH, BlockFace.WEST);
     public static final int SEEDING_AGE = 2;
     public static final double SPREAD_CHANCE = 0.25;
-    private static final List<PestModel> STAGES = List.of(PestModel.WEED_0, PestModel.WEED_1, PestModel.WEED_2);
+    private static final List<Material> STAGES = List.of(Material.SHORT_DRY_GRASS, Material.TALL_DRY_GRASS, Material.DEAD_BUSH);
     private final BlockType blockType;
 
     public Weed(final Plugin owner, final BlockRegistry registry) {
@@ -134,36 +136,32 @@ public final class Weed implements BlockBehavior.Ticking, BlockBehavior.Rendered
         return soil.getLocation().add(0.5, 1.5 - 0.0625, 0.5);
     }
 
-    private static List<ItemDisplay> findDisplays(final Block soil) {
+    private static List<Display> findDisplays(final Block soil) {
         return blockRegistry().getPlacements().getRenderers()
-            .findItemDisplays(soil, displayLocation(soil), display -> PestModel.of(display) != null)
-            .stream()
-            .filter(display -> STAGES.contains(PestModel.of(display)))
-            .toList();
+            .findNearby(soil, displayLocation(soil), Display.class, ignored -> false);
     }
 
     private static void showStage(final Block soil, final int age) {
-        final PestModel model = STAGES.get(age);
-        final List<ItemDisplay> displays = findDisplays(soil);
+        final Material material = STAGES.get(age);
         boolean found = false;
-        for (final ItemDisplay display : displays) {
-            if (!found && model.isModelOf(display.getItemStack())) {
+        for (final Display display : findDisplays(soil)) {
+            if (!found && display instanceof BlockDisplay weed && weed.getBlock().getMaterial() == material) {
                 found = true;
             } else {
                 display.remove();
             }
         }
         if (found) return;
-        soil.getWorld().spawn(displayLocation(soil), ItemDisplay.class, display -> {
-                final ItemStack item = new ItemStack(Material.SHORT_GRASS);
-                item.setData(DataComponentTypes.ITEM_MODEL, model.getNamespacedKey());
-                display.setItemStack(item);
+        soil.getWorld().spawn(displayLocation(soil), BlockDisplay.class, display -> {
+                display.setBlock(material.createBlockData());
+                // Block displays extend from their corner.
+                display.setTransformation(new Transformation(new Vector3f(-0.5f), new Quaternionf(), new Vector3f(1f), new Quaternionf()));
                 blockRegistry().getPlacements().getRenderers().bind(display, soil);
             });
     }
 
     public void remove(final Block soil) {
-        findDisplays(soil).forEach(ItemDisplay::remove);
+        findDisplays(soil).forEach(Display::remove);
         blockRegistry().getPlacements().remove(soil, blockType);
     }
 

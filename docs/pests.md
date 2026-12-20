@@ -178,10 +178,9 @@ mildew, chewed and nibbled. A hand-drawn `<model>_<variant>.png` next to
 the crop texture replaces the generated one. The display selects a variant
 by the first custom model data string, next to the tint color.
 
-`PestModel` lists the bug, the burrow and three weed stages. Until
-`src/farming/pest/farming_<name>.png` exists, the pack shows the fallback
-model instead. The bug marker falls back to the Bug item's model, so one
-texture serves both. Weeds use a plain cross model.
+The markers and weeds need nothing from the pack. `PestMarker` displays the
+`BUG` item and coarse dirt for the burrow. `Weed` displays vanilla blocks:
+short dry grass, tall dry grass and a dead bush.
 
 ## Testing
 

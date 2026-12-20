@@ -1,7 +1,6 @@
 package com.cavetale.farming.crop;
 
 import com.cavetale.farming.PlantModel;
-import com.cavetale.farming.pest.PestModel;
 import com.cavetale.mytems.Mytems;
 import com.cavetale.mytems.block.BlockPlacements;
 import com.cavetale.mytems.block.BlockType;
@@ -77,7 +76,7 @@ public record CropStage(PlantModel model, Mytems harvestItem, int emittedLight) 
                     && model.getNamespacedKey().equals(item.getData(DataComponentTypes.ITEM_MODEL));
             });
         // Pest markers share the owner and sit close by.
-        return displays.stream().filter(display -> PestModel.of(display) == null).toList();
+        return displays.stream().filter(harvestItem::isEntity).toList();
     }
 
     void remove(final Block root, final BlockType type) {
