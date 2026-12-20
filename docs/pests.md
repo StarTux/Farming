@@ -131,7 +131,7 @@ Teach prompt picking.
 - **Evidence:** a Crow Feather drops where the fruit was and a caw plays
   nearby. The feather is meant as a collectible too.
   Green Thumb reports the theft until the plant next ripens or is picked.
-- **Targets:** grains, corn, berries, grapes, strawberries.
+- **Targets:** grains, corn, berries, grapes, strawberries, pitaya.
 
 ## Weeds
 
@@ -147,8 +147,9 @@ Teach keeping beds full.
 
 ## Assignments by crop group
 
-A starting point. Fantasy, Nether, End, cave and sea crops are exempt at
-first. Trees come later.
+Every crop with a growing season has pests. Nether, End, cave and sea
+plants and Midnight Dragonbloom have none yet. They skip the pest check, so
+listing a pest in `CropGroup` is not enough for them. Trees come later.
 
 - Cabbage, lettuce, radish: bugs, rabbits.
 - Cucumber, squash, pumpkin, melons: bugs, fungus, withering.
@@ -159,12 +160,18 @@ first. Trees come later.
 - Strawberry and bush berries: crows, fungus, rabbits on strawberries.
 - Grapes: crows, fungus.
 - Tea, coffee: bugs, fungus. Coffee leaf rust is a famous real disease.
+- Pineapple: bugs, fungus. Think mealybugs and heart rot.
+- Pitaya: crows, fungus. Birds peck the ripe fruit and stem canker rots the
+  plant.
+- Mushrooms: bugs. Think fungus gnats. They need shade, so fungus would
+  strike often and never fade without fungicide.
 
 ## Items and art
 
 Mytems owns the items. `PESTICIDE` and `FUNGICIDE` are `PlantSpray`s with
 eight uses. `WITHERED_CLIPPINGS`, `CROW_FEATHER` and `BUG` are plain items. Their
-textures are placeholders, and nothing sells or crafts them yet.
+textures are placeholders. A merchant at spawn will sell the sprays, from
+another plugin.
 
 The resource pack bakes three damage variants of every crop texture:
 mildew, chewed and nibbled. A hand-drawn `<model>_<variant>.png` next to
@@ -188,4 +195,4 @@ optional variant to preview the textures.
 - Rates and thresholds. These belong in a balance simulation.
 - Whether trees get problems, and whether birds take orchard fruit.
 - What the Bug, the withered clippings and the crow feather are good for.
-- Where players get sprays.
+- Pests for the plants without a growing season.

@@ -2,7 +2,7 @@ package com.cavetale.farming.pest;
 
 import com.cavetale.farming.PlantVariant;
 import com.cavetale.farming.PlantVariety;
-import com.cavetale.farming.crop.CropRules;
+import com.cavetale.farming.crop.SeasonalCropRules;
 import org.junit.Test;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -18,10 +18,10 @@ public final class PestTest {
     }
 
     @Test
-    public void testOnlyGroundCropsCatchPests() {
-        // Trees, vines and seaweed do not check for pests yet. Keep their groups free of them.
+    public void testOnlySeasonalCropsCatchPests() {
+        // Other plants never run the pest check, so their lore would warn of pests which never come.
         for (final PlantVariety variety : PlantVariety.values()) {
-            if (!(variety.getRules() instanceof CropRules)) {
+            if (!(variety.getRules() instanceof SeasonalCropRules)) {
                 assertTrue(variety + " has pests", variety.getPests().isEmpty());
             }
         }
