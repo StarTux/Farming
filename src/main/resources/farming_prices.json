@@ -1,0 +1,666 @@
+{
+  "ARABICA_COFFEE": {
+    "tier": "GOAL",
+    "difficulty": "EASY",
+    "rubies": 48,
+    "emeraldCoins": 36,
+    "cropValue": 4.2667,
+    "firstHarvestDays": 84.0
+  },
+  "ASHEN_NETHER_WART": {
+    "tier": "LOOT",
+    "difficulty": "EASY",
+    "rubies": 0,
+    "emeraldCoins": 0,
+    "cropValue": 1.6667,
+    "firstHarvestDays": 1.0
+  },
+  "BLACKBERRY": {
+    "tier": "STEP",
+    "difficulty": "EASY",
+    "rubies": 50,
+    "emeraldCoins": 4,
+    "cropValue": 1.7188,
+    "firstHarvestDays": 39.0
+  },
+  "BLACK_CHERRY": {
+    "tier": "TREE",
+    "difficulty": "EASY",
+    "rubies": 76,
+    "emeraldCoins": 76,
+    "cropValue": 23.75,
+    "firstHarvestDays": 35.0
+  },
+  "BLUESHELL_BANANA": {
+    "tier": "LOOT",
+    "difficulty": "EASY",
+    "rubies": 0,
+    "emeraldCoins": 0,
+    "cropValue": 1.117,
+    "firstHarvestDays": 3.0
+  },
+  "BLUE_POPCORN": {
+    "tier": "STEP",
+    "difficulty": "EASY",
+    "rubies": 7,
+    "emeraldCoins": 0,
+    "cropValue": 5.0,
+    "firstHarvestDays": 10.0701
+  },
+  "BRIGHT_GLOW_BERRY": {
+    "tier": "LOOT",
+    "difficulty": "EASY",
+    "rubies": 0,
+    "emeraldCoins": 0,
+    "cropValue": 3.4167,
+    "firstHarvestDays": 1.0
+  },
+  "CAMAROSA_STRAWBERRY": {
+    "tier": "STEP",
+    "difficulty": "EASY",
+    "rubies": 42,
+    "emeraldCoins": 3,
+    "cropValue": 1.875,
+    "firstHarvestDays": 20.0
+  },
+  "CAMELIA_TEA": {
+    "tier": "GOAL",
+    "difficulty": "EASY",
+    "rubies": 36,
+    "emeraldCoins": 24,
+    "cropValue": 1.4224,
+    "firstHarvestDays": 39.0
+  },
+  "CANDY_GRAPE": {
+    "tier": "LOOT",
+    "difficulty": "EASY",
+    "rubies": 0,
+    "emeraldCoins": 0,
+    "cropValue": 6.0,
+    "firstHarvestDays": 48.0
+  },
+  "CANTALOUPE": {
+    "tier": "STARTER",
+    "difficulty": "EASY",
+    "rubies": 2,
+    "emeraldCoins": 0,
+    "cropValue": 1.4286,
+    "firstHarvestDays": 6.0
+  },
+  "CAVENDISH_BANANA": {
+    "tier": "TREE",
+    "difficulty": "EASY",
+    "rubies": 56,
+    "emeraldCoins": 53,
+    "cropValue": 3.4896,
+    "firstHarvestDays": 7.0
+  },
+  "CHERRY_BELLE_RADISH": {
+    "tier": "STARTER",
+    "difficulty": "EASY",
+    "rubies": 1,
+    "emeraldCoins": 0,
+    "cropValue": 2.5,
+    "firstHarvestDays": 3.0
+  },
+  "COMMON_OAT": {
+    "tier": "STARTER",
+    "difficulty": "EASY",
+    "rubies": 3,
+    "emeraldCoins": 0,
+    "cropValue": 7.5,
+    "firstHarvestDays": 7.0563
+  },
+  "CONCORD_GRAPE": {
+    "tier": "GOAL",
+    "difficulty": "EASY",
+    "rubies": 38,
+    "emeraldCoins": 27,
+    "cropValue": 6.0833,
+    "firstHarvestDays": 49.0
+  },
+  "CRIOLLO_COCOA": {
+    "tier": "TREE",
+    "difficulty": "EASY",
+    "rubies": 72,
+    "emeraldCoins": 69,
+    "cropValue": 10.9434,
+    "firstHarvestDays": 27.0
+  },
+  "DENT_CORN": {
+    "tier": "STEP",
+    "difficulty": "EASY",
+    "rubies": 7,
+    "emeraldCoins": 0,
+    "cropValue": 17.5,
+    "firstHarvestDays": 10.0
+  },
+  "DWARF_COCONUT": {
+    "tier": "TREE",
+    "difficulty": "EASY",
+    "rubies": 68,
+    "emeraldCoins": 65,
+    "cropValue": 6.8619,
+    "firstHarvestDays": 22.0
+  },
+  "ETHEREAL_CHORUS_FRUIT": {
+    "tier": "LOOT",
+    "difficulty": "EASY",
+    "rubies": 0,
+    "emeraldCoins": 0,
+    "cropValue": 1.6667,
+    "firstHarvestDays": 1.0
+  },
+  "EUREKA_LEMON": {
+    "tier": "TREE",
+    "difficulty": "EASY",
+    "rubies": 76,
+    "emeraldCoins": 76,
+    "cropValue": 14.0741,
+    "firstHarvestDays": 35.0
+  },
+  "FALSE_PICKLE": {
+    "tier": "LOOT",
+    "difficulty": "EASY",
+    "rubies": 0,
+    "emeraldCoins": 0,
+    "cropValue": 2.0833,
+    "firstHarvestDays": 3.0424
+  },
+  "FLY_AGARIC_MUSHROOM": {
+    "tier": "STEP",
+    "difficulty": "EASY",
+    "rubies": 36,
+    "emeraldCoins": 2,
+    "cropValue": 6.1111,
+    "firstHarvestDays": 6.0
+  },
+  "FORASTERO_COCOA": {
+    "tier": "TREE",
+    "difficulty": "EASY",
+    "rubies": 64,
+    "emeraldCoins": 61,
+    "cropValue": 9.6855,
+    "firstHarvestDays": 17.0
+  },
+  "GARDEN_CUCUMBER": {
+    "tier": "STARTER",
+    "difficulty": "EASY",
+    "rubies": 4,
+    "emeraldCoins": 0,
+    "cropValue": 0.8,
+    "firstHarvestDays": 7.0
+  },
+  "GIANT_COCONUT": {
+    "tier": "TREE",
+    "difficulty": "EASY",
+    "rubies": 88,
+    "emeraldCoins": 85,
+    "cropValue": 8.9916,
+    "firstHarvestDays": 47.0
+  },
+  "GLOBE_EGGPLANT": {
+    "tier": "STEP",
+    "difficulty": "MEDIUM",
+    "rubies": 10,
+    "emeraldCoins": 0,
+    "cropValue": 8.3333,
+    "firstHarvestDays": 9.0285
+  },
+  "GLOOMROT_NETHER_WART": {
+    "tier": "LOOT",
+    "difficulty": "EASY",
+    "rubies": 0,
+    "emeraldCoins": 0,
+    "cropValue": 1.6667,
+    "firstHarvestDays": 1.0
+  },
+  "GLOWROOT": {
+    "tier": "LOOT",
+    "difficulty": "EASY",
+    "rubies": 0,
+    "emeraldCoins": 0,
+    "cropValue": 1.6667,
+    "firstHarvestDays": 1.0
+  },
+  "GOLD_KIWI": {
+    "tier": "TREE",
+    "difficulty": "EASY",
+    "rubies": 64,
+    "emeraldCoins": 61,
+    "cropValue": 24.4444,
+    "firstHarvestDays": 17.0
+  },
+  "GOOSEBERRY": {
+    "tier": "GOAL",
+    "difficulty": "HARD",
+    "rubies": 67,
+    "emeraldCoins": 46,
+    "cropValue": 7.8438,
+    "firstHarvestDays": 65.1389
+  },
+  "GRANNY_SMITH_APPLE": {
+    "tier": "TREE",
+    "difficulty": "EASY",
+    "rubies": 64,
+    "emeraldCoins": 61,
+    "cropValue": 39.4872,
+    "firstHarvestDays": 17.0
+  },
+  "GREEN_BELL_PEPPER": {
+    "tier": "STEP",
+    "difficulty": "MEDIUM",
+    "rubies": 10,
+    "emeraldCoins": 0,
+    "cropValue": 8.3333,
+    "firstHarvestDays": 10.0
+  },
+  "GREEN_CABBAGE": {
+    "tier": "STARTER",
+    "difficulty": "EASY",
+    "rubies": 4,
+    "emeraldCoins": 0,
+    "cropValue": 5.0,
+    "firstHarvestDays": 8.0563
+  },
+  "GREEN_SQUASH": {
+    "tier": "STARTER",
+    "difficulty": "EASY",
+    "rubies": 3,
+    "emeraldCoins": 0,
+    "cropValue": 0.625,
+    "firstHarvestDays": 5.0
+  },
+  "HARD_WHEAT": {
+    "tier": "STARTER",
+    "difficulty": "EASY",
+    "rubies": 3,
+    "emeraldCoins": 0,
+    "cropValue": 7.5,
+    "firstHarvestDays": 7.0
+  },
+  "HASS_AVOCADO": {
+    "tier": "TREE",
+    "difficulty": "EASY",
+    "rubies": 68,
+    "emeraldCoins": 68,
+    "cropValue": 10.625,
+    "firstHarvestDays": 25.0
+  },
+  "HEIRLOOM_TOMATO": {
+    "tier": "STEP",
+    "difficulty": "EASY",
+    "rubies": 9,
+    "emeraldCoins": 0,
+    "cropValue": 2.5,
+    "firstHarvestDays": 8.0
+  },
+  "HERBAL_TEA": {
+    "tier": "GOAL",
+    "difficulty": "EASY",
+    "rubies": 36,
+    "emeraldCoins": 24,
+    "cropValue": 1.4224,
+    "firstHarvestDays": 39.0
+  },
+  "HERITAGE_RASPBERRY": {
+    "tier": "STEP",
+    "difficulty": "EASY",
+    "rubies": 36,
+    "emeraldCoins": 3,
+    "cropValue": 1.1538,
+    "firstHarvestDays": 12.0
+  },
+  "HOLLOW_CROWN_PARSNIP": {
+    "tier": "STARTER",
+    "difficulty": "EASY",
+    "rubies": 3,
+    "emeraldCoins": 0,
+    "cropValue": 7.5,
+    "firstHarvestDays": 8.0
+  },
+  "HONEYCRISP_APPLE": {
+    "tier": "TREE",
+    "difficulty": "EASY",
+    "rubies": 64,
+    "emeraldCoins": 61,
+    "cropValue": 24.4444,
+    "firstHarvestDays": 17.0
+  },
+  "HONEYDEW": {
+    "tier": "STARTER",
+    "difficulty": "EASY",
+    "rubies": 3,
+    "emeraldCoins": 0,
+    "cropValue": 2.1429,
+    "firstHarvestDays": 7.0
+  },
+  "IMPERATOR_CARROT": {
+    "tier": "STARTER",
+    "difficulty": "EASY",
+    "rubies": 3,
+    "emeraldCoins": 0,
+    "cropValue": 7.5,
+    "firstHarvestDays": 6.0424
+  },
+  "INFERNAL_NETHER_WART": {
+    "tier": "LOOT",
+    "difficulty": "EASY",
+    "rubies": 0,
+    "emeraldCoins": 0,
+    "cropValue": 1.6667,
+    "firstHarvestDays": 1.0
+  },
+  "JALAPENO_PEPPER": {
+    "tier": "STEP",
+    "difficulty": "MEDIUM",
+    "rubies": 10,
+    "emeraldCoins": 0,
+    "cropValue": 3.125,
+    "firstHarvestDays": 10.0701
+  },
+  "JASMINE_RICE": {
+    "tier": "STEP",
+    "difficulty": "MEDIUM",
+    "rubies": 12,
+    "emeraldCoins": 0,
+    "cropValue": 30.0,
+    "firstHarvestDays": 14.0424
+  },
+  "KING_RICHARD_LEEK": {
+    "tier": "STARTER",
+    "difficulty": "EASY",
+    "rubies": 3,
+    "emeraldCoins": 0,
+    "cropValue": 7.5,
+    "firstHarvestDays": 7.0285
+  },
+  "KIWI": {
+    "tier": "TREE",
+    "difficulty": "EASY",
+    "rubies": 64,
+    "emeraldCoins": 61,
+    "cropValue": 39.4872,
+    "firstHarvestDays": 17.0
+  },
+  "MIDNIGHT_DRAGONBLOOM": {
+    "tier": "LOOT",
+    "difficulty": "EASY",
+    "rubies": 0,
+    "emeraldCoins": 0,
+    "cropValue": 2.3056,
+    "firstHarvestDays": 2.0
+  },
+  "MORELLO_CHERRY": {
+    "tier": "TREE",
+    "difficulty": "EASY",
+    "rubies": 80,
+    "emeraldCoins": 77,
+    "cropValue": 24.25,
+    "firstHarvestDays": 37.0
+  },
+  "MOREL_MUSHROOM": {
+    "tier": "STEP",
+    "difficulty": "EASY",
+    "rubies": 35,
+    "emeraldCoins": 2,
+    "cropValue": 5.9722,
+    "firstHarvestDays": 4.0701
+  },
+  "NAVEL_ORANGE": {
+    "tier": "TREE",
+    "difficulty": "EASY",
+    "rubies": 84,
+    "emeraldCoins": 81,
+    "cropValue": 19.6154,
+    "firstHarvestDays": 42.0
+  },
+  "NORI": {
+    "tier": "STEP",
+    "difficulty": "EASY",
+    "rubies": 33,
+    "emeraldCoins": 2,
+    "cropValue": 3.7963,
+    "firstHarvestDays": 0.8604
+  },
+  "NORTHERN_BLUEBERRY": {
+    "tier": "GOAL",
+    "difficulty": "MEDIUM",
+    "rubies": 55,
+    "emeraldCoins": 40,
+    "cropValue": 8.9583,
+    "firstHarvestDays": 69.0
+  },
+  "PICUAL_OLIVE": {
+    "tier": "TREE",
+    "difficulty": "EASY",
+    "rubies": 80,
+    "emeraldCoins": 80,
+    "cropValue": 20.8333,
+    "firstHarvestDays": 40.0
+  },
+  "PIRI_PEPPER": {
+    "tier": "STEP",
+    "difficulty": "HARD",
+    "rubies": 12,
+    "emeraldCoins": 0,
+    "cropValue": 1.5385,
+    "firstHarvestDays": 10.0701
+  },
+  "PLANTAIN": {
+    "tier": "TREE",
+    "difficulty": "EASY",
+    "rubies": 56,
+    "emeraldCoins": 53,
+    "cropValue": 3.4896,
+    "firstHarvestDays": 7.0
+  },
+  "PORTOBELLO_MUSHROOM": {
+    "tier": "STARTER",
+    "difficulty": "EASY",
+    "rubies": 2,
+    "emeraldCoins": 0,
+    "cropValue": 0.5556,
+    "firstHarvestDays": 2.0146
+  },
+  "PURPLE_CARROT": {
+    "tier": "STARTER",
+    "difficulty": "EASY",
+    "rubies": 2,
+    "emeraldCoins": 0,
+    "cropValue": 5.0,
+    "firstHarvestDays": 6.0
+  },
+  "QUEEN_ANNE_CHERRY": {
+    "tier": "TREE",
+    "difficulty": "EASY",
+    "rubies": 76,
+    "emeraldCoins": 76,
+    "cropValue": 33.9286,
+    "firstHarvestDays": 35.0
+  },
+  "QUEEN_PINEAPPLE": {
+    "tier": "GOAL",
+    "difficulty": "EASY",
+    "rubies": 38,
+    "emeraldCoins": 25,
+    "cropValue": 172.5,
+    "firstHarvestDays": 43.0
+  },
+  "RED_DELICIOUS_APPLE": {
+    "tier": "TREE",
+    "difficulty": "EASY",
+    "rubies": 64,
+    "emeraldCoins": 61,
+    "cropValue": 24.4444,
+    "firstHarvestDays": 17.0
+  },
+  "RED_GARDEN_BEET": {
+    "tier": "STARTER",
+    "difficulty": "EASY",
+    "rubies": 3,
+    "emeraldCoins": 0,
+    "cropValue": 7.5,
+    "firstHarvestDays": 7.0
+  },
+  "RED_PITAYA": {
+    "tier": "STEP",
+    "difficulty": "EASY",
+    "rubies": 37,
+    "emeraldCoins": 3,
+    "cropValue": 7.0,
+    "firstHarvestDays": 12.0285
+  },
+  "RED_POTATO": {
+    "tier": "STARTER",
+    "difficulty": "EASY",
+    "rubies": 3,
+    "emeraldCoins": 0,
+    "cropValue": 0.9375,
+    "firstHarvestDays": 8.0
+  },
+  "ROMAINE_LETTUCE": {
+    "tier": "STARTER",
+    "difficulty": "EASY",
+    "rubies": 3,
+    "emeraldCoins": 0,
+    "cropValue": 7.5,
+    "firstHarvestDays": 9.0
+  },
+  "RUSSET_POTATO": {
+    "tier": "STEP",
+    "difficulty": "MEDIUM",
+    "rubies": 11,
+    "emeraldCoins": 0,
+    "cropValue": 3.4375,
+    "firstHarvestDays": 13.0424
+  },
+  "SILVERSKIN_GARLIC": {
+    "tier": "STEP",
+    "difficulty": "EASY",
+    "rubies": 13,
+    "emeraldCoins": 0,
+    "cropValue": 32.5,
+    "firstHarvestDays": 19.0
+  },
+  "SIMCA_PLUM": {
+    "tier": "TREE",
+    "difficulty": "EASY",
+    "rubies": 80,
+    "emeraldCoins": 77,
+    "cropValue": 24.25,
+    "firstHarvestDays": 37.0
+  },
+  "SPICY_FIG": {
+    "tier": "LOOT",
+    "difficulty": "EASY",
+    "rubies": 0,
+    "emeraldCoins": 0,
+    "cropValue": 3.4167,
+    "firstHarvestDays": 1.0
+  },
+  "SUGAR_PIE_PUMPKIN": {
+    "tier": "STARTER",
+    "difficulty": "EASY",
+    "rubies": 3,
+    "emeraldCoins": 0,
+    "cropValue": 1.6667,
+    "firstHarvestDays": 7.0285
+  },
+  "SUNSET_TEA": {
+    "tier": "LOOT",
+    "difficulty": "EASY",
+    "rubies": 0,
+    "emeraldCoins": 0,
+    "cropValue": 1.4224,
+    "firstHarvestDays": 39.0
+  },
+  "SWEET_CORN": {
+    "tier": "STARTER",
+    "difficulty": "EASY",
+    "rubies": 3,
+    "emeraldCoins": 0,
+    "cropValue": 5.0,
+    "firstHarvestDays": 7.0
+  },
+  "SWEET_POTATO": {
+    "tier": "STARTER",
+    "difficulty": "EASY",
+    "rubies": 3,
+    "emeraldCoins": 0,
+    "cropValue": 1.875,
+    "firstHarvestDays": 7.0285
+  },
+  "TURBO_COFFEE": {
+    "tier": "LOOT",
+    "difficulty": "EASY",
+    "rubies": 0,
+    "emeraldCoins": 0,
+    "cropValue": 4.2667,
+    "firstHarvestDays": 84.0
+  },
+  "WAKAME": {
+    "tier": "STEP",
+    "difficulty": "EASY",
+    "rubies": 33,
+    "emeraldCoins": 2,
+    "cropValue": 7.8846,
+    "firstHarvestDays": 0.5549
+  },
+  "WARPAL_BERRY": {
+    "tier": "LOOT",
+    "difficulty": "EASY",
+    "rubies": 0,
+    "emeraldCoins": 0,
+    "cropValue": 1.7083,
+    "firstHarvestDays": 1.0
+  },
+  "WATERMELON": {
+    "tier": "STARTER",
+    "difficulty": "EASY",
+    "rubies": 3,
+    "emeraldCoins": 0,
+    "cropValue": 3.0,
+    "firstHarvestDays": 7.0
+  },
+  "WHITE_GRAPE": {
+    "tier": "GOAL",
+    "difficulty": "EASY",
+    "rubies": 38,
+    "emeraldCoins": 27,
+    "cropValue": 6.0833,
+    "firstHarvestDays": 49.0
+  },
+  "YELLOW_ONION": {
+    "tier": "STARTER",
+    "difficulty": "EASY",
+    "rubies": 3,
+    "emeraldCoins": 0,
+    "cropValue": 7.5,
+    "firstHarvestDays": 7.0701
+  },
+  "YELLOW_PITAYA": {
+    "tier": "GOAL",
+    "difficulty": "EASY",
+    "rubies": 35,
+    "emeraldCoins": 25,
+    "cropValue": 67.5,
+    "firstHarvestDays": 41.0
+  },
+  "YELLOW_SQUASH": {
+    "tier": "STARTER",
+    "difficulty": "EASY",
+    "rubies": 3,
+    "emeraldCoins": 0,
+    "cropValue": 0.625,
+    "firstHarvestDays": 5.0
+  },
+  "SUGAR_BEET": {
+    "tier": "STEP",
+    "difficulty": "EASY",
+    "rubies": 9,
+    "emeraldCoins": 0,
+    "cropValue": 22.5,
+    "firstHarvestDays": 13.0
+  }
+}

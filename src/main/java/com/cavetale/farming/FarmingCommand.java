@@ -8,6 +8,7 @@ import com.cavetale.core.struct.Vec3i;
 import com.cavetale.farming.crop.CropBlock;
 import com.cavetale.farming.crop.CropPests;
 import com.cavetale.farming.crop.PlantWater;
+import com.cavetale.farming.economy.SeedShop;
 import com.cavetale.farming.inspection.PlantDebug;
 import com.cavetale.farming.pest.Pest;
 import com.cavetale.farming.pest.Weed;
@@ -78,6 +79,10 @@ public final class FarmingCommand extends AbstractCommand<JavaPlugin> {
         final List<String> windows = new ArrayList<>();
         for (final SeasonWindow window : SeasonWindow.values()) windows.add(window.name().toLowerCase(Locale.ROOT));
         windows.add("auto");
+        rootNode.addChild("seedshop").arguments("[player]")
+            .completers(CommandArgCompleter.ONLINE_PLAYERS)
+            .description("Open the seed shop for yourself or an online player")
+            .senderCaller(this::seedShop);
         rootNode.addChild("setseason").arguments("<window|auto>")
             .completers(CommandArgCompleter.list(windows))
             .description("Override the season until the next window or resume the calendar")
@@ -114,6 +119,21 @@ public final class FarmingCommand extends AbstractCommand<JavaPlugin> {
             sender.sendMessage(text(first + "–" + last + " · " + window.getDisplayName(),
                                     args.length == 0 && window == cycle.scheduledSeason() ? YELLOW : GRAY));
         }
+        return true;
+    }
+
+    private boolean seedShop(final CommandSender sender, final String[] args) {
+        if (args.length > 1) return false;
+        final Player target;
+        if (args.length == 1) {
+            target = CommandArgCompleter.requirePlayer(args[0]);
+        } else if (sender instanceof Player player) {
+            target = player;
+        } else {
+            throw new CommandWarn("Name a player.");
+        }
+        if (!SeedShop.open(target)) throw new CommandWarn("Waiting for the authoritative farming season.");
+        if (target != sender) sender.sendMessage(text("Opened the seed shop for " + target.getName(), YELLOW));
         return true;
     }
 

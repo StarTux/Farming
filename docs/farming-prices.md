@@ -1,0 +1,150 @@
+# Farming prices, draft
+
+Seeds cost rubies, and from the step tier on also Emerald Coins. One
+Emerald Coin is worth four rubies. Crops sell for Emerald Coins in
+bundles. Prices assume standard quality. Quality will only add.
+
+The plugin reads its prices from `src/main/resources/farming_prices.json`
+through `economy/FarmPrices`. [farming-prices.csv](farming-prices.csv)
+shows the same prices with the numbers behind them, one row per variety.
+After changing rules, tiers or the formula, regenerate all three with:
+
+    mvn -o test -Dtest=PriceReport -Dfarming.prices=true
+
+## Method
+
+`economy/HarvestSimulation` in the test sources plants each variety at the
+start of its local growing season in its favorite climate. The player
+visits once a day, refills dry soil whenever possible and picks as soon as
+something is ripe. Prices assume two hours a day, or the least hours that
+reach a harvest for crops that need more. The CSV also shows the profit at
+one and three hours a day at the same prices.
+
+- Ground crops replay the order of `CropTick` with the real
+  `CropProgress`, `GrowthClock` and `PlantWater`.
+- Trees drink like a crop until the trunk appears. After that, every
+  growth day in season counts, because a daily visit catches up a full
+  day. A bearing tree has a 50% chance of fruit per attempt and four
+  attempts a day, kept for a day as in `FruitTimer`. A banana bunch
+  counts four fruit.
+- Seaweed adds segments up to the seasonal limit, cut daily above the base.
+- Glow berries are a rough guess at 50% per online hour. In the game a
+  vine holds one berry at a time, so only picking speeds it up.
+- No rain, pests, shade, missed visits or other loaders. A farming year
+  has 30 days with windows of two and three days.
+
+A plant's span runs from planting to its last harvest. Plants that keep
+producing count two farming years from their first harvest. Lifetimes still
+end perennials early. Where that window ends within a season moves a
+perennial's count by up to one season's harvest.
+
+`economy/PriceTable` in the test sources turns yields into prices. Its
+constants sit at the top of the class. `FarmPricesTest` fails when the
+shipped prices no longer match the current rules and formula.
+
+- A small farm of 20 starter plots makes 10 rubies of profit a day, so a
+  starter plot makes 0.50.
+- The tier multiplies that profit: starter 1, step 2, goal 4, tree 12.
+- Difficulty multiplies it again. It is the least daily time that reaches
+  a first harvest: easy up to half an hour (1), medium up to 1.5 hours
+  (1.25), hard beyond (1.5). It only makes up for the risk of losing the
+  seed. Longer sessions already raise the yield of these crops.
+- A planting sells for 2.5 times its seed price.
+
+From those:
+
+- Seed value = profit per day × span ÷ (2.5 − 1).
+- The seed price splits into Emerald Coins, rounded down, and rubies,
+  rounded up. Steps pay a quarter of the value in Emerald Coins, goals
+  three quarters and trees four fifths. One seed per trade for every
+  variety. Neither currency exceeds a stack of 99.
+- Crop factor = 2.5 ÷ items in the span. A crop is worth the rounded seed
+  price × its factor, so rounding never changes a crop's return.
+- Crops sell in the smallest bundle of 1, 2, 4 … 64 items worth at least
+  8 Emerald Coins. The bundle pays its value rounded to whole Emerald
+  Coins, so rounding stays within about 6%.
+
+| Tier | Seed rubies | Seed Emerald Coins | Crop value in rubies | Profit per plot per day |
+| --- | ---: | ---: | ---: | ---: |
+| Starter | 1–4 | 0 | 0.56–7.50 | 0.47–0.76 |
+| Step | 7–50 | 0–4 | 1.15–32.50 | 0.96–1.55 |
+| Goal | 35–67 | 24–46 | 1.42–172.50 | 1.89–3.11 |
+| Tree | 56–88 | 53–85 | 3.49–39.49 | 5.43–6.35 |
+
+Every price fits within one stack of 99 per currency. Rounding up whole rubies
+makes the cheapest starters earn up to half again their target, since a
+radish seed worth 1 ruby anchors the scale.
+
+The tiers are a draft in `economy/SeedTier`. Tier and difficulty
+multipliers live in `SeedTier` and `CareDifficulty`.
+
+- Starter: quick annuals.
+- Step: slow annuals, berries, mushrooms, Red Pitaya, seaweed.
+- Goal: coffee, tea, grapes, blueberry, gooseberry, Yellow Pitaya,
+  pineapple.
+- Tree: all trees.
+- Loot: the fantasy crops with special requirements, plus the Nether and
+  End crops, glowroot and glow berries. The vendor sells no seed. Their
+  crop values are placeholders at the goal rate, to be set by hand.
+
+Medium crops: rice, Russet, eggplant, bell pepper, jalapeño, blueberry.
+Hard crops: Piri (three hours) and gooseberry (four).
+
+## Seed shop
+
+`/farming seedshop [player]` opens the shop for yourself or an online
+player. A chest menu shows each tier with seeds on offer. Clicking a tier
+opens a trade menu with one unlimited trade per seed, cheapest first:
+rubies, plus Emerald Coins from the step tier on.
+
+`economy/SeedAvailability` decides the offer. A seed is offered when it
+can be planted in the current window in some climate. Crops that start
+over each season also need enough local season left for their first
+harvest, counting the rest of the current window. Perennials, trees and
+seaweed keep their growth, so they are offered for as long as they can be
+planted. Loot is never sold.
+
+## Findings
+
+1. Crop values span about 300 times, from 0.56 rubies for a Portobello
+   to 172.50 for a pineapple. Scarce output earns more per item. It also
+   exposes stingy rules: pineapple gives two fruit in 90 days and Yellow
+   Pitaya five.
+2. Below their difficulty's hours, medium and hard crops never reach a
+   harvest and the seed is lost. Their seed lore should say so.
+3. A tree earns its return within two years. After that it keeps earning
+   about 2.5 times its seed value per farming year, forever. Limited
+   perennials last 2–29 farming years, so they are nearly as endless.
+   Fly Agaric, Morel, seaweed and the Nether and End crops never die.
+4. Nether warts, glowroot and chorus fruit are ready every day, so a
+   formula prices them low. Loot prices should be set by hand.
+
+## Hours a day
+
+`PriceReport.hours` writes [farming-hours.csv](farming-hours.csv): items per
+planting for routines from half an hour to a farm loaded all day, and the
+least hours a day for a first harvest, half and 90% of the all-day yield.
+
+- Starters, most steps, seaweed, Nether and End crops: half an hour a day
+  is enough. One visit catches up a full day, so more hours add nothing.
+- Thirsty crops grow only as far as their water lasts, and soil is
+  refilled only while someone is there. A first harvest needs 1.5 hours
+  for rice, Russet, eggplant, bell pepper, jalapeño and blueberry, three
+  hours for Piri and four for gooseberry. Peppers, eggplant and Yellow
+  Pitaya keep gaining up to three to eight hours. Rain is not counted.
+- Teas, tomato, pitayas and blueberry gain from two hours on, by up to
+  half again.
+- Trees earn four fruit attempts a day and keep them for a day, so half
+  an hour a day collects the full yield. Before this change they rolled
+  every loaded hour, and an orchard loaded all day earned 12 times the
+  two-hour yield.
+- False Pickle, Dragonbloom, Warpal Berry and Spicy Fig ripen again
+  within hours of a pick, so they reward a player who stays and picks.
+  They do not reward AFK time, because nobody picks.
+
+## Open questions
+
+- Sinks for Emerald Coins.
+- A market price from supply and demand, updated each farming year.
+- Hand-set prices for loot crops, and how Nether crops are tended.
+- Rule changes for Gooseberry, Piri, pineapple and Yellow Pitaya.

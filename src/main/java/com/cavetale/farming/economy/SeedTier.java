@@ -1,0 +1,64 @@
+package com.cavetale.farming.economy;
+
+import com.cavetale.farming.PlantVariety;
+import com.cavetale.farming.tree.FruitTreeRules;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+import static com.cavetale.farming.PlantVariety.*;
+
+/**
+ * Progression of seeds. Later tiers cost more to plant, pay part of the
+ * price in Emerald Coins, and earn more per plot and day.
+ */
+public enum SeedTier {
+    STARTER(1, 0.0, "Starter Seeds", "Quick crops to get you started."),
+    STEP(2, 0.25, "Specialty Seeds", "Slower crops, berries and mushrooms."),
+    GOAL(4, 0.75, "Rare Seeds", "Coffee, tea, grapes and other prizes."),
+    /** Trees keep producing after the pricing horizon, so their seeds cost more. */
+    TREE(12, 0.8, "Fruit Trees", "Plant once and harvest for good."),
+    /** The seed shop never sells these. The crop value is a placeholder. */
+    LOOT(4, 0.0, "Rare Finds", "Never sold.");
+
+    /** Multiplies the profit of a plot per day. */
+    public final double profitFactor;
+    /** Share of the seed price paid in Emerald Coins. */
+    public final double emeraldShare;
+    public final String displayName;
+    public final String description;
+
+    SeedTier(final double profitFactor, final double emeraldShare, final String displayName, final String description) {
+        this.profitFactor = profitFactor;
+        this.emeraldShare = emeraldShare;
+        this.displayName = displayName;
+        this.description = description;
+    }
+
+    private static final Map<PlantVariety, SeedTier> TIERS = new EnumMap<>(PlantVariety.class);
+
+    static {
+        for (PlantVariety it : List.of(SILVERSKIN_GARLIC, SUGAR_BEET, DENT_CORN, BLUE_POPCORN, RUSSET_POTATO, JASMINE_RICE,
+                                       HEIRLOOM_TOMATO, GLOBE_EGGPLANT, JALAPENO_PEPPER, GREEN_BELL_PEPPER, PIRI_PEPPER,
+                                       CAMAROSA_STRAWBERRY, HERITAGE_RASPBERRY, BLACKBERRY, FLY_AGARIC_MUSHROOM,
+                                       MOREL_MUSHROOM, RED_PITAYA, NORI, WAKAME)) {
+            TIERS.put(it, STEP);
+        }
+        for (PlantVariety it : List.of(ARABICA_COFFEE, CAMELIA_TEA, HERBAL_TEA, CONCORD_GRAPE, WHITE_GRAPE,
+                                       NORTHERN_BLUEBERRY, GOOSEBERRY, YELLOW_PITAYA, QUEEN_PINEAPPLE)) {
+            TIERS.put(it, GOAL);
+        }
+        for (PlantVariety it : List.of(MIDNIGHT_DRAGONBLOOM, CANDY_GRAPE, SUNSET_TEA, TURBO_COFFEE, BLUESHELL_BANANA,
+                                       FALSE_PICKLE, ETHEREAL_CHORUS_FRUIT, WARPAL_BERRY, SPICY_FIG, ASHEN_NETHER_WART,
+                                       GLOOMROT_NETHER_WART, INFERNAL_NETHER_WART, GLOWROOT, BRIGHT_GLOW_BERRY)) {
+            TIERS.put(it, LOOT);
+        }
+        for (PlantVariety it : PlantVariety.values()) {
+            if (it.getRules() instanceof FruitTreeRules && !TIERS.containsKey(it)) TIERS.put(it, TREE);
+        }
+    }
+
+    /** Anything not listed is a starter. */
+    public static SeedTier of(final PlantVariety variety) {
+        return TIERS.getOrDefault(variety, STARTER);
+    }
+}

@@ -1,0 +1,90 @@
+package com.cavetale.farming.economy;
+
+import com.cavetale.farming.PlantVariety;
+import java.util.EnumMap;
+import java.util.Map;
+
+/**
+ * The price formula. Turns simulated yields into seed and crop prices.
+ * PriceReport writes the result to the farming_prices.json resource.
+ */
+public final class PriceTable {
+    /** Profit a small farm of starter crops makes per real day, in rubies. */
+    static final double RUBIES_PER_FARM_DAY = 10.0;
+    /** Plots in that farm. */
+    static final int STARTER_PLOTS_PER_FARM = 20;
+    /** Profit of one starter plot per real day, before tier and difficulty. */
+    static final double PROFIT_PER_PLOT_DAY = RUBIES_PER_FARM_DAY / STARTER_PLOTS_PER_FARM;
+    /** A planting sells for this many times its seed price. */
+    static final double RETURN = 2.5;
+    /** Daily routine the prices assume, unless a crop needs more. */
+    static final double BASIS_HOURS = 2.0;
+    /** Daily routines to simulate, up to a farm left loaded all day. */
+    static final double[] ROUTINES = {0.5, 1, 1.5, 2, 3, 4, 6, 8, 12, 24};
+
+    private final Map<PlantVariety, HarvestSimulation.Result[]> results = new EnumMap<>(PlantVariety.class);
+    private final HarvestSimulation[] sims = new HarvestSimulation[ROUTINES.length];
+
+    /** A priced variety with the simulation behind it. */
+    public record Entry(PlantVariety variety, FarmPrice price, double minHours, double basisHours,
+                        HarvestSimulation.Result result, double seedValue, double cropFactor) { }
+
+    /** Simulate one routine on demand. */
+    public HarvestSimulation.Result result(final PlantVariety variety, final int routine) {
+        final HarvestSimulation.Result[] array = results.computeIfAbsent(variety, v -> new HarvestSimulation.Result[ROUTINES.length]);
+        if (array[routine] == null) {
+            if (sims[routine] == null) sims[routine] = new HarvestSimulation(ROUTINES[routine]);
+            array[routine] = sims[routine].run(variety);
+        }
+        return array[routine];
+    }
+
+    static int routine(final double hours) {
+        for (int i = 0; i < ROUTINES.length; i += 1) {
+            if (ROUTINES[i] == hours) return i;
+        }
+        throw new IllegalArgumentException("No routine of " + hours + " hours");
+    }
+
+    /** Price a variety, or null if no routine reaches a harvest. */
+    public Entry entry(final PlantVariety variety) {
+        int least = -1;
+        for (int i = 0; i < ROUTINES.length && least < 0; i += 1) {
+            if (result(variety, i).viable()) least = i;
+        }
+        if (least < 0) return null;
+        int basis = Math.max(least, routine(BASIS_HOURS));
+        while (!result(variety, basis).viable()) basis += 1;
+        final HarvestSimulation.Result result = result(variety, basis);
+        final SeedTier tier = SeedTier.of(variety);
+        final CareDifficulty difficulty = CareDifficulty.of(ROUTINES[least]);
+        final double profitPerDay = PROFIT_PER_PLOT_DAY * tier.profitFactor * difficulty.profitFactor;
+        // Net profit per day of span = seed * (RETURN - 1) / span.
+        final double value = profitPerDay * result.spanDays() / (RETURN - 1.0);
+        // Emerald Coins round down, rubies up.
+        final int coins = (int) Math.floor(value * tier.emeraldShare / FarmPrices.EMERALD_COIN_RUBIES);
+        final int rubies = Math.max(1, (int) Math.ceil(value - coins * FarmPrices.EMERALD_COIN_RUBIES - 1e-9));
+        final double factor = RETURN / result.items();
+        // The crop follows the rounded seed price, so rounding keeps its return.
+        final double crop = (rubies + coins * FarmPrices.EMERALD_COIN_RUBIES) * factor;
+        // Loot seeds are not sold. Their crop value is a placeholder at the tier's rate.
+        final boolean sold = tier != SeedTier.LOOT;
+        final FarmPrice price = new FarmPrice(tier, difficulty, sold ? rubies : 0, sold ? coins : 0,
+                                              round(crop), round(result.firstHarvestDays()));
+        return new Entry(variety, price, ROUTINES[least], ROUTINES[basis], result, value, factor);
+    }
+
+    /** All prices, in variety order. */
+    public Map<PlantVariety, FarmPrice> prices() {
+        final Map<PlantVariety, FarmPrice> map = new EnumMap<>(PlantVariety.class);
+        for (PlantVariety variety : PlantVariety.values()) {
+            final Entry entry = entry(variety);
+            if (entry != null) map.put(variety, entry.price());
+        }
+        return map;
+    }
+
+    static double round(final double value) {
+        return Math.round(value * 10000.0) / 10000.0;
+    }
+}
