@@ -95,7 +95,8 @@ Hard crops: Piri (three hours) and gooseberry (four).
 `/farming seedshop [player]` opens the shop for yourself or an online
 player. A chest menu shows each tier with seeds on offer. Clicking a tier
 opens a trade menu with one unlimited trade per seed, cheapest first:
-rubies, plus Emerald Coins from the step tier on.
+rubies, plus Emerald Coins from the step tier on. Clicking outside the
+trade menu goes back to the tier menu.
 
 `economy/SeedAvailability` decides the offer. A seed is offered when it
 can be planted in the current window in some climate. Crops that start

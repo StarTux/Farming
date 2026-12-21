@@ -82,7 +82,14 @@ public final class SeedShop {
     private static void openTier(final Player player, final SeedTier tier, final List<PlantVariety> varieties) {
         final Merchant merchant = Bukkit.createMerchant(text(tier.displayName, DARK_GREEN));
         merchant.setRecipes(recipes(varieties));
-        player.openMerchant(merchant, true);
+        // Clicking outside with an empty cursor goes back to the tier menu.
+        final Gui gui = new Gui();
+        gui.setEditable(true);
+        gui.onClickOutside(event -> {
+                if (!event.getCursor().isEmpty()) return;
+                if (open(player)) player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, SoundCategory.MASTER, 1f, 1f);
+            });
+        gui.map(player, player.openMerchant(merchant, true).getTopInventory());
         player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, SoundCategory.MASTER, 1f, 1f);
     }
 
