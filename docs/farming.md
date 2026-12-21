@@ -655,7 +655,7 @@ both log growth and the age at which trees could bear fruit. With
 target to 22–52 healthy days after the first (7 h 20 min to 17 h 20 min).
 Cap the structural interpolation at its target while continuing to
 accumulate healthy days toward bearing. Keep the existing lifetime wood
-budget and the hourly timer beginning at bearing age.
+budget and the fruit timer beginning at bearing age.
 
 **Water and pollination.** [Minnesota Extension](https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/growing-apples)
 recommends full sun, about an inch of water per week including rain
@@ -672,7 +672,7 @@ and much higher yields on older trees than on young ones. Bushels per
 tree do not translate cleanly to the handful of apples in a Minecraft
 canopy. Retain one apple plus one per eight full-sun leaves, so 40
 such leaves allow six hanging apples. This is a storage limit. At 20
-available sites the chance is 30% per real hour. With constant sites,
+available sites the chance is 30% per fruit attempt. With constant sites,
 continuous loading and immediate picking, a single window gives about
 14–22 apples in expectation, two windows about 29–43. Actual attempts
 require a healthy tree and are never replayed during catch-up. Three windows give about 43–65. Red
@@ -770,7 +770,7 @@ keep their leaves year-round and favor Hot climates.
 
 **Eureka Lemon.** [UC Riverside's Eureka accession](https://citrusvariety.ucr.edu/crc3005)
 bears throughout the year with a main crop in late winter, spring and
-early summer. Represent that peak with the existing hourly rolls. An
+early summer. Represent that peak with the existing fruit attempts. An
 occasional fruit outside the peak is a future possibility. The variety
 bears early and often carries fruit near the ends of its branches.
 
@@ -810,7 +810,16 @@ Actual production is limited by player presence and available sites.
 interval. A mature tree can bear fruit during its ripening interval even
 when wood growth is paused. Both activities share a survey when due
 together. Fruit still requires a complete healthy tree, an unlocked root,
-a free site and spare capacity. Missed hourly rolls never accumulate.
+a free site and spare capacity.
+
+**Fruit attempts.** A bearing tree earns four fruit attempts per real
+day, one every six hours. Attempts missed while unloaded or between
+visits are kept for up to one day and spent on the next loads. One
+daily visit collects the full day, and a farm loaded all day gains
+nothing more. This keeps prices independent of AFK time. The yield
+estimates in this file predate the change. They assume an attempt every
+loaded hour with continuous loading, so divide them by six for the
+current rate.
 
 Leaf shedding overrides both intervals. Apples, cherries, plums and kiwi
 shed gradually in Late Fall and remain bare from Early through Late
@@ -941,7 +950,7 @@ a separate fruit rate or annual ceiling. Count one pod as one game item.
 **Care across this batch.** Keep three days per drink through day 14
 (about five drinks), then require healthy roots and foliage. Tropical
 trees' real moisture needs are abstracted after establishment. Structural
-targets, hourly attempts, light-based capacity and pruning budgets remain
+targets, daily fruit attempts, light-based capacity and pruning budgets remain
 unchanged. All first-bearing estimates are minimum healthy age thresholds.
-The next eligible hour, open sites and chance still determine the first
+The next fruit attempt, open sites and chance still determine the first
 actual harvest.

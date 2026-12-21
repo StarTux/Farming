@@ -63,6 +63,31 @@ public final class FarmingTest {
     }
 
     @Test
+    public void treeAttemptsKeepUpToOneDay() {
+        final PersistentDataContainer tag = FarmingTestData.tag();
+        final Instant start = Instant.parse("2026-01-01T00:00:00Z");
+        FruitTimer.resetTree(tag, start);
+        assertEquals(0, FruitTimer.dueTreeAttempts(tag, start.plusSeconds(6 * 3600 - 1)));
+        assertEquals(1, FruitTimer.dueTreeAttempts(tag, start.plusSeconds(6 * 3600)));
+        // Three days unloaded save one day of attempts.
+        final Instant later = start.plusSeconds(3 * 24 * 3600);
+        assertEquals(FruitTimer.TREE_ATTEMPTS_PER_DAY, FruitTimer.dueTreeAttempts(tag, later));
+        for (int i = 0; i < FruitTimer.TREE_ATTEMPTS_PER_DAY; i += 1) {
+            assertTrue(FruitTimer.due(tag, later));
+            FruitTimer.spendTree(tag, later);
+        }
+        assertFalse(FruitTimer.due(tag, later));
+        // Staying loaded earns the same daily attempts.
+        int spent = 0;
+        for (Instant now = later.plusSeconds(60); !now.isAfter(later.plusSeconds(24 * 3600)); now = now.plusSeconds(60)) {
+            if (!FruitTimer.due(tag, now)) continue;
+            FruitTimer.spendTree(tag, now);
+            spent += 1;
+        }
+        assertEquals(FruitTimer.TREE_ATTEMPTS_PER_DAY, spent);
+    }
+
+    @Test
     public void dragonbloomOpensOnlyDuringTheFullMoonMidnightHour() {
         assertFalse(DragonbloomRules.blooms(MoonPhase.FULL_MOON, 17999));
         assertTrue(DragonbloomRules.blooms(MoonPhase.FULL_MOON, 18000));

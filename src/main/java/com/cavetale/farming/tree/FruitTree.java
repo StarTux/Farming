@@ -101,8 +101,12 @@ public final class FruitTree implements PlantBehavior, PlantSegments.Grower {
     public Duration tick(final PlacedBlock placement, final Instant now) {
         final PersistentDataContainer tag = placement.getTag();
         final Instant before = FarmingKeys.GROWTH_START.getInstant(tag);
+        final Instant fruitBefore = FarmingKeys.NEXT_FRUIT_ATTEMPT.getInstant(tag);
         advance(placement, now, false);
         refreshCondition(placement, now);
+        // Spend saved fruit attempts on the next rotations, like growth days.
+        final Instant fruitAfter = FarmingKeys.NEXT_FRUIT_ATTEMPT.getInstant(tag);
+        if (fruitAfter.isAfter(fruitBefore) && FruitTimer.due(tag, now)) return Duration.ZERO;
         // Saplings check more often so that they show thirst soon after running dry.
         final Duration normal = FarmingKeys.AGE.getInt(tag, 0) < FIRST_LOG_DAY ? Duration.ofMinutes(1) : Duration.ofMinutes(5);
         return GrowthClock.cooldown(tag, before, now, normal);
@@ -178,7 +182,11 @@ public final class FruitTree implements PlantBehavior, PlantSegments.Grower {
             }
         }
         if (ripen && state.healthy()) {
-            FruitTimer.reset(tag, now);
+            if (forced) {
+                FruitTimer.resetTree(tag, now);
+            } else {
+                FruitTimer.spendTree(tag, now);
+            }
             fruit.produce(site, state, tag);
         } else if (!grow) {
             return;
@@ -223,7 +231,7 @@ public final class FruitTree implements PlantBehavior, PlantSegments.Grower {
             if (profile.shape() == Shape.ARBOR && top == soil.getY() + site.growth().height()) {
                 canopy.growVines(site, state);
             }
-            if (age < maturity && nextAge == maturity) FruitTimer.reset(tag, now);
+            if (age < maturity && nextAge == maturity) FruitTimer.resetTree(tag, now);
         }
         FarmingKeys.AGE.setInt(tag, nextAge);
         FarmingKeys.GROWTH_START.setInstant(tag, forced ? now : GrowthClock.advance(tag, now));

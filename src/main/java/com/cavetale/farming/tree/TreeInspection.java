@@ -5,6 +5,7 @@ import com.cavetale.farming.Farming;
 import com.cavetale.farming.FarmingKeys;
 import com.cavetale.farming.PlantVariety;
 import com.cavetale.farming.crop.PlantWater;
+import com.cavetale.farming.fruiting.FruitTimer;
 import com.cavetale.farming.inspection.PlantDebug;
 import com.cavetale.farming.inspection.PlantOverview;
 import com.cavetale.farming.season.SeasonCycle;
@@ -168,7 +169,8 @@ final class TreeInspection {
             final boolean canFruit = fruitSeason && state.healthy() && state.fruit < capacity && variety.getFruiting().isSatisfied(tag);
             debug.row(field(profile.shape() == Shape.BANANA ? "Bunches" : "Fruit", state.fruit + "/" + capacity),
                       field("Full-sun leaves", state.sunlitLeaves), field("Available sites", sites),
-                      field("Hourly fruit chance", (canFruit ? TreeFruit.fruitChance(sites) : 0) + "%"));
+                      field("Fruit chance per attempt", (canFruit ? TreeFruit.fruitChance(sites) : 0) + "%"),
+                      field("Fruit attempts due", FruitTimer.dueTreeAttempts(tag, now)));
         }
         if (rootsBlocked(root, state)) debug.note("The roots need more connected dirt.");
         return debug;
