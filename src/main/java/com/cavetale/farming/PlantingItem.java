@@ -4,7 +4,9 @@ import com.cavetale.core.event.block.PlayerBlockAbilityQuery;
 import com.cavetale.farming.pest.Weed;
 import com.cavetale.mytems.Mytem;
 import com.cavetale.mytems.Mytems;
+import com.cavetale.mytems.MytemsPlugin;
 import com.cavetale.mytems.block.PlacedBlock;
+import io.papermc.paper.datacomponent.DataComponentTypes;
 import java.time.Instant;
 import java.util.Locale;
 import java.util.Objects;
@@ -54,6 +56,7 @@ public final class PlantingItem implements Mytem {
                            .collect(Collectors.joining(", ")) + ".");
         }
         tooltip(prototype, lore.lines());
+        prototype.setData(DataComponentTypes.TOOLTIP_STYLE, MytemsPlugin.namespacedKey("farming"));
         key.markItemStack(prototype);
     }
 
