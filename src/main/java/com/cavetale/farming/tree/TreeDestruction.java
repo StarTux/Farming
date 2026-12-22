@@ -116,9 +116,10 @@ final class TreeDestruction {
         // Detached roots remain in place after their tree markers are removed.
         if (part.kind() == Kind.ROOT) return;
         if (!block.equals(brokenByPlayer) && part.kind() != Kind.SOIL && part.kind() != Kind.SAPLING
-            && block.getType() == profile.material(part.kind())) {
+            && profile.matches(part.kind(), block.getType())) {
             block.getWorld().playEffect(block.getLocation(), Effect.DESTROY_BLOCK_WITH_SOUND, block.getBlockData());
-            if (noDrops || part.kind() == Kind.POD || block.getType() == profile.leaves()) {
+            if (noDrops || part.kind() == Kind.POD || block.getType() == profile.leaves()
+                || block.getType() == FruitTreeProfile.BLIGHTED_LEAVES) {
                 block.setType(Material.AIR, false);
             } else {
                 block.breakNaturally();

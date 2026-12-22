@@ -9,6 +9,7 @@ import com.cavetale.farming.inspection.PlantOverview;
 import com.cavetale.farming.pest.Pest;
 import com.cavetale.farming.season.SeasonCycle;
 import com.cavetale.farming.season.SeasonWindow;
+import com.cavetale.mytems.block.PlacedBlock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.stream.Collectors;
@@ -123,6 +124,12 @@ final class CropInspection {
             overview.note(incident.getProblem());
             overview.note(incident.getHint());
         }
+        final PlacedBlock root = PlacedBlock.at(soil);
+        if (root != null && Pollination.isFlowering(plant, root, now)) {
+            overview.note("Flowering: bees or a Pollinator Brush raise the yield");
+        } else if (Pollination.share(plant.getVariety()) > 0.0 && Pollination.isPollinated(tag)) {
+            overview.note("Pollinated");
+        }
         switch (state) {
         case READY: return overview.ready();
         case UNOPENED: return overview.idle("Waiting for midnight under a full moon");
@@ -218,6 +225,10 @@ final class CropInspection {
         debug.row(field("Last pest check", check), field("Ripe for", ripe),
                   field("Recovery", FarmingKeys.PEST_RECOVERY.getInt(tag, 0) + "/" + CropPests.FUNGUS_RECOVERY));
         if (incident != null) debug.row(field("Incident", incident.getKey()));
+        if (Pollination.share(plant.getVariety()) > 0.0) {
+            debug.row(field("Pollinated", Pollination.isPollinated(tag)),
+                      field("Unpollinated loss", Math.round(Pollination.share(plant.getVariety()) * 100) + "%"));
+        }
     }
 
     private void debugLight(final PlantDebug debug) {

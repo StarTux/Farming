@@ -44,14 +44,14 @@ public final class PriceReport {
         final List<String> lines = new ArrayList<>();
         lines.add("variety,tier,difficulty,min_hours,basis_hours,first_harvest_days,span_days,items,"
                   + "seed_value,seed_rubies,seed_emerald_coins,crop_factor,crop_value,bundle,bundle_emerald_coins,"
-                  + "profit_per_day,profit_per_day_1h,profit_per_day_3h,note");
+                  + "profit_per_day,profit_per_day_1h,profit_per_day_3h,care_cost,note");
         final int oneHour = PriceTable.routine(1.0);
         final int threeHours = PriceTable.routine(3.0);
         for (PlantVariety variety : PlantVariety.values()) {
             final PriceTable.Entry entry = table.entry(variety);
             if (entry == null) {
                 lines.add(String.join(",", variety.name(), SeedTier.of(variety).name(), "", "", "", "", "", "", "", "", "", "", "",
-                                      "", "", "", "", "", "no harvest at any routine"));
+                                      "", "", "", "", "", "", "no harvest at any routine"));
                 continue;
             }
             final FarmPrice price = entry.price();
@@ -70,6 +70,7 @@ public final class PriceReport {
                                   profitPerDay(result, price.seedValue(), paidPerItem),
                                   profitPerDay(table.result(variety, oneHour), price.seedValue(), paidPerItem),
                                   profitPerDay(table.result(variety, threeHours), price.seedValue(), paidPerItem),
+                                  fmt(PriceTable.careCost(variety, result)),
                                   price.sold() ? result.note() : "placeholder, set by hand"));
         }
         Files.writeString(RESOURCE, FarmPrices.serialize(prices));

@@ -32,6 +32,7 @@ import org.bukkit.Tag;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
+import org.bukkit.block.data.Waterlogged;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Cat;
 import org.bukkit.entity.Endermite;
@@ -66,6 +67,11 @@ public final class CropPests {
     /** Per crop within {@link #FIELD_RADIUS}, the plant itself included. */
     static final double CROW_CHANCE = 0.0006;
     static final double WEED_CHANCE = 0.02;
+    /** Only near standing water. */
+    static final double ROOT_ROT_CHANCE = 0.002;
+    static final double ROOT_ROT_SPREAD_CHANCE = 0.1;
+    /** Like the reach of water hydrating vanilla farmland. */
+    public static final int WATER_RADIUS = 4;
     static final double SPREAD_CHANCE = 0.2;
     static final double CARRIER_CHANCE = 0.25;
     static final double DAMAGE_CHANCE = 0.5;
@@ -212,6 +218,8 @@ public final class CropPests {
         final Block soil = root.block();
         if (pests.contains(Pest.WITHERING) && hasWitheringSource(soil) && roll(WITHERING_CHANCE)) {
             setPest(root, Pest.WITHERING);
+        } else if (pests.contains(Pest.ROOT_ROT) && roll(ROOT_ROT_CHANCE) && hasStandingWater(soil)) {
+            setPest(root, Pest.ROOT_ROT);
         } else if (pests.contains(Pest.FUNGUS) && roll(FUNGUS_CHANCE * fungusCauses(root))) {
             setPest(root, Pest.FUNGUS);
         } else if (pests.contains(Pest.BUGS) && roll(bugChance(plant, soil))) {
@@ -245,6 +253,7 @@ public final class CropPests {
                                           SoundCategory.BLOCKS, 1f, 0.6f);
             }
         }
+        case ROOT_ROT -> spread(root, pest, 1, ROOT_ROT_SPREAD_CHANCE);
         case RABBITS -> {
             if (isGuarded(soil)) {
                 flushRabbit(root);
@@ -285,6 +294,28 @@ public final class CropPests {
             }
         }
         return false;
+    }
+
+    /** Water near the roots, at the level of the soil or just below, keeps it soggy. */
+    static boolean hasStandingWater(final Block soil) {
+        for (int dy = -1; dy <= 0; dy += 1) {
+            for (int dz = -WATER_RADIUS; dz <= WATER_RADIUS; dz += 1) {
+                for (int dx = -WATER_RADIUS; dx <= WATER_RADIUS; dx += 1) {
+                    final Block block = soil.getRelative(dx, dy, dz);
+                    if (!soil.getWorld().isChunkLoaded(block.getX() >> 4, block.getZ() >> 4)) continue;
+                    if (block.getType() == Material.WATER) return true;
+                    if (block.getBlockData() instanceof Waterlogged waterlogged && waterlogged.isWaterlogged()) return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /** A plant pulled with root rot leaves spoiled soil behind. */
+    public static void spoilSoil(final Block soil) {
+        if (soil.getType() != Material.FARMLAND) return;
+        soil.setType(Material.COARSE_DIRT);
+        soil.getWorld().playSound(soil.getLocation().add(0.5, 1.0, 0.5), Sound.BLOCK_MUD_BREAK, SoundCategory.BLOCKS, 1f, 0.8f);
     }
 
     private static int fungusCauses(final PlacedBlock root) {
@@ -500,6 +531,8 @@ public final class CropPests {
             cures = Pest.BUGS;
         } else if (mytems == Mytems.FUNGICIDE) {
             cures = Pest.FUNGUS;
+        } else if (mytems == Mytems.ROOT_TONIC) {
+            cures = Pest.ROOT_ROT;
         } else if (item.getType() == Material.SHEARS) {
             cures = Pest.WITHERING;
         } else if (mytems == null && Tag.ITEMS_SHOVELS.isTagged(item.getType())) {
@@ -507,7 +540,7 @@ public final class CropPests {
         } else {
             return false;
         }
-        final boolean spray = mytems == Mytems.PESTICIDE || mytems == Mytems.FUNGICIDE;
+        final boolean spray = mytems == Mytems.PESTICIDE || mytems == Mytems.FUNGICIDE || mytems == Mytems.ROOT_TONIC;
         final Player player = event.getPlayer();
         final Block soil = root.block();
         if (cures != of(root.getTag())) {
@@ -532,6 +565,10 @@ public final class CropPests {
         case FUNGUS -> {
             setPest(root, null);
             soil.getWorld().playSound(location, Sound.BLOCK_FIRE_EXTINGUISH, SoundCategory.PLAYERS, 0.4f, 1.6f);
+        }
+        case ROOT_ROT -> {
+            setPest(root, null);
+            soil.getWorld().playSound(location, Sound.ITEM_BOTTLE_EMPTY, SoundCategory.PLAYERS, 1f, 0.8f);
         }
         case WITHERING -> {
             setBack(plant, root);

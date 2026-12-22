@@ -80,8 +80,9 @@ public final class CropTick {
         final PersistentDataContainer tag = progress.tag();
         final CropPhase phase = progress.phase(climate, window);
         if (!phase.active()) return stopClock(tag);
-        // Mildew stalls growth until it is cured.
-        final boolean suitable = progress.rules().growthProblem(block) == null && CropPests.of(tag) != Pest.FUNGUS;
+        // Mildew and root rot stall growth until they are cured.
+        final Pest pest = CropPests.of(tag);
+        final boolean suitable = progress.rules().growthProblem(block) == null && pest != Pest.FUNGUS && pest != Pest.ROOT_ROT;
         final int water = progress.wateringDays(phase);
         // Credit the completed day under the old phase before deciding whether to drink.
         final boolean ready = suitable && GrowthClock.due(tag, now) && hasSupplies(tag, phase, water);

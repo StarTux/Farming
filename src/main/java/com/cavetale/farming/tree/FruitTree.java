@@ -13,6 +13,7 @@ import com.cavetale.farming.crop.PlantWater;
 import com.cavetale.farming.fruiting.FruitTimer;
 import com.cavetale.farming.inspection.PlantDebug;
 import com.cavetale.farming.inspection.PlantOverview;
+import com.cavetale.farming.pest.Pest;
 import com.cavetale.farming.season.SeasonCycle;
 import com.cavetale.farming.season.SeasonWindow;
 import com.cavetale.farming.segment.PlantSegments;
@@ -34,8 +35,10 @@ import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.data.type.Farmland;
 import org.bukkit.entity.Player;
+import org.bukkit.event.Event;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.plugin.Plugin;
 import static com.cavetale.farming.crop.CropTick.MINIMUM_SKY_LIGHT;
@@ -60,6 +63,7 @@ public final class FruitTree implements PlantBehavior, PlantSegments.Grower {
     private final TreeWood wood;
     private final TreeSapling sapling;
     private final TreeInspection inspection;
+    private final TreeDiseases diseases;
 
     public FruitTree(final Plugin owner, final BlockRegistry registry, final PlantVariety variety, final FruitTreeRules rules) {
         this.rules = rules;
@@ -73,6 +77,7 @@ public final class FruitTree implements PlantBehavior, PlantSegments.Grower {
         wood = new TreeWood(parts, profile, destruction, canopy);
         sapling = new TreeSapling(parts, profile, rules.tree(), displays, wood, canopy);
         inspection = new TreeInspection(parts, profile, rules, variety, wood, fruit);
+        diseases = new TreeDiseases(this, parts, profile);
     }
 
     @Override
@@ -159,7 +164,8 @@ public final class FruitTree implements PlantBehavior, PlantSegments.Grower {
         final boolean grow = rules.tree().canGrow(climate, season) && (forced || GrowthClock.due(tag, now));
         final boolean ripen = age >= rules.tree().bearingAgeDays() && rules.canRipen(climate, season)
             && (forced || FruitTimer.due(tag, now));
-        if (!grow && !ripen) return;
+        final boolean disease = TreeDiseases.due(tag, now);
+        if (!grow && !ripen && !disease) return;
 
         TreeSurvey state = new TreeSurvey(parts, profile, root);
         if (state.incomplete) return;
@@ -188,9 +194,10 @@ public final class FruitTree implements PlantBehavior, PlantSegments.Grower {
                 FruitTimer.spendTree(tag, now);
             }
             fruit.produce(site, state, tag);
-        } else if (!grow) {
+        } else if (!grow && !disease) {
             return;
         }
+        if (disease) diseases.check(parts.find(soil), state, tag, season, now);
         placement.save();
     }
 
@@ -217,7 +224,7 @@ public final class FruitTree implements PlantBehavior, PlantSegments.Grower {
             canopy.growArbor(site, state);
         } else if (profile.shape() != Shape.BRANCHING) {
             final Part tip = state.trunkTip();
-            if (tip != null) canopy.growTipCrown(site, tip);
+            if (tip != null && state.alive(tip)) canopy.growTipCrown(site, tip);
         } else {
             canopy.growCanopy(site, state, crownFloor, top);
         }
@@ -287,6 +294,41 @@ public final class FruitTree implements PlantBehavior, PlantSegments.Grower {
     }
 
     @Override
+    public void onPlayerInteract(final PlayerInteractEvent event, final PlacedBlock placement) {
+        if (event.getHand() != EquipmentSlot.HAND || event.useInteractedBlock() == Event.Result.DENY) return;
+        if (!destruction.pending(placement)) diseases.treat(event, placement);
+    }
+
+    /** Scorch a healthy leaf of this tree. Blight spreads between trees. */
+    boolean blight(final Block block) {
+        return diseases.blight(block);
+    }
+
+    /**
+     * Admin testing: start a disease on the tree or cure it. Return
+     * an error, or null on success.
+     */
+    public String forcePest(final PlacedBlock part, final Pest pest, final boolean cure) {
+        final Block soil = part.root();
+        final Part root = soil == null ? null : parts.find(soil);
+        if (root == null || root.kind() != Kind.SOIL || FarmingKeys.AGE.getInt(placements().getTag(soil), 0) < FIRST_LOG_DAY) {
+            return "Only trees with wood catch diseases.";
+        }
+        final TreeSurvey state = new TreeSurvey(parts, profile, root);
+        if (state.incomplete) return "Part of the tree is unloaded.";
+        if (cure) {
+            diseases.cure(state, true, true);
+            return null;
+        }
+        final boolean done = switch (pest) {
+        case BLIGHT -> diseases.blightLeaf(state);
+        case BARK_BEETLES -> diseases.infestLog(state);
+        default -> false;
+        };
+        return done ? null : "Nothing could catch " + pest.getKey() + ".";
+    }
+
+    @Override
     public void onUnhandledRightClick(final PlayerInteractEvent event, final PlacedBlock placement) {
         if (!destruction.pending(placement)) fruit.onUnhandledRightClick(event, placement);
     }
@@ -310,6 +352,8 @@ public final class FruitTree implements PlantBehavior, PlantSegments.Grower {
         if (cut == null) return;
         final Block block = cut.block();
         final boolean locked = GrowthLock.suppressDrops(event, placement);
+        // Scorched leaves are not pale oak leaves.
+        if (block.getType() == FruitTreeProfile.BLIGHTED_LEAVES) event.setDropItems(false);
         int amount = 0;
         if (cut.kind() == Kind.POD) {
             if (block.getType() == Material.COCOA && event.isDropItems() && event.getPlayer().getGameMode() != GameMode.CREATIVE) {

@@ -3,6 +3,10 @@ package com.cavetale.farming.pest;
 import com.cavetale.farming.PlantVariant;
 import com.cavetale.farming.PlantVariety;
 import com.cavetale.farming.crop.CropRules;
+import com.cavetale.farming.tree.FruitTreeRules;
+import java.util.Collections;
+import java.util.EnumSet;
+import java.util.Set;
 import org.junit.Test;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -18,11 +22,16 @@ public final class PestTest {
     }
 
     @Test
-    public void testOnlyGroundCropsCatchPests() {
-        // Other plants never run the pest check, so their lore would warn of pests which never come.
+    public void testOnlyGroundCropsAndTreesCatchPests() {
+        // Other plants never run a pest check, so their lore would warn of pests which never come.
+        final Set<Pest> treePests = EnumSet.of(Pest.BLIGHT, Pest.BARK_BEETLES);
         for (final PlantVariety variety : PlantVariety.values()) {
-            if (!(variety.getRules() instanceof CropRules)) {
+            if (variety.getRules() instanceof FruitTreeRules) {
+                assertEquals(variety.name(), treePests, variety.getPests());
+            } else if (!(variety.getRules() instanceof CropRules)) {
                 assertTrue(variety + " has pests", variety.getPests().isEmpty());
+            } else {
+                assertTrue(variety + " has tree pests", Collections.disjoint(treePests, variety.getPests()));
             }
         }
     }

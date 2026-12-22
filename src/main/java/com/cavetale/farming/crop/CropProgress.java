@@ -67,9 +67,11 @@ public record CropProgress(CropRules rules, PersistentDataContainer tag) {
         clearFruit();
     }
 
+    /** Pollination counts for one harvest. */
     public void clearFruit() {
         FRUIT_AGE.remove(tag);
         GROWTH_START.remove(tag);
+        POLLINATED.remove(tag);
     }
 
     public void enterDormancy() {

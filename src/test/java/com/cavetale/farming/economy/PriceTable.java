@@ -1,6 +1,9 @@
 package com.cavetale.farming.economy;
 
 import com.cavetale.farming.PlantVariety;
+import com.cavetale.farming.pest.Pest;
+import com.cavetale.mytems.Mytems;
+import com.cavetale.mytems.item.garden.PlantSpray;
 import java.util.EnumMap;
 import java.util.Map;
 
@@ -24,6 +27,41 @@ public final class PriceTable {
 
     private final Map<PlantVariety, HarvestSimulation.Result[]> results = new EnumMap<>(PlantVariety.class);
     private final HarvestSimulation[] sims = new HarvestSimulation[ROUTINES.length];
+
+    /**
+     * Coin treatments a plant needs per farming year when nothing
+     * prevents the pest. Rough guesses for playtesting. Prices do not
+     * compensate them, but they must not eat the profit.
+     */
+    static final Map<Pest, Double> TREATMENTS_PER_YEAR = Map.of(
+        Pest.ROOT_ROT, 1.0,
+        Pest.BLIGHT, 1.0,
+        Pest.BARK_BEETLES, 0.5);
+    static final Map<Pest, Mytems> TREATMENTS = Map.of(
+        Pest.ROOT_ROT, Mytems.ROOT_TONIC,
+        Pest.BLIGHT, Mytems.BLIGHT_TREATMENT,
+        Pest.BARK_BEETLES, Mytems.BARK_SPRAY);
+
+    /** Rubies one use of the shop's treatment costs. */
+    static double treatmentCost(final Pest pest) {
+        final Mytems item = TREATMENTS.get(pest);
+        for (SeedShop.ToolPrice tool : SeedShop.TOOLS) {
+            if (tool.item() != item) continue;
+            return (tool.rubies() + tool.emeraldCoins() * FarmPrices.EMERALD_COIN_RUBIES) / (double) PlantSpray.uses(item);
+        }
+        throw new IllegalStateException("Treatment not sold: " + item);
+    }
+
+    /** Rubies of coin treatments over the span of a planting. */
+    static double careCost(final PlantVariety variety, final HarvestSimulation.Result result) {
+        final double years = result.spanDays() * HarvestSimulation.DAY / HarvestSimulation.YEAR;
+        double cost = 0.0;
+        for (Pest pest : variety.getPests()) {
+            final Double perYear = TREATMENTS_PER_YEAR.get(pest);
+            if (perYear != null) cost += perYear * treatmentCost(pest) * years;
+        }
+        return cost;
+    }
 
     /** A priced variety with the simulation behind it. */
     public record Entry(PlantVariety variety, FarmPrice price, double minHours, double basisHours,

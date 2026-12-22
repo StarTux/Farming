@@ -8,12 +8,14 @@ import com.cavetale.farming.crop.PlantWater;
 import com.cavetale.farming.fruiting.FruitTimer;
 import com.cavetale.farming.inspection.PlantDebug;
 import com.cavetale.farming.inspection.PlantOverview;
+import com.cavetale.farming.pest.Pest;
 import com.cavetale.farming.season.SeasonCycle;
 import com.cavetale.farming.season.SeasonWindow;
 import com.cavetale.farming.tree.FruitTreeParts.Kind;
 import com.cavetale.farming.tree.FruitTreeParts.Part;
 import com.cavetale.farming.tree.FruitTreeProfile.Shape;
 import com.cavetale.mytems.block.PlacedBlock;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -62,6 +64,7 @@ final class TreeInspection {
         final boolean fruitSeason = rules.canRipen(climate, current.season());
         final TreeSurvey state = new TreeSurvey(parts, profile, root);
         if (state.incomplete) return overview.idle("Part of the tree is too far away to see");
+        addDiseases(overview, state);
         if (inSeason || fruitSeason) addProblems(overview, root, state);
         final boolean craving = bearing && fruitSeason && !variety.getFruiting().isSatisfied(tag);
         if (state.fruit > 0) {
@@ -116,6 +119,17 @@ final class TreeInspection {
         return state.leaves.size() + state.shoots.size() < state.requiredLeaves();
     }
 
+    private static void addDiseases(final PlantOverview overview, final TreeSurvey state) {
+        if (!state.blighted.isEmpty()) {
+            overview.problem(Pest.BLIGHT.getProblem());
+            overview.note(Pest.BLIGHT.getHint());
+        }
+        if (!state.infested.isEmpty()) {
+            overview.problem(Pest.BARK_BEETLES.getProblem());
+            overview.note(Pest.BARK_BEETLES.getHint());
+        }
+    }
+
     private void addProblems(final PlantOverview overview, final Part root, final TreeSurvey state) {
         if (rootsBlocked(root, state)) overview.problem("The roots need more connected dirt");
         if (state.daylitLeaves < state.requiredLeaves() && !needsLeaves(state)) overview.problem("The leaves need more daylight");
@@ -161,6 +175,11 @@ final class TreeInspection {
         final TreeSite site = TreeSite.of(root, profile);
         debug.row(field("Logs", state.logs.size()), field("Roots", state.roots.size() + "/" + state.requiredRoots()),
                   field("Daylit leaves", state.daylitLeaves + "/" + state.requiredLeaves()));
+        final String check = FarmingKeys.PEST_CHECK.has(tag)
+            ? Duration.between(FarmingKeys.PEST_CHECK.getInstant(tag), now).toMinutes() + " min ago"
+            : "never";
+        debug.row(field("Blighted leaves", state.blighted.size()), field("Infested logs", state.infested.size()),
+                  field("Starved parts", state.starved.size()), field("Last disease check", check));
         debug.row(field("Lifetime log growth remaining", TreeWood.logsRemaining(site, tag) + "/" + site.growth().lifetimeLogLimit()));
         if (profile.shape() == Shape.ARBOR) debug.row(field("Hanging vine segments", state.vines.size()));
         if (age >= rules.tree().bearingAgeDays()) {

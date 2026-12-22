@@ -52,6 +52,7 @@ public final class Farming {
 
     private void registerItems() {
         registerMytem(plugin, new GreenThumb(Mytems.GREEN_THUMB));
+        registerMytem(plugin, new FarmersAlmanac(Mytems.FARMERS_ALMANAC));
         for (final PlantVariety variety : PlantVariety.values()) {
             registerMytem(plugin, new PlantingItem(variety.getPlantingItem()));
         }

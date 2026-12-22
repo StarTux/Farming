@@ -36,6 +36,7 @@ public enum FarmingKeys {
     RIPE_SINCE,
     WEED_AGE,
     WITHERING_NEIGHBORS,
+    POLLINATED,
     ;
 
     private final NamespacedKey namespacedKey = NamespacedKey.fromString("mytems:" + name().toLowerCase(Locale.ROOT));

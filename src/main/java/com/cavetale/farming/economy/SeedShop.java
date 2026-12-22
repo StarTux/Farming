@@ -12,6 +12,7 @@ import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
@@ -24,12 +25,32 @@ import static net.kyori.adventure.text.Component.textOfChildren;
 import static net.kyori.adventure.text.format.NamedTextColor.*;
 
 /**
- * The seed shop sells the seeds of the current season. A chest menu
- * lists the tiers on offer, and each tier opens a trade menu.
+ * The seed shop sells the seeds of the current season and farming
+ * tools. A chest menu lists the seed tiers on offer and the tools,
+ * and each opens a trade menu.
  */
 public final class SeedShop {
     private static final List<SeedTier> TIERS = List.of(SeedTier.STARTER, SeedTier.STEP, SeedTier.GOAL, SeedTier.TREE);
-    private static final int[] TIER_SLOTS = {10, 12, 14, 16};
+    private static final int[] TIER_SLOTS = {10, 11, 12, 13};
+    private static final int TOOLS_SLOT = 15;
+    /** Everyday care costs rubies. Upgrades cost Emerald Coins. */
+    public static final List<ToolPrice> TOOLS = List.of(
+        new ToolPrice(Mytems.GREEN_THUMB, null, 4, 0),
+        new ToolPrice(Mytems.WATERING_CAN, null, 8, 0),
+        new ToolPrice(Mytems.GOLDEN_WATERING_CAN, Mytems.WATERING_CAN, 0, 20),
+        new ToolPrice(Mytems.PESTICIDE, null, 3, 0),
+        new ToolPrice(Mytems.FUNGICIDE, null, 3, 0),
+        new ToolPrice(Mytems.ROOT_TONIC, null, 0, 4),
+        new ToolPrice(Mytems.POLLINATOR_BRUSH, null, 0, 3),
+        new ToolPrice(Mytems.BLIGHT_TREATMENT, null, 0, 6),
+        new ToolPrice(Mytems.BARK_SPRAY, null, 0, 6),
+        new ToolPrice(Mytems.FARMERS_ALMANAC, null, 1, 0));
+
+    /**
+     * A tool for sale. An upgrade takes the lesser tool in trade. A
+     * trade has room for two ingredients.
+     */
+    public record ToolPrice(Mytems item, Mytems tradeIn, int rubies, int emeraldCoins) { }
 
     private SeedShop() { }
 
@@ -69,20 +90,29 @@ public final class SeedShop {
                     textOfChildren(Mytems.MOUSE_LEFT, text(" Browse", GRAY))));
             gui.setItem(TIER_SLOTS[index++], icon, event -> {
                     if (!event.isLeftClick()) return;
-                    openTier(player, tier, varieties);
+                    openTrades(player, text(tier.displayName, DARK_GREEN), recipes(varieties));
                 });
         }
         if (index == 0) {
-            gui.setItem(13, Mytems.INFO_BUTTON.createIcon(List.of(text("Nothing to plant this season.", GRAY))));
+            gui.setItem(TIER_SLOTS[0], Mytems.INFO_BUTTON.createIcon(List.of(text("Nothing to plant this season.", GRAY))));
         }
+        final ItemStack toolsIcon = Mytems.WATERING_CAN.createIcon(List.of(
+                text("Farming Tools", GREEN),
+                text("Watering, plant care, pest control", GRAY),
+                text("and the Farmer's Almanac.", GRAY),
+                textOfChildren(Mytems.MOUSE_LEFT, text(" Browse", GRAY))));
+        gui.setItem(TOOLS_SLOT, toolsIcon, event -> {
+                if (!event.isLeftClick()) return;
+                openTrades(player, text("Farming Tools", DARK_GREEN), toolRecipes());
+            });
         gui.open(player);
         return true;
     }
 
-    private static void openTier(final Player player, final SeedTier tier, final List<PlantVariety> varieties) {
-        final Merchant merchant = Bukkit.createMerchant(text(tier.displayName, DARK_GREEN));
-        merchant.setRecipes(recipes(varieties));
-        // Clicking outside with an empty cursor goes back to the tier menu.
+    private static void openTrades(final Player player, final Component title, final List<MerchantRecipe> recipes) {
+        final Merchant merchant = Bukkit.createMerchant(title);
+        merchant.setRecipes(recipes);
+        // Clicking outside with an empty cursor goes back to the main menu.
         final Gui gui = new Gui();
         gui.setEditable(true);
         gui.onClickOutside(event -> {
@@ -98,13 +128,26 @@ public final class SeedShop {
         final List<MerchantRecipe> recipes = new ArrayList<>();
         for (PlantVariety variety : varieties) {
             final FarmPrice price = FarmPrices.of(variety);
-            final MerchantRecipe recipe = new MerchantRecipe(variety.getPlantingItem().createItemStack(), 0, Integer.MAX_VALUE, false);
-            final List<ItemStack> ingredients = new ArrayList<>();
-            ingredients.add(Mytems.RUBY.createItemStack(price.rubies()));
-            if (price.emeraldCoins() > 0) ingredients.add(Mytems.EMERALD_COIN.createItemStack(price.emeraldCoins()));
-            recipe.setIngredients(ingredients);
-            recipes.add(recipe);
+            recipes.add(recipe(variety.getPlantingItem(), null, price.rubies(), price.emeraldCoins()));
         }
         return recipes;
+    }
+
+    public static List<MerchantRecipe> toolRecipes() {
+        final List<MerchantRecipe> recipes = new ArrayList<>();
+        for (ToolPrice tool : TOOLS) {
+            recipes.add(recipe(tool.item(), tool.tradeIn(), tool.rubies(), tool.emeraldCoins()));
+        }
+        return recipes;
+    }
+
+    private static MerchantRecipe recipe(final Mytems item, final Mytems tradeIn, final int rubies, final int emeraldCoins) {
+        final MerchantRecipe recipe = new MerchantRecipe(item.createItemStack(), 0, Integer.MAX_VALUE, false);
+        final List<ItemStack> ingredients = new ArrayList<>();
+        if (tradeIn != null) ingredients.add(tradeIn.createItemStack());
+        if (rubies > 0) ingredients.add(Mytems.RUBY.createItemStack(rubies));
+        if (emeraldCoins > 0) ingredients.add(Mytems.EMERALD_COIN.createItemStack(emeraldCoins));
+        recipe.setIngredients(ingredients);
+        return recipe;
     }
 }

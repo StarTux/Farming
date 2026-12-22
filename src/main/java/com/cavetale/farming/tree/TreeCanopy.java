@@ -81,7 +81,7 @@ final class TreeCanopy {
         if (tip == null) return;
         final List<GrowthStep> leaves = new ArrayList<>();
         for (final Part log : state.logs) {
-            if (log.block().getY() != tip.block().getY()) continue;
+            if (log.block().getY() != tip.block().getY() || !state.alive(log)) continue;
             for (int dx = -1; dx <= 1; dx += 1) {
                 for (int dz = -1; dz <= 1; dz += 1) {
                     final Block target = log.block().getRelative(dx, 1, dz);
@@ -127,6 +127,7 @@ final class TreeCanopy {
         final List<Part> supports = new ArrayList<>();
         for (final Part leaf : state.leaves) {
             final Block block = leaf.block();
+            if (!state.alive(leaf)) continue;
             // Reserve the axes for extending wooden arms.
             if (block.getX() == soil.getX() || block.getZ() == soil.getZ()) continue;
             if (vineRoom(site, block) && vineRoom(site, block.getRelative(BlockFace.DOWN))) supports.add(leaf);
@@ -190,12 +191,13 @@ final class TreeCanopy {
         }
         final List<GrowthStep> options = new ArrayList<>();
         for (Part log : state.logs) {
+            if (!state.alive(log)) continue;
             if (log.block().getY() >= floor && (log.kind() == Kind.BRANCH || log.block().getY() >= top - 2)) {
                 leafSteps(site, log, 2, options, floor, room);
             }
         }
         for (Part leaf : state.leaves) {
-            if (leaf.remaining() > 0) leafSteps(site, leaf, leaf.remaining() - 1, options, floor, room);
+            if (leaf.remaining() > 0 && state.alive(leaf)) leafSteps(site, leaf, leaf.remaining() - 1, options, floor, room);
         }
         Collections.shuffle(options);
         int added = 0;

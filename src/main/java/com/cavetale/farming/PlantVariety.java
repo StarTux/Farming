@@ -298,9 +298,17 @@ public enum PlantVariety {
         return BY_PLANTING_ITEM.get(item);
     }
 
-    /** The pests of the crop group, minus those the variety is immune to. */
+    /**
+     * The pests of the crop group, minus those the variety is immune
+     * to. Every fruit tree can catch blight and bark beetles.
+     */
     public Set<Pest> getPests() {
         final Set<Pest> pests = cropGroup.getPests();
+        if (rules instanceof FruitTreeRules) {
+            final Set<Pest> result = EnumSet.of(Pest.BLIGHT, Pest.BARK_BEETLES);
+            result.addAll(pests);
+            return result;
+        }
         if (!(fruiting instanceof FalsePickle) || !pests.contains(Pest.WITHERING)) return pests;
         final Set<Pest> result = EnumSet.copyOf(pests);
         result.remove(Pest.WITHERING);

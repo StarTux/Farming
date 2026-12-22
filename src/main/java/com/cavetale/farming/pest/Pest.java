@@ -23,6 +23,12 @@ public enum Pest {
     RABBITS(true, "A rabbit has made a burrow here", "Fill it in with a shovel"),
     /** Teaches prompt picking. Takes ripe harvests once, leaving a note. */
     CROWS(false, "Crows took the last harvest", "A scarecrow keeps them away"),
+    /** Teaches drainage. Stalls growth and spreads through the soil. */
+    ROOT_ROT(true, "Root rot is spreading in the soil", "Root Tonic saves it. Pulling the plant spoils the soil"),
+    /** Trees only. Scorches leaves, which then bear no fruit. */
+    BLIGHT(true, "Blight is scorching the leaves", "Blight Treatment cures the tree, or cut every pale leaf"),
+    /** Trees only. Kills the wood, and the branches beyond it bear no fruit. */
+    BARK_BEETLES(true, "Bark beetles are in the wood", "Bark Spray cures the tree, or cut the stripped wood"),
     ;
 
     /** Conditions stay on a plant until cured. Others happen once. */

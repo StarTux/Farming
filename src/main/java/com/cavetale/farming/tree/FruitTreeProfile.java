@@ -29,6 +29,24 @@ public record FruitTreeProfile(Material log, Material leaves, Material sapling,
     public static final FruitTreeProfile ARBOR = new FruitTreeProfile(
         Material.JUNGLE_LOG, Material.JUNGLE_LEAVES, Material.JUNGLE_SAPLING, 3, 5, 3, Shape.ARBOR, false);
 
+    /** Leaves scorched by blight. */
+    public static final Material BLIGHTED_LEAVES = Material.PALE_OAK_LEAVES;
+
+    /** Wood stripped by bark beetles. */
+    Material infestedLog() {
+        return Material.valueOf("STRIPPED_" + log.name());
+    }
+
+    /** The healthy material of a part, or the diseased one. */
+    boolean matches(final FruitTreeParts.Kind kind, final Material material) {
+        if (material == material(kind)) return true;
+        return switch (kind) {
+        case LEAF -> material == BLIGHTED_LEAVES;
+        case TRUNK, BRANCH -> material == infestedLog();
+        default -> false;
+        };
+    }
+
     Material material(final FruitTreeParts.Kind kind) {
         return switch (kind) {
         case SOIL -> log();

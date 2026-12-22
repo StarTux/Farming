@@ -118,7 +118,7 @@ public final class CropBlock implements PlantBehavior, BlockBehavior.Rendered {
         final Pest pest = CropPests.of(root.getTag());
         // Disease looks worse than thirst. Damage shows in the texture either way.
         final PlantCondition condition = pest == Pest.FUNGUS ? PlantCondition.MOLDY
-            : pest == Pest.WITHERING ? PlantCondition.SICK
+            : pest == Pest.WITHERING || pest == Pest.ROOT_ROT ? PlantCondition.SICK
             : thirsty ? PlantCondition.THIRSTY
             : PlantCondition.HEALTHY;
         final PlantVariant variant = pest == null ? PlantVariant.NORMAL : switch (pest) {
@@ -170,6 +170,7 @@ public final class CropBlock implements PlantBehavior, BlockBehavior.Rendered {
             CropPests.check(this, placement, now, false);
             // Withering can kill the plant.
             if (PlacedBlock.at(block) != placement) return Duration.ZERO;
+            Pollination.checkBees(this, placement, now);
         }
         refreshCondition(placement, now);
         return rules instanceof DragonbloomRules ? Duration.ZERO : GrowthClock.cooldown(tag, before, now, Duration.ofMinutes(1));
@@ -256,10 +257,12 @@ public final class CropBlock implements PlantBehavior, BlockBehavior.Rendered {
         final PersistentDataContainer tag = placement.getTag();
         if (tag == null) return;
         GrowthLock.suppressDrops(event, placement);
+        final boolean rotten = CropPests.of(tag) == Pest.ROOT_ROT && !FarmingKeys.LOCKED.getBoolean(tag);
         removePlant(block, stageIndex(tag));
+        if (rotten) CropPests.spoilSoil(block);
         if (rules.accepts(block.getType()) && event.isDropItems()
             && event.getPlayer().getGameMode() != GameMode.CREATIVE && canHarvest(tag, block, Instant.now())) {
-            dropCrop(block);
+            dropCrop(block, tag);
         }
     }
 
@@ -269,7 +272,7 @@ public final class CropBlock implements PlantBehavior, BlockBehavior.Rendered {
         final Block block = placement.root();
         final PlacedBlock root = block == null ? null : PlacedBlock.at(block);
         if (root != null && root.type() == blockType && block.getChunk().isEntitiesLoaded()
-            && CropPests.treat(this, event, root)) {
+            && (CropPests.treat(this, event, root) || Pollination.brush(this, event, root))) {
             return;
         }
         if (!rules.doesRegrow() && event.getAction() == Action.LEFT_CLICK_BLOCK) interact(event, placement);
@@ -306,6 +309,7 @@ public final class CropBlock implements PlantBehavior, BlockBehavior.Rendered {
             loseHarvestToBugs(root, progress, oldIndex);
             return;
         }
+        final int amount = Pollination.harvestAmount(variety, tag, rules.yield().roll());
         if (progress.survivesHarvest()) {
             final int newIndex = stageForAge(block, progress.age());
             if (!stages.get(newIndex).canPlace(block)) return;
@@ -321,7 +325,7 @@ public final class CropBlock implements PlantBehavior, BlockBehavior.Rendered {
             removePlant(block, oldIndex);
         }
         event.setCancelled(true);
-        dropCrop(block);
+        dropCrop(block, amount);
     }
 
     /** Bugs eat the harvest without counting it as a pick. A single harvest takes the plant with it. */
@@ -376,9 +380,13 @@ public final class CropBlock implements PlantBehavior, BlockBehavior.Rendered {
                                            window -> !field.production().season().allows(climate, window));
     }
 
-    private void dropCrop(final Block block) {
+    private void dropCrop(final Block block, final PersistentDataContainer tag) {
+        dropCrop(block, Pollination.harvestAmount(variety, tag, rules.yield().roll()));
+    }
+
+    private void dropCrop(final Block block, final int amount) {
         final Location location = block.getLocation().add(0.5, 1.0, 0.5);
-        block.getWorld().dropItem(location, variety.getHarvestItem().createItemStack(rules.yield().roll()));
+        block.getWorld().dropItem(location, variety.getHarvestItem().createItemStack(amount));
         block.getWorld().playSound(location, Sound.BLOCK_ROOTED_DIRT_BREAK, SoundCategory.MASTER, 2f, 0.8f);
         block.getWorld().playSound(location, Sound.ENTITY_SNIFFER_DROP_SEED, SoundCategory.MASTER, 0.5f, 0.5f);
         block.getWorld().spawnParticle(Particle.BLOCK, location, 16, 0.125, 0.125, 0.125, 0.0, block.getBlockData());

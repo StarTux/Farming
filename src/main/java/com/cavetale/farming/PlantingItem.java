@@ -1,6 +1,7 @@
 package com.cavetale.farming;
 
 import com.cavetale.core.event.block.PlayerBlockAbilityQuery;
+import com.cavetale.farming.crop.Pollination;
 import com.cavetale.farming.pest.Weed;
 import com.cavetale.mytems.Mytem;
 import com.cavetale.mytems.Mytems;
@@ -49,6 +50,11 @@ public final class PlantingItem implements Mytem {
         final PlantLore lore = new PlantLore(textOfChildren(key, displayName));
         variety.getRules().addLore(lore);
         variety.getFruiting().addLore(lore);
+        final double pollination = Pollination.share(variety);
+        if (pollination > 0.0) {
+            lore.paragraph("Flowers while it fruits. " + PlantLore.key("Bees") + " nearby or a " + PlantLore.key("Pollinator Brush")
+                           + " pollinate it. Unpollinated flowers yield " + PlantLore.key(Math.round(pollination * 100) + "% less") + ".");
+        }
         if (!variety.getPests().isEmpty()) {
             lore.paragraph("Watch out for " + variety.getPests().stream()
                            .map(pest -> PlantLore.key(pest.getDisplayName().toLowerCase(Locale.ROOT)))

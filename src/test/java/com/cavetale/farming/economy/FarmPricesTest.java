@@ -21,6 +21,18 @@ public final class FarmPricesTest {
     }
 
     @Test
+    public void treatmentsLeaveAProfit() {
+        final PriceTable table = new PriceTable();
+        for (PlantVariety variety : PlantVariety.values()) {
+            if (SeedTier.of(variety) == SeedTier.LOOT) continue;
+            final PriceTable.Entry entry = table.entry(variety);
+            final double profit = entry.price().seedValue() * (PriceTable.RETURN - 1.0);
+            final double cost = PriceTable.careCost(variety, entry.result());
+            assertTrue(variety + " spends " + cost + " of " + profit + " on treatments", cost < profit * 0.5);
+        }
+    }
+
+    @Test
     public void everySeedHasATradablePrice() {
         for (PlantVariety variety : PlantVariety.values()) {
             final FarmPrice price = FarmPrices.of(variety);

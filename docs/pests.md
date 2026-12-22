@@ -1,6 +1,6 @@
 # Pests and diseases
 
-Ground crops implement everything below. Trees, glow berry vines and
+Ground crops and trees implement everything below. Glow berry vines and
 seaweed have no pests yet. Each problem teaches one
 habit, so the problems differ in cause, spread, damage and cure rather than
 only in the medicine they need. See the [crop research](farming.md) for how
@@ -146,12 +146,83 @@ Teach keeping beds full.
 - **Look:** three display stages: sprout, grown and gone to seed.
 - Planting on a weed tells the player to pull it first.
 
+## Root rot
+
+Teaches drainage. Real root rot comes from water molds such as
+*Phytophthora* and *Pythium* in waterlogged soil. The plant wilts although
+the soil is wet, and it spreads through the soil. Growers pull the plant
+and keep that crop off the spot for a while. Phosphite drenches save
+plants caught early.
+
+- **Cause:** a daily chance while water, or a waterlogged block, lies
+  within four blocks of the soil at its level or one below. That is the
+  reach of water hydrating vanilla farmland, so the vanilla irrigation
+  layout is exactly what these crops dislike.
+- **Targets:** perennial berries, grapes, tea and coffee.
+- **Spread:** through the soil to neighbors which can catch it.
+- **Damage:** stalls growth.
+- **Cure:** Root Tonic. Pulling the plant instead spoils the soil, which
+  turns to coarse dirt.
+- **Look:** the brown `SICK` tint and droop.
+
+## Blight
+
+Trees only. Modeled on fire blight of apples and pears, where leaves and
+shoots turn brown-black as if scorched, and on leaf blights in general.
+Growers cut infected wood well below the damage, and spray copper.
+
+- **Cause:** a daily chance while it rains on the tree.
+- **Spread:** a scorched leaf scorches leaves within two blocks, more
+  often in the rain. That includes leaves of other fruit trees.
+- **Damage:** scorched leaves turn to pale oak leaves. They bear no fruit
+  and do not count as daylit, which lowers the fruit chance.
+- **Cure:** Blight Treatment on any part of the tree restores every leaf.
+  For free, cut every pale leaf. One left behind keeps spreading.
+  Shedding in fall drops pale leaves with the others.
+
+## Bark beetles
+
+Trees only. The bark beetle of fruit trees is the shothole borer
+(*Scolytus rugulosus*). Beetles fly in late spring and summer, attack
+bigger trees, and breed through stands of one species. Growers cut out
+infested wood and keep the trees vigorous.
+
+- **Cause:** a daily chance during late spring and summer, per healthy
+  log, so bigger trees see more beetles.
+- **Spread:** along the wood of the tree, and in flight to a tree of the
+  same variety within 16 blocks. Mixed and spaced orchards contain it.
+- **Damage:** infested logs turn into stripped logs. Everything beyond
+  them starves: no fruit, no daylit leaves, no growth. A tree short of
+  daylit leaves stops growing and fruiting altogether.
+- **Cure:** Bark Spray on any part of the tree restores the wood. For
+  free, cut the stripped logs and lose everything they carry. The soil
+  log is never infested, so beetles never kill a tree outright.
+
+Tree diseases live in the block materials, so they need no saved data.
+`tree/TreeDiseases` checks once per growth day of real time outside leaf
+shedding.
+
+## Pollination
+
+Not a pest, but the same kind of care. Some crops flower while they
+fruit, and a harvest from unpollinated flowers is smaller. Blueberries
+depend on bees, and many pitayas are pollinated by hand at night. Coffee
+gains from bees. Grapes and tea mostly pollinate themselves. Pollinated
+pineapples grow hard seeds, so they are left out.
+
+- Loss without pollination: blueberry and pitaya 50%, raspberry,
+  blackberry and gooseberry 30%, coffee 25%, grapes and tea 10%.
+- A bee within 12 blocks pollinates a flowering plant for free.
+- A Pollinator Brush pollinates by hand, with 32 uses.
+- One pollination covers one harvest. `pollinated` is cleared with the
+  fruit.
+
 ## Assignments by crop group
 
 Every ground crop has pests except Midnight Dragonbloom, whose seed lore
 says no pest touches it. Crops without a growing season run the pest check
-whenever they grow, fruit or wait to be picked. Glow berry vines, seaweed
-and trees come later.
+whenever they grow, fruit or wait to be picked. Every fruit tree catches
+blight and bark beetles. Glow berry vines and seaweed come later.
 
 - Cabbage, lettuce, radish: bugs, rabbits.
 - Cucumber, squash, pumpkin, melons: bugs, fungus, withering.
@@ -159,9 +230,11 @@ and trees come later.
 - Onion, garlic, leek: fungus.
 - Carrot, parsnip, beet: bugs, rabbits.
 - Wheat, oat, corn, rice: crows, fungus.
-- Strawberry and bush berries: crows, fungus, rabbits on strawberries.
-- Grapes: crows, fungus.
-- Tea, coffee: bugs, fungus. Coffee leaf rust is a famous real disease.
+- Strawberry and bush berries: crows, fungus, rabbits on strawberries,
+  root rot on bush berries.
+- Grapes: crows, fungus, root rot.
+- Tea, coffee: bugs, fungus, root rot. Coffee leaf rust is a famous real
+  disease.
 - Pineapple: bugs, fungus. Think mealybugs and heart rot.
 - Pitaya: crows, fungus. Birds peck the ripe fruit and stem canker rots the
   plant.
@@ -175,10 +248,17 @@ and trees come later.
 
 ## Items and art
 
-Mytems owns the items. `PESTICIDE` and `FUNGICIDE` are `PlantSpray`s with
-eight uses. `WITHERED_CLIPPINGS`, `CROW_FEATHER` and `BUG` are plain items. Their
-textures are placeholders. A merchant at spawn will sell the sprays, from
-another plugin.
+Mytems owns the items. `PESTICIDE`, `FUNGICIDE`, `ROOT_TONIC`,
+`BLIGHT_TREATMENT` and `BARK_SPRAY` are `PlantSpray`s with eight uses, and
+`POLLINATOR_BRUSH` one with 32. `WITHERED_CLIPPINGS`, `CROW_FEATHER` and
+`BUG` are plain items. Their textures are placeholders. The seed shop
+sells the sprays and the brush: the everyday sprays for rubies, the others
+for Emerald Coins.
+
+The Farmer's Almanac, `FARMERS_ALMANAC`, is a book about the pests above:
+causes, prevention and cures. Farming registers its behavior and owns the
+text in `FarmersAlmanac`, so the book always opens with the current
+content. The shop sells it for one ruby, in case a player loses theirs.
 
 The resource pack bakes three damage variants of every crop texture:
 mildew, chewed and nibbled. A hand-drawn `<model>_<variant>.png` next to
@@ -192,13 +272,14 @@ short dry grass, tall dry grass and a dead bush.
 ## Testing
 
 `/farming pest <pest|clear|check>` infects or clears the targeted crop, or
-runs its daily check now. `crows` steals a ripe harvest. `/farming weed`
+runs its daily check now. On a tree it takes `blight`, `bark_beetles` or
+`clear`. `crows` steals a ripe harvest. `/farming weed`
 sprouts a weed on the targeted bare farmland. `/farming condition` takes an
 optional variant to preview the textures.
 
 ## Open questions
 
 - Rates and thresholds. These belong in a balance simulation.
-- Whether trees get problems, and whether birds take orchard fruit.
+- Whether birds take orchard fruit.
 - What the Bug, the withered clippings and the crow feather are good for.
 - Pests for glow berry vines and seaweed.

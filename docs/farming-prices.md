@@ -105,6 +105,18 @@ harvest, counting the rest of the current window. Perennials, trees and
 seaweed keep their growth, so they are offered for as long as they can be
 planted. Loot is never sold.
 
+A second button opens the farming tools. Everyday care costs rubies: the
+Green Thumb, the watering can, pesticide and fungicide. Upgrades and
+treatments for the higher tiers cost Emerald Coins: the golden watering
+can, which takes a watering can in trade, Root Tonic, the Pollinator
+Brush, Blight Treatment and Bark Spray. The Farmer's Almanac costs one
+ruby.
+
+The `care_cost` column estimates the rubies spent on coin treatments over
+a planting, from `PriceTable.TREATMENTS_PER_YEAR`. Prices do not
+compensate it, but `FarmPricesTest` checks that it stays below half the
+profit. It is a few percent today.
+
 ## Findings
 
 1. Crop values span about 300 times, from 0.56 rubies for a Portobello

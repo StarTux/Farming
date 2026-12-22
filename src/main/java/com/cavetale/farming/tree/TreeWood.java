@@ -80,8 +80,8 @@ final class TreeWood {
     }
 
     void growWood(final TreeSite site, final TreeSurvey state, final PersistentDataContainer tag) {
-        if (!state.shoots.isEmpty()) {
-            final Part shoot = state.shoots.getFirst();
+        final Part shoot = state.shoots.stream().filter(state::alive).findFirst().orElse(null);
+        if (shoot != null) {
             parts.replace(shoot, shoot.kind() == Kind.TRUNK_SHOOT ? Kind.TRUNK : Kind.BRANCH);
             if (shoot.kind() == Kind.BRANCH_SHOOT) {
                 final Part parent = parts.find(shoot.parent());
@@ -106,6 +106,8 @@ final class TreeWood {
 
         final Block soil = site.soil();
         final Part tip = state.trunkTip();
+        // Infested wood stops growing until it is cured.
+        if (tip != null && !state.alive(tip)) return;
         if (tip == null) {
             final Block base = soil.getRelative(BlockFace.UP);
             if (woodRoom(site, base)) growShoot(new GrowthStep(parts.find(soil), base, Kind.TRUNK_SHOOT, 0));
@@ -134,7 +136,7 @@ final class TreeWood {
         }
         final List<GrowthStep> limbs = new ArrayList<>();
         for (Part branch : state.logs) {
-            if (branch.kind() != Kind.BRANCH || branch.remaining() == 0 || extended.contains(branch.block())) continue;
+            if (branch.kind() != Kind.BRANCH || branch.remaining() == 0 || extended.contains(branch.block()) || !state.alive(branch)) continue;
             final GrowthStep step = extendBranch(site, branch);
             if (step != null) limbs.add(step);
         }

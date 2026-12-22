@@ -77,7 +77,7 @@ final class TreeFruit {
         final List<FruitSite> emptySites = new ArrayList<>();
         if (profile.shape() == Shape.ARBOR) {
             for (final Part vine : state.vines) {
-                if (vine.kind() == Kind.VINE && vine.fruit() == 0 && vine.block().getChunk().isEntitiesLoaded()) {
+                if (vine.kind() == Kind.VINE && vine.fruit() == 0 && state.alive(vine) && vine.block().getChunk().isEntitiesLoaded()) {
                     emptySites.add(new FruitSite(vine.block(), null));
                 }
             }
@@ -86,6 +86,7 @@ final class TreeFruit {
         if (profile.fruitOnWood()) {
             final Set<Block> seen = new HashSet<>();
             for (Part wood : state.logs) {
+                if (!state.alive(wood)) continue;
                 for (BlockFace face : HORIZONTAL) {
                     final Block target = wood.block().getRelative(face);
                     if (site.allows(target) && target.getChunk().isEntitiesLoaded() && isFree(target) && seen.add(target)) {
@@ -99,7 +100,7 @@ final class TreeFruit {
         for (Part leaf : state.leaves) {
             final Block block = leaf.block();
             if (profile.shape() == Shape.PALM && (Math.abs(block.getX() - soil.getX()) > 1 || Math.abs(block.getZ() - soil.getZ()) > 1)) continue;
-            if (block.getType() != profile.leaves() || !block.getChunk().isEntitiesLoaded()
+            if (block.getType() != profile.leaves() || !state.alive(leaf) || !block.getChunk().isEntitiesLoaded()
                 || !block.getRelative(BlockFace.DOWN).isEmpty()) {
                 continue;
             }

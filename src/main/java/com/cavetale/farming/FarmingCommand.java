@@ -16,6 +16,7 @@ import com.cavetale.farming.season.SeasonCalendar;
 import com.cavetale.farming.season.SeasonCycle;
 import com.cavetale.farming.season.SeasonWindow;
 import com.cavetale.farming.segment.PlantSegments;
+import com.cavetale.farming.tree.FruitTree;
 import com.cavetale.mytems.block.BlockPlacements;
 import com.cavetale.mytems.block.PlacedBlock;
 import java.time.Duration;
@@ -194,7 +195,8 @@ public final class FarmingCommand extends AbstractCommand<JavaPlugin> {
         final Block block = targetPlant(player).root();
         if (block == null) throw new CommandWarn("Plant root is unavailable.");
         final PlacedBlock root = PlacedBlock.at(block);
-        if (!(root.type().behavior() instanceof CropBlock crop)) throw new CommandWarn("Only ground crops get pests for now.");
+        if (root.type().behavior() instanceof FruitTree tree) return treePest(player, tree, root, args[0]);
+        if (!(root.type().behavior() instanceof CropBlock crop)) throw new CommandWarn("Only crops and trees get pests.");
         requireEntitiesLoaded(block);
         final Instant now = Instant.now();
         switch (args[0]) {
@@ -225,6 +227,17 @@ public final class FarmingCommand extends AbstractCommand<JavaPlugin> {
         final Pest incident = CropPests.incident(after.getTag());
         player.sendMessage(text("Pest: " + (pest == null ? "none" : pest.getKey())
                                 + (incident == null ? "" : " · Incident: " + incident.getKey()), YELLOW));
+        return true;
+    }
+
+    private boolean treePest(final Player player, final FruitTree tree, final PlacedBlock root, final String arg) {
+        final Pest pest = Pest.ofKey(arg);
+        if (!arg.equals("clear") && pest != Pest.BLIGHT && pest != Pest.BARK_BEETLES) {
+            throw new CommandWarn("Trees take blight, bark_beetles or clear.");
+        }
+        final String error = tree.forcePest(root, pest, arg.equals("clear"));
+        if (error != null) throw new CommandWarn(error);
+        player.sendMessage(text(arg.equals("clear") ? "Tree cured." : "Tree caught " + pest.getKey() + ".", YELLOW));
         return true;
     }
 

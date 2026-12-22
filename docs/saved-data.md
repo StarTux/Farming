@@ -31,12 +31,16 @@ belongs to Mytems, so the prefix stays for good.
   `vine_limit`, `berry_depth`, `blueshell_points`, `sugar`,
   `lightning_charge`, `withering_neighbors`.
 - Boolean: `locked`, `hibernating`, `hydrated`, `watered`,
-  `no_water_reserve`.
+  `no_water_reserve`, `pollinated`.
 - Epoch milliseconds: `growth_start`, `last_drink`, `last_season_check`,
   `next_fruit_attempt`, `pest_check`, `ripe_since`, `rain_millis`.
 - String: `pest`, `pest_incident`. Values are `Pest` keys: `bugs`,
-  `fungus`, `withering`, `rabbits`, `crows`. Unknown values read as no
-  pest.
+  `fungus`, `withering`, `rabbits`, `crows`, `root_rot`. Unknown values
+  read as no pest.
+
+Trees save no disease keys. Blight and bark beetles live in the block
+materials of leaves and logs, and `pest_check` on the root times the
+daily check.
 
 Every key is in use. Each is always read with the type it is written
 with.
