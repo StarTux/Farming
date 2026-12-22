@@ -55,6 +55,14 @@
       <scope>provided</scope>
     </dependency>
 
+    <!-- Inventory, for item mail -->
+    <dependency>
+      <groupId>com.cavetale.inventory</groupId>
+      <artifactId>inventory</artifactId>
+      <version>0.1-SNAPSHOT</version>
+      <scope>provided</scope>
+    </dependency>
+
     <!-- JUnit Testing -->
     <dependency>
       <groupId>junit</groupId>

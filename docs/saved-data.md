@@ -12,7 +12,7 @@ ID and the tag is Mytems' persistent container.
 
 - Block type IDs: crops, trees, seaweed and glow berry vines use the
   harvest item's Mytems ID, for example `imperator_carrot`. Weeds use
-  `farming_weed`. Renaming a harvest Mytem orphans its plants. Mytems
+  `farming_weed` and shipping bins `farming_shipping_bin`. Renaming a harvest Mytem orphans its plants. Mytems
   keeps unknown types protected and untouched, so nothing is lost, but the
   plants stop working.
 - `PlantVariety` and `CropGroup` names are not saved. They may change.
@@ -57,6 +57,17 @@ Tree keys, kept with their classes:
 - `last_leaf_drop`: epoch milliseconds.
 - `orchard_denied`: no longer written. Trees from before release saved
   planting permissions here. Loading the tree removes it.
+
+Shipping bin keys, kept in `economy/ShippingBin`. The bin's contents
+live here, so losing them loses players' items:
+
+- `shipping_items`: byte array from Paper's `ItemStack.serializeItemsAsBytes`,
+  54 slots. Absent when empty.
+- `shipping_paid_day`: long, the epoch day in UTC−11 of the last payout.
+- `shipping_credit`: double, the fraction of a ruby owed to the next
+  payout.
+- `shipping_owner`: UUID string of the player who placed it. Overflowing
+  payment goes to them by item mail.
 
 ### Meaning frozen with the data
 

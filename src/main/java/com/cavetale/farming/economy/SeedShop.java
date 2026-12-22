@@ -36,6 +36,7 @@ public final class SeedShop {
     /** Everyday care costs rubies. Upgrades cost Emerald Coins. */
     public static final List<ToolPrice> TOOLS = List.of(
         new ToolPrice(Mytems.GREEN_THUMB, null, 4, 0),
+        new ToolPrice(Mytems.SHIPPING_BIN, null, 5, 0),
         new ToolPrice(Mytems.WATERING_CAN, null, 8, 0),
         new ToolPrice(Mytems.GOLDEN_WATERING_CAN, Mytems.WATERING_CAN, 0, 20),
         new ToolPrice(Mytems.PESTICIDE, null, 3, 0),
@@ -98,8 +99,8 @@ public final class SeedShop {
         }
         final ItemStack toolsIcon = Mytems.WATERING_CAN.createIcon(List.of(
                 text("Farming Tools", GREEN),
-                text("Watering, plant care, pest control", GRAY),
-                text("and the Farmer's Almanac.", GRAY),
+                text("The shipping bin, watering, plant care,", GRAY),
+                text("pest control and the Farmer's Almanac.", GRAY),
                 textOfChildren(Mytems.MOUSE_LEFT, text(" Browse", GRAY))));
         gui.setItem(TOOLS_SLOT, toolsIcon, event -> {
                 if (!event.isLeftClick()) return;

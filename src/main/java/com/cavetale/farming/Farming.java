@@ -2,6 +2,8 @@ package com.cavetale.farming;
 
 import com.cavetale.farming.crop.CropBlock;
 import com.cavetale.farming.crop.CropRules;
+import com.cavetale.farming.economy.ShippingBin;
+import com.cavetale.farming.economy.ShippingBinItem;
 import com.cavetale.farming.pest.Weed;
 import com.cavetale.farming.season.SeasonCycle;
 import com.cavetale.farming.season.SeasonSync;
@@ -33,6 +35,7 @@ public final class Farming {
     private final Map<PlantVariety, PlantBehavior> plants = new EnumMap<>(PlantVariety.class);
     private SeasonSync seasonSync;
     @Getter private Weed weed;
+    @Getter private ShippingBin shippingBin;
 
     public void enable() {
         instance = this;
@@ -53,6 +56,7 @@ public final class Farming {
     private void registerItems() {
         registerMytem(plugin, new GreenThumb(Mytems.GREEN_THUMB));
         registerMytem(plugin, new FarmersAlmanac(Mytems.FARMERS_ALMANAC));
+        registerMytem(plugin, new ShippingBinItem(Mytems.SHIPPING_BIN));
         for (final PlantVariety variety : PlantVariety.values()) {
             registerMytem(plugin, new PlantingItem(variety.getPlantingItem()));
         }
@@ -60,6 +64,7 @@ public final class Farming {
 
     void registerBlocks(final BlockRegistry registry) {
         weed = new Weed(plugin, registry);
+        shippingBin = new ShippingBin(plugin, registry);
         for (PlantVariety variety : PlantVariety.values()) {
             final PlantBehavior behavior = switch (variety.getRules()) {
             case CropRules rules -> new CropBlock(plugin, registry, variety, rules);

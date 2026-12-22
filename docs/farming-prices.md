@@ -112,6 +112,26 @@ can, which takes a watering can in trade, Root Tonic, the Pollinator
 Brush, Blight Treatment and Bark Spray. The Farmer's Almanac costs one
 ruby.
 
+## Shipping bin
+
+Players sell crops in a Shipping Bin, a placeable crate from the tools
+menu for 5 rubies. Anything fits inside. At midnight server time, UTC−11
+like the season calendar, the bin pays for every harvest of a seed the
+shop sells, at its `cropValue`, and keeps everything else. Loot crops do
+not sell until they get prices by hand.
+
+- `ShippingValue.EMERALD_COIN_SHARE`, 10%, of a payout is paid in whole
+  Emerald Coins, the rest in whole rubies. The fraction of a ruby left over
+  stays on the bin for the next payout.
+- The payment goes into the bin. What does not fit goes to the owner by
+  item mail, or drops at the bin without the Inventory plugin.
+- A bin open at midnight pays once everyone closes it. A bin unloaded at
+  midnight pays when it next ticks. Several missed midnights pay once.
+- A label above the bin shows the pending payment. It updates on close
+  and at payout. The menu title shows it when the menu opens.
+- Breaking the bin drops it with its contents, like a chest.
+- `/farming ship` pays the targeted bin now.
+
 The `care_cost` column estimates the rubies spent on coin treatments over
 a planting, from `PriceTable.TREATMENTS_PER_YEAR`. Prices do not
 compensate it, but `FarmPricesTest` checks that it stays below half the

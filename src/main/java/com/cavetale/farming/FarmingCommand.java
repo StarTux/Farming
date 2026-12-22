@@ -9,6 +9,8 @@ import com.cavetale.farming.crop.CropBlock;
 import com.cavetale.farming.crop.CropPests;
 import com.cavetale.farming.crop.PlantWater;
 import com.cavetale.farming.economy.SeedShop;
+import com.cavetale.farming.economy.ShippingBin;
+import com.cavetale.farming.economy.ShippingValue;
 import com.cavetale.farming.inspection.PlantDebug;
 import com.cavetale.farming.pest.Pest;
 import com.cavetale.farming.pest.Weed;
@@ -68,6 +70,8 @@ public final class FarmingCommand extends AbstractCommand<JavaPlugin> {
             .completers(CommandArgCompleter.list(pestArguments()))
             .description("Infect, clear or run the daily pest check of the targeted crop")
             .playerCaller(this::pest);
+        rootNode.addChild("ship").denyTabCompletion().description("Pay the targeted shipping bin now")
+            .playerCaller(this::ship);
         rootNode.addChild("weed").denyTabCompletion().description("Sprout a weed on the targeted bare farmland")
             .playerCaller(this::weed);
         rootNode.addChild("getseason").denyTabCompletion()
@@ -246,6 +250,16 @@ public final class FarmingCommand extends AbstractCommand<JavaPlugin> {
         if (block == null || !Weed.canGrowOn(block)) throw new CommandWarn("Look at bare farmland.");
         if (!Farming.farming().getWeed().sprout(block, Instant.now())) throw new CommandWarn("The weed did not sprout.");
         player.sendMessage(text("A weed sprouted.", YELLOW));
+    }
+
+    private void ship(final Player player) {
+        final Block block = player.getTargetBlockExact((int) Math.ceil(player.getAttribute(Attribute.BLOCK_INTERACTION_RANGE).getValue()));
+        final PlacedBlock placement = block != null ? PlacedBlock.at(block) : null;
+        if (!ShippingBin.isBin(placement)) throw new CommandWarn("Look at a shipping bin.");
+        final ShippingValue.Payment payment = Farming.farming().getShippingBin().payNow(placement);
+        player.sendMessage(payment.isEmpty()
+                           ? text("Nothing in the bin sells.", YELLOW)
+                           : textOfChildren(text("Paid ", YELLOW), ShippingBin.describe(payment)));
     }
 
     private void lockGrowth(final Player player) {
