@@ -443,9 +443,9 @@ cutting as the planting item. The fruit textures represent individual fruit.
 
 | Variety | Maturity days | Days per pick | First harvest | Water growing → producing | Production window | Picks per season | Fruit per pick | Dormancies |
 | --- | ---: | ---: | ---: | --- | --- | ---: | ---: | ---: |
-| Queen Pineapple | 365 | 150 | 515 | 10 → 7 | Late Spring – High Fall | 1 | 1 | 2 |
+| Queen Pineapple | 365 | 150 | 515 | 10 → 7 | Late Spring – High Fall | 1 | 2–3 | 2 |
 | Red Pitaya | 205 | 65 | 270 | 14 → 7 | Late Spring – Early Fall | 5 | 2–3 | 19 |
-| Yellow Pitaya | 300 | 125 | 425 | 14 → 7 | Late Spring – Early Fall | 3 | 2–3 | 19 |
+| Yellow Pitaya | 300 | 125 | 425 | 14 → 7 | Late Spring – Early Fall | 3 | 4–6 | 19 |
 
 **Queen Pineapple.** [Assam's horticulture guide](https://diragri.assam.gov.in/sites/default/files/swf_utility_folder/departments/diragri_medhassu_in_oid_4/portlet/level_2/11%28A%29.1.pdf#page=2)
 covers Queen, Kew and Mauritius. Established planting material can flower
@@ -459,8 +459,10 @@ A pineapple rosette fruits once. A side shoot can replace it on the same
 plot. Assam describes a main crop plus two such follow-up crops (ratoons).
 [Hawaii's production guide](https://www3.ctahr.hawaii.edu/tpss/research_extension/rxsoil/pineapple.htm)
 gives roughly another year for the second crop. Represent the whole clump
-with one pick per growing season and two dormancies. That permits at most
-three fruit. Missing the first season costs a pick because dormancy counts
+with one pick per growing season and two dormancies, each pick yielding
+2–3 fruit, as a clump bears several rosettes. A single fruit per pick put
+the whole planting's value into two or three items, so one pest took half
+of it. Missing the first season costs a pick because dormancy counts
 during establishment. A future alternative could drop plantable shoots
 and retire the spent rosette.
 
@@ -478,8 +480,9 @@ flowers and fruit allow multiple batches to develop at once.
 describes four to six cycles a year and a 25-year economic life.
 Use 20 growing seasons as a provisional lifespan. Five red and three
 yellow batches occupy 325 and 375 active days respectively. The smaller
-yellow cap reflects slower sequential production in the game. Batch
-sizes are estimates for the compact models. Keep sand, red sand,
+yellow cap reflects slower sequential production in the game. Yellow
+batches of 4–6 make up for the fewer picks, so one crow takes a smaller
+share of a planting. Batch sizes are estimates for the compact models. Keep sand, red sand,
 daylight and two blocks of clearance. Water every 14 growth days during
 establishment and every seven during production. Real pitayas
 need drainage and can benefit from irrigation. Their brief night bloom

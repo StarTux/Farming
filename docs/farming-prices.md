@@ -68,7 +68,7 @@ From those:
 | --- | ---: | ---: | ---: | ---: |
 | Starter | 1–4 | 0 | 0.56–7.50 | 0.47–0.76 |
 | Step | 7–50 | 0–4 | 1.15–32.50 | 0.96–1.55 |
-| Goal | 35–67 | 24–46 | 1.42–172.50 | 1.89–3.11 |
+| Goal | 35–67 | 24–46 | 1.42–69.00 | 1.83–3.11 |
 | Tree | 56–88 | 53–85 | 3.49–39.49 | 5.43–6.35 |
 
 Every price fits within one stack of 99 per currency. Rounding up whole rubies
@@ -89,6 +89,13 @@ multipliers live in `SeedTier` and `CareDifficulty`.
 
 Medium crops: rice, Russet, eggplant, bell pepper, jalapeño, blueberry.
 Hard crops: Piri (three hours) and gooseberry (four).
+
+Demanding crops are intended. Players who stay online, idle or share a
+farm can tend them, and others can buy their harvest. Seed lore marks
+medium crops as demanding and hard crops as very demanding. Difficulty
+raises the price ballpark without matching the effort exactly. A crop is
+a problem only if the seasons leave no time to reach a harvest, or if it
+needs most of the day.
 
 ## Seed shop
 
@@ -139,12 +146,13 @@ profit. It is a few percent today.
 
 ## Findings
 
-1. Crop values span about 300 times, from 0.56 rubies for a Portobello
-   to 172.50 for a pineapple. Scarce output earns more per item. It also
-   exposes stingy rules: pineapple gives two fruit in 90 days and Yellow
-   Pitaya five.
+1. Crop values span over 100 times, from 0.56 rubies for a Portobello
+   to 69 for a pineapple. Scarce output earns more per item. Pineapple
+   and Yellow Pitaya used to pack a planting's value into two and five
+   fruit, so a single bug or crow took half of it. Their harvests now
+   give 2–3 and 4–6 fruit.
 2. Below their difficulty's hours, medium and hard crops never reach a
-   harvest and the seed is lost. Their seed lore should say so.
+   harvest and the seed is lost. Their seed lore says they are demanding.
 3. A tree earns its return within two years. After that it keeps earning
    about 2.5 times its seed value per farming year, forever. Limited
    perennials last 2–29 farming years, so they are nearly as endless.
@@ -180,4 +188,3 @@ least hours a day for a first harvest, half and 90% of the all-day yield.
 - Sinks for Emerald Coins.
 - A market price from supply and demand, updated each farming year.
 - Hand-set prices for loot crops, and how Nether crops are tended.
-- Rule changes for Gooseberry, Piri, pineapple and Yellow Pitaya.

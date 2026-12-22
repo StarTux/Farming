@@ -67,6 +67,8 @@ changing growth speeds or adding irrigation.
   Northern Blueberry took 158 and 68 days respectively. These multi-month
   waits merit a separate review of perennial establishment and production
   windows. They are distinct from the question of yield after maturity.
+  *Decision:* demanding crops are intended. Gooseberry and Piri keep
+  their rules, and their seed lore says they are demanding.
 
 ## Seasonal availability
 

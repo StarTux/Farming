@@ -63,7 +63,7 @@ public final class SunsetTea implements FruitingRequirement {
 
     @Override
     public void addLore(final PlantLore lore) {
-        lore.paragraph("Leave the bush exposed to " + key("rain") + ". Every " + key(PER_HARVEST.toMinutes() + " minutes")
-                       + " of rain gives one charge. Stores up to " + key(CAPACITY) + " charges and uses one per harvest.");
+        lore.paragraph("Each harvest takes " + key(PER_HARVEST.toMinutes() + " minutes") + " of " + key("rain")
+                       + " on the bush. It stores up to " + key(CAPACITY) + " harvests' worth.");
     }
 }

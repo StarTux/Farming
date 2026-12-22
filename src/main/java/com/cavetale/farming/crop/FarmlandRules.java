@@ -53,8 +53,8 @@ public record FarmlandRules(GrowingSeason growingSeason, int wateringDays,
 
     @Override
     public void addLore(final PlantLore lore) {
-        lore.paragraph("Plant on " + key("farmland") + " in " + key("daylight") + ".");
-        String watering = "Water every " + key(growthTime(wateringDays)) + ".";
+        // Planting and watering share one paragraph.
+        String watering = "Plant on " + key("farmland") + " in " + key("daylight") + ". Water every " + key(growthTime(wateringDays)) + ".";
         if (doesRegrow() && production.wateringDays() != wateringDays) {
             watering += production.wateringDays() == 0
                 ? " No watering needed after maturity."

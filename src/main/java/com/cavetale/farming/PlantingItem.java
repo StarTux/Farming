@@ -2,6 +2,9 @@ package com.cavetale.farming;
 
 import com.cavetale.core.event.block.PlayerBlockAbilityQuery;
 import com.cavetale.farming.crop.Pollination;
+import com.cavetale.farming.economy.CareDifficulty;
+import com.cavetale.farming.economy.FarmPrice;
+import com.cavetale.farming.economy.FarmPrices;
 import com.cavetale.farming.pest.Weed;
 import com.cavetale.mytems.Mytem;
 import com.cavetale.mytems.Mytems;
@@ -9,6 +12,8 @@ import com.cavetale.mytems.MytemsPlugin;
 import com.cavetale.mytems.block.PlacedBlock;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.stream.Collectors;
@@ -47,22 +52,37 @@ public final class PlantingItem implements Mytem {
     public void enable() {
         displayName = text(toCamelCase(" ", key), GREEN);
         prototype = new ItemStack(key.material);
-        final PlantLore lore = new PlantLore(textOfChildren(key, displayName));
-        variety.getRules().addLore(lore);
-        variety.getFruiting().addLore(lore);
-        final double pollination = Pollination.share(variety);
-        if (pollination > 0.0) {
-            lore.paragraph("Flowers while it fruits. " + PlantLore.key("Bees") + " nearby or a " + PlantLore.key("Pollinator Brush")
-                           + " pollinate it. Unpollinated flowers yield " + PlantLore.key(Math.round(pollination * 100) + "% less") + ".");
-        }
-        if (!variety.getPests().isEmpty()) {
-            lore.paragraph("Watch out for " + variety.getPests().stream()
-                           .map(pest -> PlantLore.key(pest.getDisplayName().toLowerCase(Locale.ROOT)))
-                           .collect(Collectors.joining(", ")) + ".");
-        }
-        tooltip(prototype, lore.lines());
+        tooltip(prototype, lore(variety));
         prototype.setData(DataComponentTypes.TOOLTIP_STYLE, MytemsPlugin.namespacedKey("farming"));
         key.markItemStack(prototype);
+    }
+
+    /** The seed lore, which must fit on screen. */
+    static List<Component> lore(final PlantVariety variety) {
+        final Mytems seed = variety.getPlantingItem();
+        final PlantLore lore = new PlantLore(textOfChildren(seed, text(toCamelCase(" ", seed), GREEN)));
+        variety.getRules().addLore(lore);
+        variety.getFruiting().addLore(lore);
+        // Care notes share one paragraph to keep the tooltip on screen.
+        final List<String> care = new ArrayList<>();
+        final FarmPrice price = FarmPrices.of(variety);
+        if (price != null && price.difficulty() == CareDifficulty.MEDIUM) {
+            care.add(PlantLore.key("Demanding") + ": best with a farmer nearby for a few hours a day.");
+        } else if (price != null && price.difficulty() == CareDifficulty.HARD) {
+            care.add(PlantLore.key("Very demanding") + ": needs a farmer nearby for many hours a day.");
+        }
+        final double pollination = Pollination.share(variety);
+        if (pollination > 0.0) {
+            care.add(PlantLore.key("Bees") + " or a " + PlantLore.key("Pollinator Brush") + " pollinate its flowers."
+                     + " Without, it yields " + PlantLore.key(Math.round(pollination * 100) + "% less") + ".");
+        }
+        if (!variety.getPests().isEmpty()) {
+            care.add("Watch out for " + variety.getPests().stream()
+                     .map(pest -> PlantLore.key(pest.getDisplayName().toLowerCase(Locale.ROOT)))
+                     .collect(Collectors.joining(", ")) + ".");
+        }
+        if (!care.isEmpty()) lore.paragraph(String.join(" ", care));
+        return lore.lines();
     }
 
     @Override

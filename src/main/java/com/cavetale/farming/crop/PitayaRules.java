@@ -38,8 +38,8 @@ public record PitayaRules(GrowingSeason growingSeason, int wateringDays, int mat
     @Override
     public void addLore(final PlantLore lore) {
         lore.paragraph("Plant on " + key("sand") + " or " + key("red sand") + " in " + key("daylight")
-                       + " with " + key("two blocks") + " of space.");
-        lore.paragraph("Water every " + key(growthTime(wateringDays)) + " while growing and every "
+                       + " with " + key("two blocks") + " of space. Water every " + key(growthTime(wateringDays))
+                       + " while growing and every "
                        + key(growthTime(production.wateringDays())) + " during production.");
         lore.paragraph(RIGHT_CLICK + " the sand to harvest " + key(yield.describe()) + " after "
                        + key(growthTime(growthDays())) + ". Regrows in " + key(growthTime(regrowthDays()))

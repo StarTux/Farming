@@ -484,7 +484,7 @@
     "difficulty": "EASY",
     "rubies": 38,
     "emeraldCoins": 25,
-    "cropValue": 172.5,
+    "cropValue": 69.0,
     "firstHarvestDays": 43.0
   },
   "RED_DELICIOUS_APPLE": {
@@ -644,7 +644,7 @@
     "difficulty": "EASY",
     "rubies": 35,
     "emeraldCoins": 25,
-    "cropValue": 67.5,
+    "cropValue": 33.75,
     "firstHarvestDays": 41.0
   },
   "YELLOW_SQUASH": {
