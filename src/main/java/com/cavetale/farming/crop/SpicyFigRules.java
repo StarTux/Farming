@@ -6,6 +6,9 @@ import java.time.Instant;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
+import static com.cavetale.farming.PlantLore.RIGHT_CLICK;
+import static com.cavetale.farming.PlantLore.growthTime;
+import static com.cavetale.farming.PlantLore.key;
 
 public record SpicyFigRules(int growthDays, int regrowthDays, HarvestYield yield) implements CropRules {
     @Override
@@ -29,8 +32,8 @@ public record SpicyFigRules(int growthDays, int regrowthDays, HarvestYield yield
 
     @Override
     public void addLore(final PlantLore lore) {
-        lore.paragraph("Plant on crimson or warped nylium in the Nether. Matures in " + PlantLore.growthTime(growthDays)
-                       + ". Right-click the nylium to pick one fig."
-                       + " Regrows in " + PlantLore.growthTime(regrowthDays) + ".");
+        lore.paragraph("Plant on " + key("crimson") + " or " + key("warped nylium") + " in the " + key("Nether") + ".");
+        lore.paragraph("Matures in " + key(growthTime(growthDays)) + ". " + RIGHT_CLICK + " the nylium to pick "
+                       + key("one fig") + ". Regrows in " + key(growthTime(regrowthDays)) + ".");
     }
 }

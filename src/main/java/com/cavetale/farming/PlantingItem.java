@@ -46,13 +46,12 @@ public final class PlantingItem implements Mytem {
     public void enable() {
         displayName = text(toCamelCase(" ", key), GREEN);
         prototype = new ItemStack(key.material);
-        final PlantLore lore = new PlantLore(displayName);
+        final PlantLore lore = new PlantLore(textOfChildren(key, displayName));
         variety.getRules().addLore(lore);
         variety.getFruiting().addLore(lore);
         if (!variety.getPests().isEmpty()) {
-            lore.section();
             lore.paragraph("Watch out for " + variety.getPests().stream()
-                           .map(pest -> pest.getDisplayName().toLowerCase(Locale.ROOT))
+                           .map(pest -> PlantLore.key(pest.getDisplayName().toLowerCase(Locale.ROOT)))
                            .collect(Collectors.joining(", ")) + ".");
         }
         tooltip(prototype, lore.lines());

@@ -6,6 +6,10 @@ import java.time.Instant;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
+import static com.cavetale.farming.PlantLore.LEFT_CLICK;
+import static com.cavetale.farming.PlantLore.RIGHT_CLICK;
+import static com.cavetale.farming.PlantLore.growthTime;
+import static com.cavetale.farming.PlantLore.key;
 
 public record EndStoneRules(int growthDays, int regrowthDays, HarvestYield yield) implements CropRules {
     @Override
@@ -29,9 +33,10 @@ public record EndStoneRules(int growthDays, int regrowthDays, HarvestYield yield
 
     @Override
     public void addLore(final PlantLore lore) {
-        final String action = doesRegrow() ? "Right-click" : "Left-click";
-        final String regrowth = doesRegrow() ? " Regrows in " + PlantLore.growthTime(regrowthDays) + "." : "";
-        lore.paragraph("Plant on end stone in the End. " + action + " the end stone to harvest "
-                       + yield.describe() + " after " + PlantLore.growthTime(growthDays) + "." + regrowth);
+        final String action = doesRegrow() ? RIGHT_CLICK : LEFT_CLICK;
+        final String regrowth = doesRegrow() ? " Regrows in " + key(growthTime(regrowthDays)) + "." : "";
+        lore.paragraph("Plant on " + key("end stone") + " in the " + key("End") + ".");
+        lore.paragraph(action + " the end stone to harvest " + key(yield.describe())
+                       + " after " + key(growthTime(growthDays)) + "." + regrowth);
     }
 }

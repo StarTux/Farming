@@ -9,6 +9,9 @@ import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import static com.cavetale.core.util.CamelCase.toCamelCase;
+import static com.cavetale.farming.PlantLore.RIGHT_CLICK;
+import static com.cavetale.farming.PlantLore.growthTime;
+import static com.cavetale.farming.PlantLore.key;
 
 public record DragonbloomRules(int growthDays, int regrowthDays, HarvestYield yield) implements CropRules {
     private static final long MIDNIGHT = 18000L;
@@ -50,10 +53,11 @@ public record DragonbloomRules(int growthDays, int regrowthDays, HarvestYield yi
 
     @Override
     public void addLore(final PlantLore lore) {
-        lore.paragraph("Plant on sand or red sand in a hot Overworld climate. Needs daylight and two blocks of space."
-                       + " Matures in " + PlantLore.growthTime(growthDays) + ". Right-click the sand"
-                       + " from midnight to 1 AM under a full moon to pick " + yield.describe() + " flowers."
-                       + " Regrows in " + PlantLore.growthTime(regrowthDays) + "."
-                       + " No pest touches it.");
+        lore.paragraph("Plant on " + key("sand") + " or " + key("red sand") + " in a " + key("hot") + " Overworld climate."
+                       + " Needs " + key("daylight") + " and " + key("two blocks") + " of space.");
+        lore.paragraph("Matures in " + key(growthTime(growthDays)) + ". " + RIGHT_CLICK + " the sand from "
+                       + key("midnight to 1 AM") + " under a " + key("full moon") + " to pick "
+                       + key(yield.describe()) + " flowers. Regrows in " + key(growthTime(regrowthDays)) + ".");
+        lore.paragraph("No pest touches it.");
     }
 }

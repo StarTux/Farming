@@ -8,6 +8,7 @@ import com.cavetale.mytems.block.PlacedBlock;
 import java.time.Instant;
 import org.bukkit.persistence.PersistentDataContainer;
 import static com.cavetale.farming.FarmingKeys.WITHERING_NEIGHBORS;
+import static com.cavetale.farming.PlantLore.key;
 import static com.cavetale.farming.inspection.PlantDebug.field;
 
 /**
@@ -50,6 +51,6 @@ public final class FalsePickle implements FruitingRequirement {
     @Override
     public void addLore(final PlantLore lore) {
         lore.paragraph("Never withers, but spreads withering to its neighbors. Bears fruit only with at least "
-                       + NEIGHBORS + " withering plants next to it.");
+                       + key(NEIGHBORS + " withering plants") + " next to it.");
     }
 }

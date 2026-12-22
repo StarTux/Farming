@@ -7,6 +7,7 @@ import java.time.Duration;
 import java.time.Instant;
 import org.bukkit.persistence.PersistentDataContainer;
 import static com.cavetale.farming.FarmingKeys.RAIN_MILLIS;
+import static com.cavetale.farming.PlantLore.key;
 import static com.cavetale.farming.inspection.PlantDebug.field;
 
 public final class SunsetTea implements FruitingRequirement {
@@ -62,7 +63,7 @@ public final class SunsetTea implements FruitingRequirement {
 
     @Override
     public void addLore(final PlantLore lore) {
-        lore.paragraph("Leave the bush exposed to rain. Every " + PER_HARVEST.toMinutes()
-                       + " minutes of rain gives one charge. Stores up to " + CAPACITY + " charges and uses one per harvest.");
+        lore.paragraph("Leave the bush exposed to " + key("rain") + ". Every " + key(PER_HARVEST.toMinutes() + " minutes")
+                       + " of rain gives one charge. Stores up to " + key(CAPACITY) + " charges and uses one per harvest.");
     }
 }

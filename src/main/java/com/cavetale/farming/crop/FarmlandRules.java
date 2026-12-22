@@ -3,7 +3,12 @@ package com.cavetale.farming.crop;
 import com.cavetale.farming.HarvestYield;
 import com.cavetale.farming.PlantLore;
 import com.cavetale.farming.season.GrowingSeason;
+import java.util.StringJoiner;
 import org.bukkit.Material;
+import static com.cavetale.farming.PlantLore.LEFT_CLICK;
+import static com.cavetale.farming.PlantLore.RIGHT_CLICK;
+import static com.cavetale.farming.PlantLore.growthTime;
+import static com.cavetale.farming.PlantLore.key;
 
 public record FarmlandRules(GrowingSeason growingSeason, int wateringDays,
                             int maturityDays, CropProductionRules production, CropLifetime lifetime, HarvestYield yield) implements SeasonalCropRules {
@@ -48,35 +53,37 @@ public record FarmlandRules(GrowingSeason growingSeason, int wateringDays,
 
     @Override
     public void addLore(final PlantLore lore) {
-        lore.paragraph("Plant on farmland with daylight and water every " + PlantLore.growthTime(wateringDays)
-                       + " for a yield of " + yield.describe() + " after "
-                       + PlantLore.growthTime(growthDays()) + " of growth.");
-        lore.plantingWindows(growingSeason);
-        lore.section();
-        if (doesRegrow()) {
-            if (maxHarvests() == 1) {
-                lore.paragraph("Right-click the farmland to harvest once per growing season.");
-            } else {
-                lore.paragraph("Right-click the farmland to harvest. Regrowth takes " + PlantLore.growthTime(regrowthDays()) + ".");
-            }
-            if (!production.season().equals(growingSeason)) {
-                lore.paragraph("Produces in " + production.season().describe() + ".");
-            }
-            if (production.wateringDays() != wateringDays) {
-                lore.paragraph(production.wateringDays() == 0 ? "No watering needed after maturity."
-                               : "During production, water every " + PlantLore.growthTime(production.wateringDays()) + ".");
-            }
-            if (maxHarvests() > 1 && maxHarvests() != CropProductionRules.UNLIMITED) {
-                lore.paragraph("Up to " + maxHarvests() + (perennial() ? " harvests per growing season." : " harvests per plant."));
-            }
+        lore.paragraph("Plant on " + key("farmland") + " in " + key("daylight") + ".");
+        String watering = "Water every " + key(growthTime(wateringDays)) + ".";
+        if (doesRegrow() && production.wateringDays() != wateringDays) {
+            watering += production.wateringDays() == 0
+                ? " No watering needed after maturity."
+                : " During production, water every " + key(growthTime(production.wateringDays())) + ".";
+        }
+        lore.paragraph(watering);
+        // Harvest facts share one paragraph.
+        final StringJoiner harvest = new StringJoiner(" ");
+        if (!doesRegrow()) {
+            harvest.add(LEFT_CLICK + " the farmland to harvest " + key(yield.describe())
+                        + " after " + key(growthTime(growthDays())) + ".");
+        } else if (maxHarvests() == 1) {
+            harvest.add(RIGHT_CLICK + " the farmland to harvest " + key(yield.describe())
+                        + " after " + key(growthTime(growthDays())) + ", once per growing season.");
         } else {
-            lore.paragraph("Left-click the farmland to harvest.");
+            harvest.add(RIGHT_CLICK + " the farmland to harvest " + key(yield.describe())
+                        + " after " + key(growthTime(growthDays())) + ". Regrows in " + key(growthTime(regrowthDays())) + ".");
+            if (maxHarvests() != CropProductionRules.UNLIMITED) {
+                harvest.add("Up to " + key(maxHarvests()) + (perennial() ? " harvests per growing season." : " harvests per plant."));
+            }
         }
         if (lifetime.limitedPerennial()) {
             final int count = lifetime.maxDormancies();
-            lore.paragraph("Survives " + count + (count == 1 ? " off-season." : " off-seasons."));
+            harvest.add("Survives " + key(count + (count == 1 ? " off-season" : " off-seasons")) + ".");
         } else if (perennial()) {
-            lore.paragraph("This plant keeps its growth in the off-season.");
+            harvest.add("Keeps its growth in the off-season.");
         }
+        lore.paragraph(harvest.toString());
+        lore.plantingWindows(growingSeason);
+        if (doesRegrow() && !production.season().equals(growingSeason)) lore.season("harvest season", production.season());
     }
 }

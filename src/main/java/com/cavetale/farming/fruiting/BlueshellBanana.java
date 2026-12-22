@@ -21,6 +21,7 @@ import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.persistence.PersistentDataContainer;
 import static com.cavetale.farming.Farming.farming;
 import static com.cavetale.farming.FarmingKeys.BLUESHELL_POINTS;
+import static com.cavetale.farming.PlantLore.key;
 import static com.cavetale.farming.inspection.PlantDebug.field;
 import static com.cavetale.mytems.block.BlockRegistry.blockRegistry;
 
@@ -82,8 +83,8 @@ public final class BlueshellBanana implements FruitingRequirement, Listener {
 
     @Override
     public void addLore(final PlantLore lore) {
-        lore.paragraph("Kill hostile mobs within " + RADIUS + " blocks of the root."
-                       + " Each kill gives one nearby mature tree a point. Stores up to " + CAPACITY
-                       + " points and spends " + COST + " per bunch.");
+        lore.paragraph("Kill " + key("hostile mobs") + " within " + key(RADIUS + " blocks") + " of the root."
+                       + " Each kill gives one nearby mature tree a point. Stores up to " + key(CAPACITY)
+                       + " points and spends " + key(COST) + " per bunch.");
     }
 }

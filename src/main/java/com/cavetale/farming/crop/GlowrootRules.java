@@ -6,6 +6,9 @@ import java.time.Instant;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
+import static com.cavetale.farming.PlantLore.LEFT_CLICK;
+import static com.cavetale.farming.PlantLore.growthTime;
+import static com.cavetale.farming.PlantLore.key;
 
 public record GlowrootRules(int growthDays, int minBlockLight, HarvestYield yield) implements CropRules {
     @Override
@@ -37,9 +40,9 @@ public record GlowrootRules(int growthDays, int minBlockLight, HarvestYield yiel
 
     @Override
     public void addLore(final PlantLore lore) {
-        lore.paragraph("Plant on rooted dirt with zero skylight and block light of at least "
-                       + minBlockLight + ". Glowroot shines brighter as it grows."
-                       + " Left-click the soil to harvest " + yield.describe()
-                       + " after " + PlantLore.growthTime(growthDays) + ".");
+        lore.paragraph("Plant on " + key("rooted dirt") + " with " + key("zero skylight") + " and block light of at least "
+                       + key(minBlockLight) + ". Glowroot shines brighter as it grows.");
+        lore.paragraph(LEFT_CLICK + " the soil to harvest " + key(yield.describe())
+                       + " after " + key(growthTime(growthDays)) + ".");
     }
 }

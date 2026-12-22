@@ -14,6 +14,8 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataContainer;
 import static com.cavetale.farming.FarmingKeys.SUGAR;
+import static com.cavetale.farming.PlantLore.RIGHT_CLICK;
+import static com.cavetale.farming.PlantLore.key;
 import static com.cavetale.farming.inspection.PlantDebug.field;
 import static net.kyori.adventure.text.Component.text;
 
@@ -66,7 +68,7 @@ public final class CandyGrape implements FruitingRequirement {
 
     @Override
     public void addLore(final PlantLore lore) {
-        lore.paragraph("Right-click the farmland with sugar to feed the vine. Stores up to "
-                       + CAPACITY + " sugar and uses " + COST + " per harvest.");
+        lore.paragraph(RIGHT_CLICK + " the farmland with " + key("sugar") + " to feed the vine. Stores up to "
+                       + key(CAPACITY) + " sugar and uses " + key(COST) + " per harvest.");
     }
 }

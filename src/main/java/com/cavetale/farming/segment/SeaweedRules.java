@@ -5,6 +5,9 @@ import com.cavetale.farming.PlantModel;
 import com.cavetale.farming.PlantRules;
 import com.cavetale.farming.season.GrowingSeason;
 import static com.cavetale.farming.Climate.*;
+import static com.cavetale.farming.PlantLore.LEFT_CLICK;
+import static com.cavetale.farming.PlantLore.growthTime;
+import static com.cavetale.farming.PlantLore.key;
 import static com.cavetale.farming.PlantModel.*;
 import static com.cavetale.farming.season.SeasonWindow.*;
 
@@ -24,11 +27,12 @@ public record SeaweedRules(GrowingSeason growingSeason, int height, int firstDay
 
     @Override
     public void addLore(final PlantLore lore) {
-        lore.paragraph("Plant underwater on sand, red sand, gravel or clay. Needs daylight and source water.");
-        lore.plantingWindows(growingSeason);
-        lore.paragraph("Grows up to " + height + " blocks tall. The first segment takes " + PlantLore.growthTime(firstDays)
-                       + " and each following segment takes " + PlantLore.growthTime(segmentDays) + ".");
-        lore.paragraph("Left-click to harvest a segment and everything above it. Up to " + maxSegments
+        lore.paragraph("Plant underwater on " + key("sand") + ", " + key("red sand") + ", " + key("gravel")
+                       + " or " + key("clay") + ". Needs " + key("daylight") + " and " + key("source water") + ".");
+        lore.paragraph("Grows up to " + key(height + " blocks") + " tall. The first segment takes "
+                       + key(growthTime(firstDays)) + " and each following segment takes " + key(growthTime(segmentDays)) + ".");
+        lore.paragraph(LEFT_CLICK + " to harvest a segment and everything above it. Up to " + key(maxSegments)
                        + " segments per growing season. Only the base survives the off-season.");
+        lore.plantingWindows(growingSeason);
     }
 }

@@ -16,6 +16,7 @@ import org.bukkit.event.weather.LightningStrikeEvent;
 import org.bukkit.persistence.PersistentDataContainer;
 import static com.cavetale.farming.Farming.farming;
 import static com.cavetale.farming.FarmingKeys.LIGHTNING_CHARGE;
+import static com.cavetale.farming.PlantLore.key;
 import static com.cavetale.farming.inspection.PlantDebug.field;
 import static com.cavetale.mytems.block.BlockRegistry.blockRegistry;
 
@@ -67,7 +68,7 @@ public final class TurboCoffee implements FruitingRequirement, Listener {
 
     @Override
     public void addLore(final PlantLore lore) {
-        lore.paragraph("Lightning strikes within " + RADIUS + " blocks give the bush one charge each."
-                       + " Stores up to " + CAPACITY + " charges and uses one per harvest.");
+        lore.paragraph(key("Lightning") + " strikes within " + key(RADIUS + " blocks") + " give the bush one charge each."
+                       + " Stores up to " + key(CAPACITY) + " charges and uses one per harvest.");
     }
 }

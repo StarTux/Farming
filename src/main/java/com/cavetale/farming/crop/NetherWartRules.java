@@ -9,6 +9,9 @@ import org.bukkit.World;
 import org.bukkit.block.Biome;
 import org.bukkit.block.Block;
 import org.bukkit.block.data.Levelled;
+import static com.cavetale.farming.PlantLore.LEFT_CLICK;
+import static com.cavetale.farming.PlantLore.growthTime;
+import static com.cavetale.farming.PlantLore.key;
 
 public record NetherWartRules(Habitat habitat, int growthDays, HarvestYield yield) implements CropRules {
     public enum Habitat {
@@ -80,9 +83,9 @@ public record NetherWartRules(Habitat habitat, int growthDays, HarvestYield yiel
 
     @Override
     public void addLore(final PlantLore lore) {
-        lore.paragraph("Plant on soul sand in " + habitat.description() + "."
-                       + " Keep a lava source touching the soul sand, even diagonally."
-                       + " Left-click the soil to harvest " + yield.describe()
-                       + " after " + PlantLore.growthTime(growthDays) + ".");
+        lore.paragraph("Plant on " + key("soul sand") + " in " + key(habitat.description()) + "."
+                       + " Keep a " + key("lava source") + " touching the soul sand, even diagonally.");
+        lore.paragraph(LEFT_CLICK + " the soil to harvest " + key(yield.describe())
+                       + " after " + key(growthTime(growthDays)) + ".");
     }
 }

@@ -1,33 +1,78 @@
 package com.cavetale.farming;
 
 import com.cavetale.farming.season.GrowingSeason;
+import com.cavetale.mytems.Mytems;
 import java.util.ArrayList;
 import java.util.List;
 import net.kyori.adventure.text.Component;
-import static com.cavetale.mytems.util.Text.wrapLore;
+import net.kyori.adventure.text.TextComponent;
+import net.kyori.adventure.text.format.TextColor;
+import net.kyori.adventure.text.format.TextDecoration;
+import static com.cavetale.core.font.Unicode.tiny;
+import static com.cavetale.mytems.util.Text.ITEM_LORE_WIDTH;
 import static net.kyori.adventure.text.Component.empty;
-import static net.kyori.adventure.text.format.NamedTextColor.GRAY;
+import static net.kyori.adventure.text.Component.text;
+import static net.kyori.adventure.text.format.NamedTextColor.*;
 
-/** Shared formatting for planting instructions and variety-specific requirements. */
+/**
+ * Shared formatting for seed tooltips. Rules and fruiting requirements
+ * add paragraphs of instructions and labeled traits, such as seasons
+ * and the favorite climate. Paragraphs are separated by empty lines
+ * and the traits by a divider.
+ *
+ * Paragraphs may highlight words with {@link #key(Object)} and show
+ * mouse buttons with {@link #RIGHT_CLICK} and {@link #LEFT_CLICK}.
+ */
 public final class PlantLore {
-    private final List<Component> lines = new ArrayList<>();
+    /** Matches the frame of the farming tooltip style. */
+    public static final TextColor DIVIDER_COLOR = TextColor.color(0x4A7C26);
+    public static final String RIGHT_CLICK = "\u0004";
+    public static final String LEFT_CLICK = "\u0005";
+    private static final char KEY_START = '\u0002';
+    private static final char KEY_END = '\u0003';
+    private static final TextColor TEXT_COLOR = GRAY;
+    private static final TextColor KEY_COLOR = WHITE;
+    /** A mouse icon is about as wide as two letters. */
+    private static final int ICON_LENGTH = 2;
+    /**
+     * A space advances 4 pixels. The widest wrapped seed lines
+     * measure about 172 pixels, so 43 spaces span them without
+     * widening the tooltip.
+     */
+    private static final Component DIVIDER = text(" ".repeat(43), DIVIDER_COLOR)
+        .decorate(TextDecoration.STRIKETHROUGH);
+    private final Component header;
+    private final List<List<Component>> paragraphs = new ArrayList<>();
+    private final List<Component> traits = new ArrayList<>();
 
-    public PlantLore(final Component displayName) {
-        lines.add(displayName);
-        section();
+    public PlantLore(final Component header) {
+        this.header = header;
     }
 
-    public void section() {
-        lines.add(empty());
+    /** Highlight a key word or value in a paragraph. */
+    public static String key(final Object value) {
+        return KEY_START + String.valueOf(value) + KEY_END;
     }
 
+    /** One paragraph of instructions, separated from the others by an empty line. */
     public void paragraph(final String text) {
-        lines.addAll(wrapLore(text, c -> c.color(GRAY)));
+        paragraphs.add(wrap(text));
     }
 
+    /** The growing season and its favorite climate. */
     public void plantingWindows(final GrowingSeason growingSeason) {
-        paragraph("Growing season: " + growingSeason.describe());
-        paragraph("Favorite climate: " + growingSeason.favoriteClimate().getDisplayName());
+        season("growing season", growingSeason);
+        trait("favorite climate", growingSeason.favoriteClimate().getDisplayName());
+    }
+
+    /** A labeled season, such as when a plant bears fruit. */
+    public void season(final String label, final GrowingSeason season) {
+        trait(label, season.describe());
+    }
+
+    private void trait(final String label, final String value) {
+        traits.add(text(tiny(label), DARK_GRAY));
+        traits.add(text(value, WHITE));
     }
 
     public static String growthTime(final int days) {
@@ -35,6 +80,77 @@ public final class PlantLore {
     }
 
     List<Component> lines() {
+        final List<Component> lines = new ArrayList<>();
+        lines.add(header);
+        for (List<Component> paragraph : paragraphs) {
+            if (lines.size() > 1) lines.add(empty());
+            lines.addAll(paragraph);
+        }
+        if (!traits.isEmpty()) {
+            lines.add(DIVIDER);
+            lines.addAll(traits);
+        }
         return lines;
+    }
+
+    /** Wrap like Text.wrapLore, counting only visible characters. */
+    static List<Component> wrap(final String text) {
+        final List<Component> lines = new ArrayList<>();
+        TextComponent.Builder line = text().color(TEXT_COLOR);
+        int length = 0;
+        boolean highlight = false;
+        for (String word : text.split(" ")) {
+            final int wordLength = visibleLength(word);
+            if (length > 0 && length + 1 + wordLength > ITEM_LORE_WIDTH) {
+                lines.add(line.build());
+                line = text().color(TEXT_COLOR);
+                length = 0;
+            }
+            if (length > 0) {
+                line.append(text(" "));
+                length += 1;
+            }
+            final StringBuilder run = new StringBuilder();
+            for (char c : word.toCharArray()) {
+                if (c != KEY_START && c != KEY_END && !isIcon(c)) {
+                    run.append(c);
+                    continue;
+                }
+                appendRun(line, run, highlight);
+                if (c == KEY_START) {
+                    highlight = true;
+                } else if (c == KEY_END) {
+                    highlight = false;
+                } else {
+                    line.append(c == RIGHT_CLICK.charAt(0) ? Mytems.MOUSE_RIGHT : Mytems.MOUSE_LEFT);
+                }
+            }
+            appendRun(line, run, highlight);
+            length += wordLength;
+        }
+        lines.add(line.build());
+        return lines;
+    }
+
+    private static void appendRun(final TextComponent.Builder line, final StringBuilder run, final boolean highlight) {
+        if (run.isEmpty()) return;
+        line.append(highlight ? text(run.toString(), KEY_COLOR) : text(run.toString()));
+        run.setLength(0);
+    }
+
+    private static boolean isIcon(final char c) {
+        return c == RIGHT_CLICK.charAt(0) || c == LEFT_CLICK.charAt(0);
+    }
+
+    private static int visibleLength(final String word) {
+        int result = 0;
+        for (char c : word.toCharArray()) {
+            if (isIcon(c)) {
+                result += ICON_LENGTH;
+            } else if (c != KEY_START && c != KEY_END) {
+                result += 1;
+            }
+        }
+        return result;
     }
 }

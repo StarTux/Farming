@@ -4,6 +4,9 @@ import com.cavetale.farming.Climate;
 import com.cavetale.farming.PlantLore;
 import com.cavetale.farming.PlantRules;
 import com.cavetale.farming.season.SeasonWindow;
+import static com.cavetale.farming.PlantLore.RIGHT_CLICK;
+import static com.cavetale.farming.PlantLore.growthTime;
+import static com.cavetale.farming.PlantLore.key;
 
 public record FruitTreeRules(FruitTreeProfile profile, TreeGrowthRules tree, FruitProductionRules fruit) implements PlantRules {
 
@@ -13,17 +16,17 @@ public record FruitTreeRules(FruitTreeProfile profile, TreeGrowthRules tree, Fru
 
     @Override
     public void addLore(final PlantLore lore) {
-        lore.paragraph("Plant on farmland in daylight. Water every " + PlantLore.growthTime(FruitTree.WATERING_DAYS)
-                       + " until the trunk appears."
+        lore.paragraph("Plant on " + key("farmland") + " in " + key("daylight") + "."
                        + " Leave room for the crown above and roots below.");
-        lore.plantingWindows(tree.growingSeason());
-        lore.paragraph("Fruit season: " + fruit.ripening().describe());
+        lore.paragraph("Water every " + key(growthTime(FruitTree.WATERING_DAYS)) + " until the trunk appears.");
         if (profile.fruitOnWood()) {
-            lore.paragraph("Right-click or break a cocoa pod to harvest it.");
+            lore.paragraph(RIGHT_CLICK + " or break a " + key("cocoa pod") + " to harvest it.");
         } else if (profile.shape() == FruitTreeProfile.Shape.ARBOR) {
-            lore.paragraph("Right-click a hanging vine with visible fruit to harvest it.");
+            lore.paragraph(RIGHT_CLICK + " a " + key("hanging vine") + " with visible fruit to harvest it.");
         } else {
-            lore.paragraph("Right-click a leaf with visible fruit to harvest it.");
+            lore.paragraph(RIGHT_CLICK + " a " + key("leaf") + " with visible fruit to harvest it.");
         }
+        lore.plantingWindows(tree.growingSeason());
+        lore.season("fruit season", fruit.ripening());
     }
 }
