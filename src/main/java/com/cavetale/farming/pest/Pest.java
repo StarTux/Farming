@@ -24,7 +24,7 @@ public enum Pest {
     /** Teaches prompt picking. Takes ripe harvests once, leaving a note. */
     CROWS(false, "Crows took the last harvest", "A scarecrow keeps them away"),
     /** Teaches drainage. Stalls growth and spreads through the soil. */
-    ROOT_ROT(true, "Root rot is spreading in the soil", "Root Tonic saves it. Pulling the plant spoils the soil"),
+    ROOT_ROT(true, "Root rot is spreading in the soil", "Root Tonic saves it, or cut it back with shears"),
     /** Trees only. Scorches leaves, which then bear no fruit. */
     BLIGHT(true, "Blight is scorching the leaves", "Blight Treatment cures the tree, or cut every pale leaf"),
     /** Trees only. Kills the wood, and the branches beyond it bear no fruit. */

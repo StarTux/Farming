@@ -463,6 +463,25 @@ public final class CropPests {
         return true;
     }
 
+    /**
+     * Cut the plant back to its first stage. It keeps its harvest
+     * count and lifetime, but grows up again from the start.
+     */
+    static boolean cutBack(final CropBlock plant, final PlacedBlock root) {
+        final Block soil = root.block();
+        final PersistentDataContainer tag = root.getTag();
+        final int oldIndex = plant.stageIndex(tag);
+        final int newIndex = plant.stageForAge(soil, 0);
+        if (!plant.getStages().get(newIndex).canPlace(soil)) return false;
+        new CropProgress(plant.getRules(), tag).clearFruit();
+        FarmingKeys.AGE.remove(tag);
+        FarmingKeys.GROWTH_STAGE.setInt(tag, newIndex);
+        FarmingKeys.RIPE_SINCE.remove(tag);
+        root.save();
+        plant.replaceStage(soil, oldIndex, newIndex);
+        return true;
+    }
+
     private static void sproutWeed(final Block soil, final Instant now) {
         final List<Block> options = new ArrayList<>();
         for (final BlockFace face : Weed.SIDES) {
@@ -534,7 +553,8 @@ public final class CropPests {
         } else if (mytems == Mytems.ROOT_TONIC) {
             cures = Pest.ROOT_ROT;
         } else if (item.getType() == Material.SHEARS) {
-            cures = Pest.WITHERING;
+            // Shears cut back withering, or a rotten plant to its first stage.
+            cures = of(root.getTag()) == Pest.ROOT_ROT ? Pest.ROOT_ROT : Pest.WITHERING;
         } else if (mytems == null && Tag.ITEMS_SHOVELS.isTagged(item.getType())) {
             cures = Pest.RABBITS;
         } else {
@@ -567,8 +587,13 @@ public final class CropPests {
             soil.getWorld().playSound(location, Sound.BLOCK_FIRE_EXTINGUISH, SoundCategory.PLAYERS, 0.4f, 1.6f);
         }
         case ROOT_ROT -> {
+            if (spray) {
+                soil.getWorld().playSound(location, Sound.ITEM_BOTTLE_EMPTY, SoundCategory.PLAYERS, 1f, 0.8f);
+            } else {
+                cutBack(plant, root);
+                soil.getWorld().playSound(location, Sound.ENTITY_SHEEP_SHEAR, SoundCategory.PLAYERS, 1f, 0.8f);
+            }
             setPest(root, null);
-            soil.getWorld().playSound(location, Sound.ITEM_BOTTLE_EMPTY, SoundCategory.PLAYERS, 1f, 0.8f);
         }
         case WITHERING -> {
             setBack(plant, root);

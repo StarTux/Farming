@@ -161,8 +161,11 @@ plants caught early.
 - **Targets:** perennial berries, grapes, tea and coffee.
 - **Spread:** through the soil to neighbors which can catch it.
 - **Damage:** stalls growth.
-- **Cure:** Root Tonic. Pulling the plant instead spoils the soil, which
-  turns to coarse dirt.
+- **Cure:** Root Tonic, or for free, cut the plant back to its first stage
+  with shears or Scissors. It keeps its harvest count and lifetime but
+  grows up again from the start, which costs a perennial its years of
+  growth but not the seed. Pulling the plant instead spoils the soil,
+  which turns to coarse dirt.
 - **Look:** the brown `SICK` tint and droop.
 
 ## Blight

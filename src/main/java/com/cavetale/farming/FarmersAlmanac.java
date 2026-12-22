@@ -60,8 +60,7 @@ public final class FarmersAlmanac implements Mytem {
                         "Prevent: pick promptly. A scarecrow, an armor stand with a helmet and a chestplate, keeps them away.")),
         new Chapter("Root Rot", List.of(
                         "Cause: water within " + CropPests.WATER_RADIUS + " blocks of berries, grapes, tea or coffee.",
-                        "Prevent: keep them away from water.",
-                        "Cure: Root Tonic. Pulling the plant spoils the soil.")),
+                        "Cure: Root Tonic, or cut it back to a sprout with shears. Pulling it spoils the soil.")),
         new Chapter("Pollination", List.of(
                         "Berries, pitaya, coffee, grapes and tea flower while they fruit.",
                         "Bees within " + Pollination.BEE_RADIUS + " blocks or a Pollinator Brush pollinate them. Without, they yield less.")),
