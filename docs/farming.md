@@ -611,6 +611,25 @@ growth lock. Show remaining production in admin inspection. Cuts
 retain completed growth days toward the next segment and restart the
 current day. A full column cannot bank idle time.
 
+## Nether, End and cave crops
+
+These are fantasy loot crops. Water would boil in the Nether and the End
+has none, so their crops are fed by hand instead. One item is one drink,
+and the soil stores one more in reserve, as with water. Cave crops drink
+water from the watering can. Rain does not reach any of them. Growth
+times differ within each habitat, so the quick crops cost more upkeep per
+harvest.
+
+- Nether, Magma Cream: Infernal Nether Wart 24 growth days, drink every 6.
+  Ashen 48, every 8. Gloomrot 72, every 12. Spicy Fig 72 to the first fig,
+  regrowing in 24, every 8. The warts also keep their lava source.
+- End, Popped Chorus Fruit: Ethereal Chorus Fruit 72, every 8. Warpal
+  Berry 54 to the first pick, regrowing in 24, every 6.
+- Caves, water: Glowroot 60, every 6, stored in its rooted dirt. Bright
+  Glow Berry drinks every 4 from the block it hangs from. Watering that
+  block or the vine refills it. Its fruit chance is 5% per segment and
+  hour.
+
 ## Apples
 
 All three apples originally shared the oak profile, 180 days to maturity,

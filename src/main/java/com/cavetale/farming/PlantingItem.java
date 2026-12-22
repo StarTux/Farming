@@ -67,9 +67,9 @@ public final class PlantingItem implements Mytem {
         final List<String> care = new ArrayList<>();
         final FarmPrice price = FarmPrices.of(variety);
         if (price != null && price.difficulty() == CareDifficulty.MEDIUM) {
-            care.add(PlantLore.key("Demanding") + ": best with a farmer nearby for a few hours a day.");
+            care.add(PlantLore.key("Demanding") + ": needs regular care.");
         } else if (price != null && price.difficulty() == CareDifficulty.HARD) {
-            care.add(PlantLore.key("Very demanding") + ": needs a farmer nearby for many hours a day.");
+            care.add(PlantLore.key("Very demanding") + ": needs constant care.");
         }
         final double pollination = Pollination.share(variety);
         if (pollination > 0.0) {

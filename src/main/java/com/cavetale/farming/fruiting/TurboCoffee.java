@@ -68,7 +68,7 @@ public final class TurboCoffee implements FruitingRequirement, Listener {
 
     @Override
     public void addLore(final PlantLore lore) {
-        lore.paragraph(key("Lightning") + " strikes within " + key(RADIUS + " blocks") + " give the bush one charge each."
-                       + " Stores up to " + key(CAPACITY) + " charges and uses one per harvest.");
+        lore.paragraph("Each harvest takes a " + key("lightning") + " strike within " + key(RADIUS + " blocks")
+                       + ". It stores up to " + key(CAPACITY) + ".");
     }
 }

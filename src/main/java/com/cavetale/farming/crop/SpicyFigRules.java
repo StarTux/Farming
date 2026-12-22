@@ -10,7 +10,12 @@ import static com.cavetale.farming.PlantLore.RIGHT_CLICK;
 import static com.cavetale.farming.PlantLore.growthTime;
 import static com.cavetale.farming.PlantLore.key;
 
-public record SpicyFigRules(int growthDays, int regrowthDays, HarvestYield yield) implements CropRules {
+public record SpicyFigRules(int growthDays, int regrowthDays, int wateringDays, HarvestYield yield) implements CropRules {
+    @Override
+    public Supply supply() {
+        return Supply.MAGMA_CREAM;
+    }
+
     @Override
     public boolean accepts(final Material soil) {
         return soil == Material.CRIMSON_NYLIUM || soil == Material.WARPED_NYLIUM;
@@ -32,7 +37,8 @@ public record SpicyFigRules(int growthDays, int regrowthDays, HarvestYield yield
 
     @Override
     public void addLore(final PlantLore lore) {
-        lore.paragraph("Plant on " + key("crimson") + " or " + key("warped nylium") + " in the " + key("Nether") + ".");
+        lore.paragraph("Plant on " + key("crimson") + " or " + key("warped nylium") + " in the " + key("Nether") + ". "
+                       + supply().lore(wateringDays));
         lore.paragraph("Matures in " + key(growthTime(growthDays)) + ". " + RIGHT_CLICK + " the nylium to pick "
                        + key("one fig") + ". Regrows in " + key(growthTime(regrowthDays)) + ".");
     }

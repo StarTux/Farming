@@ -142,10 +142,12 @@ public final class CropBlock implements PlantBehavior, BlockBehavior.Rendered {
     @Override
     public int wateringDays(final PlacedBlock root, final Instant now) {
         final PersistentDataContainer tag = root.getTag();
-        if (!(rules instanceof SeasonalCropRules seasonal) || !seasonal.needsWater() || FarmingKeys.LOCKED.getBoolean(tag)) return 0;
+        if (FarmingKeys.LOCKED.getBoolean(tag)) return 0;
+        final CropProgress progress = new CropProgress(rules, tag);
+        if (!(rules instanceof SeasonalCropRules seasonal)) return progress.wateringDays(progress.phase(null, null));
+        if (!seasonal.needsWater()) return 0;
         final SeasonCycle.Window window = Farming.seasons().current(now);
         if (window == null) return 0;
-        final CropProgress progress = new CropProgress(rules, tag);
         return progress.wateringDays(progress.phase(Climate.of(root.block()), window.season()));
     }
 
@@ -272,7 +274,7 @@ public final class CropBlock implements PlantBehavior, BlockBehavior.Rendered {
         final Block block = placement.root();
         final PlacedBlock root = block == null ? null : PlacedBlock.at(block);
         if (root != null && root.type() == blockType && block.getChunk().isEntitiesLoaded()
-            && (CropPests.treat(this, event, root) || Pollination.brush(this, event, root))) {
+            && (CropPests.treat(this, event, root) || Pollination.brush(this, event, root) || feed(event, root))) {
             return;
         }
         if (!rules.doesRegrow() && event.getAction() == Action.LEFT_CLICK_BLOCK) interact(event, placement);
@@ -283,9 +285,26 @@ public final class CropBlock implements PlantBehavior, BlockBehavior.Rendered {
         if (event.getHand() == EquipmentSlot.HAND && rules.doesRegrow()) interact(event, placement);
     }
 
+    /** Feed a Nether or End crop the item it drinks. */
+    private boolean feed(final PlayerInteractEvent event, final PlacedBlock root) {
+        if (event.getAction() != Action.RIGHT_CLICK_BLOCK || !rules.supply().matches(event.getItem())) return false;
+        final Player player = event.getPlayer();
+        if (!PlayerBlockAbilityQuery.Action.BUILD.query(player, root.block())) return false;
+        event.setCancelled(true);
+        final Location location = root.block().getLocation().add(0.5, 1.0, 0.5);
+        if (wateringDays(root, Instant.now()) == 0 || !PlantWater.refill(root, rules, rules.supply())) {
+            player.playSound(location, Sound.BLOCK_NOTE_BLOCK_BASS, SoundCategory.PLAYERS, 0.5f, 0.6f);
+            return true;
+        }
+        if (player.getGameMode() != GameMode.CREATIVE) event.getItem().subtract(1);
+        root.block().getWorld().playSound(location, Sound.ENTITY_GENERIC_EAT, SoundCategory.BLOCKS, 0.6f, 1.2f);
+        refreshCondition(root, Instant.now());
+        return true;
+    }
+
     @Override
     public boolean onWater(final PlacedBlock placement) {
-        if (!PlantWater.waterCrop(placement, rules)) return false;
+        if (!rules.supply().isWater() || !PlantWater.refill(placement, rules, Supply.WATER)) return false;
         refreshCondition(placement, Instant.now());
         return true;
     }

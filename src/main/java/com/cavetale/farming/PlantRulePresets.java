@@ -22,16 +22,16 @@ import static com.cavetale.farming.season.SeasonWindow.*;
 
 /** Shared growing rules selected explicitly by each variety. */
 final class PlantRulePresets {
-    static final SpicyFigRules SPICY_FIG = new SpicyFigRules(36, 12, new HarvestYield(1, 1));
-    static final EndStoneRules ETHEREAL_CHORUS_FRUIT = new EndStoneRules(42, 0, new HarvestYield(2, 4));
-    static final EndStoneRules WARPAL_BERRY = new EndStoneRules(30, 14, new HarvestYield(1, 3));
+    static final SpicyFigRules SPICY_FIG = new SpicyFigRules(72, 24, 8, new HarvestYield(1, 1));
+    static final EndStoneRules ETHEREAL_CHORUS_FRUIT = new EndStoneRules(72, 0, 8, new HarvestYield(2, 4));
+    static final EndStoneRules WARPAL_BERRY = new EndStoneRules(54, 24, 6, new HarvestYield(1, 3));
     static final DragonbloomRules MIDNIGHT_DRAGONBLOOM = new DragonbloomRules(84, 12, new HarvestYield(1, 2));
 
-    static final GlowrootRules GLOWROOT = new GlowrootRules(30, 12, new HarvestYield(2, 4));
+    static final GlowrootRules GLOWROOT = new GlowrootRules(60, 12, 6, new HarvestYield(2, 4));
 
-    static final NetherWartRules ASHEN_NETHER_WART = new NetherWartRules(NetherWartRules.Habitat.BASALT_DELTAS, 24, new HarvestYield(2, 4));
-    static final NetherWartRules GLOOMROT_NETHER_WART = new NetherWartRules(NetherWartRules.Habitat.HOT_OVERWORLD, 24, new HarvestYield(2, 4));
-    static final NetherWartRules INFERNAL_NETHER_WART = new NetherWartRules(NetherWartRules.Habitat.NETHER, 24, new HarvestYield(2, 4));
+    static final NetherWartRules ASHEN_NETHER_WART = new NetherWartRules(NetherWartRules.Habitat.BASALT_DELTAS, 48, 8, new HarvestYield(2, 4));
+    static final NetherWartRules GLOOMROT_NETHER_WART = new NetherWartRules(NetherWartRules.Habitat.HOT_OVERWORLD, 72, 12, new HarvestYield(2, 4));
+    static final NetherWartRules INFERNAL_NETHER_WART = new NetherWartRules(NetherWartRules.Habitat.NETHER, 24, 6, new HarvestYield(2, 4));
 
     static final MushroomRules PORTOBELLO_MUSHROOM = new MushroomRules(
         new GrowingSeason(EARLY_SPRING, LATE_WINTER, TEMPERATE), 7, 3, 10,

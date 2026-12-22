@@ -25,6 +25,21 @@ public final class PriceTable {
     /** Daily routines to simulate, up to a farm left loaded all day. */
     static final double[] ROUTINES = {0.5, 1, 1.5, 2, 3, 4, 6, 8, 12, 24};
 
+    /**
+     * Loot crops need care that hours cannot measure: special supplies,
+     * timing or slow growth. Their difficulty is set by hand.
+     */
+    static final Map<PlantVariety, CareDifficulty> LOOT_DIFFICULTY = Map.ofEntries(
+        Map.entry(PlantVariety.MIDNIGHT_DRAGONBLOOM, CareDifficulty.HARD),
+        Map.entry(PlantVariety.FALSE_PICKLE, CareDifficulty.HARD),
+        Map.entry(PlantVariety.BLUESHELL_BANANA, CareDifficulty.HARD),
+        Map.entry(PlantVariety.TURBO_COFFEE, CareDifficulty.MEDIUM),
+        Map.entry(PlantVariety.CANDY_GRAPE, CareDifficulty.MEDIUM),
+        Map.entry(PlantVariety.SUNSET_TEA, CareDifficulty.MEDIUM),
+        Map.entry(PlantVariety.GLOOMROT_NETHER_WART, CareDifficulty.MEDIUM),
+        Map.entry(PlantVariety.ETHEREAL_CHORUS_FRUIT, CareDifficulty.MEDIUM),
+        Map.entry(PlantVariety.SPICY_FIG, CareDifficulty.MEDIUM));
+
     private final Map<PlantVariety, HarvestSimulation.Result[]> results = new EnumMap<>(PlantVariety.class);
     private final HarvestSimulation[] sims = new HarvestSimulation[ROUTINES.length];
 
@@ -95,7 +110,7 @@ public final class PriceTable {
         while (!result(variety, basis).viable()) basis += 1;
         final HarvestSimulation.Result result = result(variety, basis);
         final SeedTier tier = SeedTier.of(variety);
-        final CareDifficulty difficulty = CareDifficulty.of(ROUTINES[least]);
+        final CareDifficulty difficulty = LOOT_DIFFICULTY.getOrDefault(variety, CareDifficulty.of(ROUTINES[least]));
         final double profitPerDay = PROFIT_PER_PLOT_DAY * tier.profitFactor * difficulty.profitFactor;
         // Net profit per day of span = seed * (RETURN - 1) / span.
         final double value = profitPerDay * result.spanDays() / (RETURN - 1.0);

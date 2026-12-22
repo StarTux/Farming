@@ -89,15 +89,20 @@ public final class PlantOverview {
 
     /** Time until the plant goes thirsty, including water waiting in the soil. */
     public PlantOverview water(final Duration remaining, final boolean reserve) {
-        if (remaining.isZero()) return problem("Needs water");
+        return water(remaining, reserve, "water");
+    }
+
+    /** Water or the item a Nether or End crop is fed. */
+    public PlantOverview water(final Duration remaining, final boolean reserve, final String supply) {
+        if (remaining.isZero()) return problem("Needs " + supply);
         note(
             textOfChildren(
-                text("Dry in ", GRAY),
+                text(supply.equals("water") ? "Dry in " : "Hungry in ", GRAY),
                 text(approximate(remaining), AQUA)
             )
         );
         if (!reserve) {
-            note("Room for more water");
+            note("Room for more " + supply);
         }
         return this;
     }

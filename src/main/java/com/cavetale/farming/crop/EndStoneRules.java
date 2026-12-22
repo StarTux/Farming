@@ -11,7 +11,12 @@ import static com.cavetale.farming.PlantLore.RIGHT_CLICK;
 import static com.cavetale.farming.PlantLore.growthTime;
 import static com.cavetale.farming.PlantLore.key;
 
-public record EndStoneRules(int growthDays, int regrowthDays, HarvestYield yield) implements CropRules {
+public record EndStoneRules(int growthDays, int regrowthDays, int wateringDays, HarvestYield yield) implements CropRules {
+    @Override
+    public Supply supply() {
+        return Supply.POPPED_CHORUS_FRUIT;
+    }
+
     @Override
     public boolean accepts(final Material soil) {
         return soil == Material.END_STONE;
@@ -35,7 +40,7 @@ public record EndStoneRules(int growthDays, int regrowthDays, HarvestYield yield
     public void addLore(final PlantLore lore) {
         final String action = doesRegrow() ? RIGHT_CLICK : LEFT_CLICK;
         final String regrowth = doesRegrow() ? " Regrows in " + key(growthTime(regrowthDays)) + "." : "";
-        lore.paragraph("Plant on " + key("end stone") + " in the " + key("End") + ".");
+        lore.paragraph("Plant on " + key("end stone") + " in the " + key("End") + ". " + supply().lore(wateringDays));
         lore.paragraph(action + " the end stone to harvest " + key(yield.describe())
                        + " after " + key(growthTime(growthDays)) + "." + regrowth);
     }

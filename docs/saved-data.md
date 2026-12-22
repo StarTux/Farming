@@ -31,7 +31,9 @@ belongs to Mytems, so the prefix stays for good.
   `vine_limit`, `berry_depth`, `blueshell_points`, `sugar`,
   `lightning_charge`, `withering_neighbors`.
 - Boolean: `locked`, `hibernating`, `hydrated`, `watered`,
-  `no_water_reserve`, `pollinated`.
+  `no_water_reserve`, `pollinated`. For Nether and End crops the drink in
+  `watered`, `hydrated` and `last_drink` is Magma Cream or Popped Chorus
+  Fruit. Glow berry vines keep them on the block they hang from.
 - Epoch milliseconds: `growth_start`, `last_drink`, `last_season_check`,
   `next_fruit_attempt`, `pest_check`, `ripe_since`, `rain_millis`.
 - String: `pest`, `pest_incident`. Values are `Pest` keys: `bugs`,

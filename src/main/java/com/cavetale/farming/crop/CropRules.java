@@ -19,6 +19,11 @@ public sealed interface CropRules extends PlantRules
         return 0;
     }
 
+    /** What the crop drinks every {@link #wateringDays()}. */
+    default Supply supply() {
+        return Supply.WATER;
+    }
+
     default int emittedLight(final int stage) {
         return 0;
     }

@@ -41,7 +41,9 @@ public record CropProgress(CropRules rules, PersistentDataContainer tag) {
     }
 
     public int wateringDays(final CropPhase phase) {
-        if (!(rules instanceof SeasonalCropRules field)) return 0;
+        if (!(rules instanceof SeasonalCropRules field)) {
+            return phase == CropPhase.GROWING || phase == CropPhase.FRUITING ? rules.wateringDays() : 0;
+        }
         return switch (phase) {
         case GROWING -> field.wateringDays();
         case FRUITING -> field.production() == null ? field.wateringDays() : field.production().wateringDays();

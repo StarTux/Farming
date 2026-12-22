@@ -83,8 +83,7 @@ public final class BlueshellBanana implements FruitingRequirement, Listener {
 
     @Override
     public void addLore(final PlantLore lore) {
-        lore.paragraph("Kill " + key("hostile mobs") + " within " + key(RADIUS + " blocks") + " of the root."
-                       + " Each kill gives one nearby mature tree a point. Stores up to " + key(CAPACITY)
-                       + " points and spends " + key(COST) + " per bunch.");
+        lore.paragraph("Each bunch takes " + key(COST + " hostile mob kills") + " within " + key(RADIUS + " blocks")
+                       + " of the root. A tree stores up to " + key(CAPACITY) + ".");
     }
 }

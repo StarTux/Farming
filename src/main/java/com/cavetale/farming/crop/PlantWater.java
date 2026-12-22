@@ -30,19 +30,26 @@ public final class PlantWater {
 
     private PlantWater() { }
 
-    /** The watering can handles native farmland separately. */
-    static boolean waterCrop(final PlacedBlock root, final CropRules cropRules) {
+    /**
+     * Store one drink in the soil of a crop which drinks this supply
+     * now. The watering can handles native farmland separately.
+     */
+    static boolean refill(final PlacedBlock root, final CropRules rules, final Supply supply) {
         final Block soil = root.block();
-        if (!(cropRules instanceof SeasonalCropRules rules) || !rules.needsWater()
-            || !rules.accepts(soil.getType()) || !soil.equals(root.root())) {
-            return false;
-        }
+        if (rules.supply() != supply || !rules.accepts(soil.getType()) || !soil.equals(root.root())) return false;
         final PersistentDataContainer tag = root.getTag();
         if (FarmingKeys.LOCKED.getBoolean(tag) || FarmingKeys.WATERED.getBoolean(tag)) return false;
-        final SeasonCycle.Window window = Farming.seasons().current(Instant.now());
-        if (window == null) return false;
         final CropProgress progress = new CropProgress(rules, tag);
-        if (progress.wateringDays(progress.phase(Climate.of(soil), window.season())) == 0) return false;
+        final CropPhase phase;
+        if (rules instanceof SeasonalCropRules seasonal) {
+            if (!seasonal.needsWater()) return false;
+            final SeasonCycle.Window window = Farming.seasons().current(Instant.now());
+            if (window == null) return false;
+            phase = progress.phase(Climate.of(soil), window.season());
+        } else {
+            phase = progress.phase(null, null);
+        }
+        if (progress.wateringDays(phase) == 0) return false;
         FarmingKeys.WATERED.setBoolean(tag, true);
         root.save();
         return true;
@@ -70,8 +77,12 @@ public final class PlantWater {
 
     /** Time until the plant goes thirsty, including the drink stored in the soil. Zero means it needs water now. */
     public static Duration timeUntilDry(final BlockData data, final PersistentDataContainer tag, final int wateringDays, final Instant now) {
+        return timeUntilDry(hasWater(data, tag), tag, wateringDays, now);
+    }
+
+    public static Duration timeUntilDry(final boolean stored, final PersistentDataContainer tag, final int wateringDays, final Instant now) {
         final Duration hydration = hydration(tag, wateringDays, now);
-        return hasWater(data, tag) ? hydration.plus(drinkInterval(wateringDays)) : hydration;
+        return stored ? hydration.plus(drinkInterval(wateringDays)) : hydration;
     }
 
     /** Wet or dry the soil of a root, which holds one drink. */

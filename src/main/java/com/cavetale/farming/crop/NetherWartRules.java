@@ -13,7 +13,7 @@ import static com.cavetale.farming.PlantLore.LEFT_CLICK;
 import static com.cavetale.farming.PlantLore.growthTime;
 import static com.cavetale.farming.PlantLore.key;
 
-public record NetherWartRules(Habitat habitat, int growthDays, HarvestYield yield) implements CropRules {
+public record NetherWartRules(Habitat habitat, int growthDays, int wateringDays, HarvestYield yield) implements CropRules {
     public enum Habitat {
         HOT_OVERWORLD, NETHER, BASALT_DELTAS;
 
@@ -33,6 +33,11 @@ public record NetherWartRules(Habitat habitat, int growthDays, HarvestYield yiel
             case BASALT_DELTAS -> environment == World.Environment.NETHER && soil.getBiome() == Biome.BASALT_DELTAS;
             };
         }
+    }
+
+    @Override
+    public Supply supply() {
+        return Supply.MAGMA_CREAM;
     }
 
     @Override
@@ -84,7 +89,8 @@ public record NetherWartRules(Habitat habitat, int growthDays, HarvestYield yiel
     @Override
     public void addLore(final PlantLore lore) {
         lore.paragraph("Plant on " + key("soul sand") + " in " + key(habitat.description()) + "."
-                       + " Keep a " + key("lava source") + " touching the soul sand, even diagonally.");
+                       + " Keep a " + key("lava source") + " touching the soul sand, even diagonally. "
+                       + supply().lore(wateringDays));
         lore.paragraph(LEFT_CLICK + " the soil to harvest " + key(yield.describe())
                        + " after " + key(growthTime(growthDays)) + ".");
     }

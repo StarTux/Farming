@@ -17,8 +17,8 @@ public record FruitTreeRules(FruitTreeProfile profile, TreeGrowthRules tree, Fru
     @Override
     public void addLore(final PlantLore lore) {
         lore.paragraph("Plant on " + key("farmland") + " in " + key("daylight") + "."
-                       + " Leave room for the crown above and roots below.");
-        lore.paragraph("Water every " + key(growthTime(FruitTree.WATERING_DAYS)) + " until the trunk appears.");
+                       + " Leave room for the crown above and roots below. Water every "
+                       + key(growthTime(FruitTree.WATERING_DAYS)) + " until the trunk appears.");
         if (profile.fruitOnWood()) {
             lore.paragraph(RIGHT_CLICK + " or break a " + key("cocoa pod") + " to harvest it.");
         } else if (profile.shape() == FruitTreeProfile.Shape.ARBOR) {

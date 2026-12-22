@@ -68,7 +68,7 @@ public final class CandyGrape implements FruitingRequirement {
 
     @Override
     public void addLore(final PlantLore lore) {
-        lore.paragraph(RIGHT_CLICK + " the farmland with " + key("sugar") + " to feed the vine. Stores up to "
-                       + key(CAPACITY) + " sugar and uses " + key(COST) + " per harvest.");
+        lore.paragraph(RIGHT_CLICK + " the farmland with " + key("sugar") + ": " + key(COST) + " per harvest, up to "
+                       + key(CAPACITY) + " stored.");
     }
 }

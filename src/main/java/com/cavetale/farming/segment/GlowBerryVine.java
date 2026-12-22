@@ -6,6 +6,7 @@ import com.cavetale.farming.GrowthLock;
 import com.cavetale.farming.PlantBehavior;
 import com.cavetale.farming.PlantModel;
 import com.cavetale.farming.PlantVariety;
+import com.cavetale.farming.crop.PlantWater;
 import com.cavetale.farming.fruiting.FruitTimer;
 import com.cavetale.farming.inspection.PlantDebug;
 import com.cavetale.farming.inspection.PlantOverview;
@@ -145,6 +146,13 @@ public final class GlowBerryVine implements PlantBehavior, PlantSegments.Grower 
             save(support, size, 0, now);
             return;
         }
+        if (forced && !PlantWater.coversDay(tag, rules.wateringDays())) {
+            // Supply water for the forced day only.
+            PlantWater.hydrate(tag, GROWTH_START.getInstant(tag));
+        } else if (!forced && !drink(tag, now)) {
+            save(support, size, 0, now);
+            return;
+        }
         final ThreadLocalRandom random = ThreadLocalRandom.current();
         if (FruitTimer.tryAttempt(tag, now, forced) && random.nextInt(100) < rules.fruitChance(size)) {
             final int depth = random.nextInt(1, size);
@@ -162,6 +170,42 @@ public final class GlowBerryVine implements PlantBehavior, PlantSegments.Grower 
         } else {
             save(support, size, 0, now);
         }
+    }
+
+    /**
+     * Drink from the support for the growth day which is due. Water
+     * found after a long absence only funds growth from now on.
+     */
+    private boolean drink(final PersistentDataContainer tag, final Instant now) {
+        final int days = rules.wateringDays();
+        if (PlantWater.coversDay(tag, days)) return true;
+        if (!WATERED.getBoolean(tag)) return false;
+        WATERED.remove(tag);
+        final Instant start = GROWTH_START.getInstant(tag);
+        if (!start.plus(GrowthClock.DAY.multipliedBy(2)).isAfter(now)) {
+            PlantWater.hydrate(tag, now);
+            return false;
+        }
+        PlantWater.hydrate(tag, start);
+        return true;
+    }
+
+    /** The watering can waters the support or any part of the vine. */
+    @Override
+    public boolean onWater(final PlacedBlock placement) {
+        final Block support = placement.root();
+        if (support == null) return false;
+        final PersistentDataContainer tag = placements.getTag(support);
+        if (tag == null || LOCKED.getBoolean(tag) || WATERED.getBoolean(tag)) return false;
+        placements.editTag(support, edit -> {
+                WATERED.setBoolean(edit, true);
+                return true;
+            });
+        return true;
+    }
+
+    private Duration timeUntilDry(final PersistentDataContainer tag, final Instant now) {
+        return PlantWater.timeUntilDry(WATERED.getBoolean(tag), tag, rules.wateringDays(), now);
     }
 
     private void illuminate(final Block block) {
@@ -259,6 +303,7 @@ public final class GlowBerryVine implements PlantBehavior, PlantSegments.Grower 
         if (BERRY_DEPTH.getInt(tag, 0) > 0) return overview.ready();
         if (brightest(support, size) > rules.maxLight()) return overview.problem("Too much light");
         if (size == 1 && !canExtend(support, size, tag)) return overview.problem("Needs dark, empty space below");
+        if (!LOCKED.getBoolean(tag)) overview.water(timeUntilDry(tag, now), WATERED.getBoolean(tag));
         return overview;
     }
 
@@ -275,6 +320,8 @@ public final class GlowBerryVine implements PlantBehavior, PlantSegments.Grower 
                   field("Can extend", canExtend(support, size, tag)));
         debug.row(field("Brightest light", light), field("Maximum", rules.maxLight()));
         debug.row(field("Berry depth", berry == 0 ? "none" : berry), field("Hourly fruit chance", rules.fruitChance(size) + "%"));
+        debug.row(field("Water stored", WATERED.getBoolean(tag)), field("Interval", rules.wateringDays() + " days"),
+                  field("Dry in", timeUntilDry(tag, now).toMinutes() + " minutes"));
         if (berry > 0) {
             debug.note("Waiting for the berry to be picked.");
         } else if (light > rules.maxLight()) {

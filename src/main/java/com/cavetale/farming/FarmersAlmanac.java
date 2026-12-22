@@ -37,6 +37,9 @@ public final class FarmersAlmanac implements Mytem {
         new Chapter("Watering", List.of(
                         "Most crops drink. Water them with a watering can before the soil dries. Rain counts too.",
                         "A dry plant stops growing.")),
+        new Chapter("Nether and End", List.of(
+                        "Nether crops eat Magma Cream, End crops Popped Chorus Fruit. Right-click a plant to feed it.",
+                        "Cave crops drink water. Water the block a glow berry vine hangs from.")),
         new Chapter("Seasons", List.of(
                         "Each plant grows in its own season. Its favorite climate adds a window at either end.",
                         "Out of season, annuals die and perennials rest.")),

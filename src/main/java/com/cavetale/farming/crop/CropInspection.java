@@ -144,7 +144,7 @@ final class CropInspection {
         final int wateringDays = progress.wateringDays(phase);
         if (wateringDays > 0) {
             overview.water(PlantWater.timeUntilDry(soil.getBlockData(), tag, wateringDays, now),
-                           PlantWater.hasWater(soil.getBlockData(), tag));
+                           PlantWater.hasWater(soil.getBlockData(), tag), rules.supply().getDisplayName());
         }
         if (growthProblem != null) overview.problem(growthProblem);
         if (cramped) overview.problem("Needs more room");
@@ -165,7 +165,11 @@ final class CropInspection {
             debug.row(field("Production days", progress.fruitAge() + "/" + rules.regrowthDays()),
                       field("Harvests this season", progress.harvests() + limit));
         }
-        if (rules instanceof SeasonalCropRules seasonal) debugSeasonal(seasonal, debug);
+        if (rules instanceof SeasonalCropRules seasonal) {
+            debugSeasonal(seasonal, debug);
+        } else if (rules.wateringDays() > 0 && phase != null) {
+            debugWater(debug);
+        }
         if (rules instanceof DragonbloomRules) debug.row(field("Moon", DragonbloomRules.moonInfo(soil.getWorld())));
         requirement().debug(tag, debug);
         debugPests(debug);
@@ -200,12 +204,16 @@ final class CropInspection {
             debug.row(field("Local production season", seasonal.production().season().describe(climate)));
         }
         if (!seasonal.needsWater() || phase == null) return;
+        debugWater(debug);
+    }
+
+    private void debugWater(final PlantDebug debug) {
         final int wateringDays = progress.wateringDays(phase);
         final String status = PlantWater.describe(soil.getBlockData(), tag, wateringDays, now);
         if (wateringDays == 0) {
-            debug.row(field("Water", status));
+            debug.row(field(rules.supply().getDisplayName(), status));
         } else {
-            debug.row(field("Water", status), field("Interval", wateringDays + " days"),
+            debug.row(field(rules.supply().getDisplayName(), status), field("Interval", wateringDays + " days"),
                       field("Dry in", PlantWater.timeUntilDry(soil.getBlockData(), tag, wateringDays, now).toMinutes() + " minutes"));
         }
     }

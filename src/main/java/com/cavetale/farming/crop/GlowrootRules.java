@@ -10,7 +10,7 @@ import static com.cavetale.farming.PlantLore.LEFT_CLICK;
 import static com.cavetale.farming.PlantLore.growthTime;
 import static com.cavetale.farming.PlantLore.key;
 
-public record GlowrootRules(int growthDays, int minBlockLight, HarvestYield yield) implements CropRules {
+public record GlowrootRules(int growthDays, int minBlockLight, int wateringDays, HarvestYield yield) implements CropRules {
     @Override
     public boolean accepts(final Material soil) {
         return soil == Material.ROOTED_DIRT;
@@ -41,7 +41,7 @@ public record GlowrootRules(int growthDays, int minBlockLight, HarvestYield yiel
     @Override
     public void addLore(final PlantLore lore) {
         lore.paragraph("Plant on " + key("rooted dirt") + " with " + key("zero skylight") + " and block light of at least "
-                       + key(minBlockLight) + ". Glowroot shines brighter as it grows.");
+                       + key(minBlockLight) + ". " + supply().lore(wateringDays) + " Glowroot shines brighter as it grows.");
         lore.paragraph(LEFT_CLICK + " the soil to harvest " + key(yield.describe())
                        + " after " + key(growthTime(growthDays)) + ".");
     }

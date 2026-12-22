@@ -28,7 +28,7 @@ one and three hours a day at the same prices.
   attempts a day, kept for a day as in `FruitTimer`. A banana bunch
   counts four fruit.
 - Seaweed adds segments up to the seasonal limit, cut daily above the base.
-- Glow berries are a rough guess at 50% per online hour. In the game a
+- Glow berries are a rough guess at 25% per online hour. In the game a
   vine holds one berry at a time, so only picking speeds it up.
 - No rain, pests, shade, missed visits or other loaders. A farming year
   has 30 days with windows of two and three days.
@@ -157,8 +157,12 @@ profit. It is a few percent today.
    about 2.5 times its seed value per farming year, forever. Limited
    perennials last 2–29 farming years, so they are nearly as endless.
    Fly Agaric, Morel, seaweed and the Nether and End crops never die.
-4. Nether warts, glowroot and chorus fruit are ready every day, so a
-   formula prices them low. Loot prices should be set by hand.
+4. Nether, End and cave crops grow at different speeds within each
+   habitat. Infernal Nether Wart is ready within a day, Gloomrot and
+   chorus fruit take three. Loot prices should be set by hand.
+5. Loot crops get their difficulty by hand in `PriceTable.LOOT_DIFFICULTY`,
+   since special supplies, timing and slow growth are care that hours do
+   not measure.
 
 ## Hours a day
 
@@ -166,8 +170,8 @@ profit. It is a few percent today.
 planting for routines from half an hour to a farm loaded all day, and the
 least hours a day for a first harvest, half and 90% of the all-day yield.
 
-- Starters, most steps, seaweed, Nether and End crops: half an hour a day
-  is enough. One visit catches up a full day, so more hours add nothing.
+- Starters, most steps, seaweed, Nether, End and cave crops: half an
+  hour a day is enough. One visit catches up a full day, so more hours add nothing.
 - Thirsty crops grow only as far as their water lasts, and soil is
   refilled only while someone is there. A first harvest needs 1.5 hours
   for rice, Russet, eggplant, bell pepper, jalapeño and blueberry, three
@@ -187,4 +191,4 @@ least hours a day for a first harvest, half and 90% of the all-day yield.
 
 - Sinks for Emerald Coins.
 - A market price from supply and demand, updated each farming year.
-- Hand-set prices for loot crops, and how Nether crops are tended.
+- Hand-set prices for loot crops.
