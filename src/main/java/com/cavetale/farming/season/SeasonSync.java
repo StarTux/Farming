@@ -16,6 +16,7 @@ import java.time.Instant;
 import java.util.Locale;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.function.Function;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import lombok.Getter;
@@ -62,11 +63,19 @@ public final class SeasonSync implements Listener {
     }
 
     public SeasonCycle.Window set(final SeasonWindow season, final Instant now) {
-        if (manager == null) return cycle.set(season, now);
-        if (!authoritative) throw new IllegalStateException("Set the season on " + manager.registeredName + ".");
+        return change(now, next -> next.set(season, now));
+    }
+
+    public SeasonCycle.Window fake(final SeasonWindow season, final Instant now) {
+        return change(now, next -> next.fake(season, now));
+    }
+
+    private SeasonCycle.Window change(final Instant now, final Function<SeasonCycle, SeasonCycle.Window> change) {
+        if (manager == null) return change.apply(cycle);
+        if (!authoritative) throw new IllegalStateException("Change the season on " + manager.registeredName + ".");
         if (!diskLoaded) throw new IllegalStateException("The saved season could not be loaded.");
         final SeasonCycle next = authorityCycle(now);
-        final SeasonCycle.Window window = next.set(season, now);
+        final SeasonCycle.Window window = change.apply(next);
         save(next.snapshot());
         publish(now);
         return window;

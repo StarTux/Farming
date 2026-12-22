@@ -68,6 +68,47 @@ public final class SeasonCalendarTest {
     }
 
     @Test
+    public void fakeSeasonHoldsUntilTheMonthEndsThenStartsInEarlySpring() {
+        final Instant now = Instant.parse("2026-12-22T12:00:00Z");
+        final SeasonCycle host = new SeasonCycle(now);
+        final SeasonCalendar january = host.calendar(true);
+        final Instant boundary = Instant.parse("2027-01-01T11:00:00Z");
+        final SeasonCycle.Window fake = host.fake(SeasonWindow.EARLY_SPRING, now);
+        assertEquals(SeasonWindow.EARLY_SPRING, fake.season());
+        assertEquals(boundary, fake.endsAt());
+        assertTrue(host.isFake());
+        assertEquals(SeasonWindow.EARLY_SPRING, host.nextSeason());
+        final String json = Json.serialize(host.snapshot());
+        final SeasonCycle restarted = new SeasonCycle(true, Json.GSON.fromJson(json, SeasonCycle.Snapshot.class));
+        assertEquals(fake, restarted.current(boundary.minusMillis(1)));
+        assertEquals(january.at(boundary), restarted.current(boundary));
+        assertEquals(january, restarted.calendar(false));
+        assertTrue(!restarted.isFake());
+        assertEquals(SeasonWindow.HIGH_SPRING, restarted.current(january.at(boundary).endsAt()).season());
+        assertTrue(restarted.endedAfter(now, boundary, w -> w == SeasonWindow.EARLY_SPRING));
+    }
+
+    @Test
+    public void settingTheSeasonEndsAFake() {
+        final Instant now = Instant.parse("2026-12-22T12:00:00Z");
+        final SeasonCycle host = new SeasonCycle(now);
+        final SeasonCycle.Window planned = host.current(now);
+        host.fake(SeasonWindow.EARLY_SPRING, now);
+        assertEquals(planned.season(), host.set(null, now.plusSeconds(10)).season());
+        assertEquals(planned.endsAt(), host.current(now.plusSeconds(10)).endsAt());
+        assertTrue(!host.isFake());
+    }
+
+    @Test
+    public void savedSnapshotsWithoutFakeStillLoad() {
+        final Instant now = Instant.parse("2026-12-22T12:00:00Z");
+        final SeasonCycle host = new SeasonCycle(now);
+        final String json = Json.serialize(host.snapshot());
+        assertTrue(!json.contains("fakeEndsAt"));
+        assertNull(Json.GSON.fromJson(json, SeasonCycle.Snapshot.class).fakeEndsAt());
+    }
+
+    @Test
     public void testOverridesLeaveDatesIntact() {
         final Instant now = Instant.parse("2026-04-15T12:00:00Z");
         final SeasonCycle host = new SeasonCycle(now);

@@ -2,6 +2,7 @@ package com.cavetale.farming;
 
 import com.cavetale.core.command.AbstractCommand;
 import com.cavetale.core.command.CommandArgCompleter;
+import com.cavetale.core.command.CommandNode;
 import com.cavetale.core.command.CommandWarn;
 import com.cavetale.core.event.block.PlayerBlockAbilityQuery;
 import com.cavetale.core.struct.Vec3i;
@@ -74,24 +75,30 @@ public final class FarmingCommand extends AbstractCommand<JavaPlugin> {
             .playerCaller(this::ship);
         rootNode.addChild("weed").denyTabCompletion().description("Sprout a weed on the targeted bare farmland")
             .playerCaller(this::weed);
-        rootNode.addChild("getseason").denyTabCompletion()
-            .description("Show the current farming season and when it changes")
-            .senderCaller(this::getSeason);
         rootNode.addChild("calendar").arguments("[next]")
             .completers(CommandArgCompleter.list("next"))
             .description("Show the planned farming year for this month or next month")
             .senderCaller(this::calendar);
-        final List<String> windows = new ArrayList<>();
-        for (final SeasonWindow window : SeasonWindow.values()) windows.add(window.name().toLowerCase(Locale.ROOT));
-        windows.add("auto");
         rootNode.addChild("seedshop").arguments("[player]")
             .completers(CommandArgCompleter.ONLINE_PLAYERS)
             .description("Open the seed shop for yourself or an online player")
             .senderCaller(this::seedShop);
-        rootNode.addChild("setseason").arguments("<window|auto>")
-            .completers(CommandArgCompleter.list(windows))
+        final List<String> windows = new ArrayList<>();
+        for (final SeasonWindow window : SeasonWindow.values()) windows.add(window.name().toLowerCase(Locale.ROOT));
+        final List<String> windowsAndAuto = new ArrayList<>(windows);
+        windowsAndAuto.add("auto");
+        final CommandNode seasonNode = rootNode.addChild("season").description("Farming season commands");
+        seasonNode.addChild("get").denyTabCompletion()
+            .description("Show the current farming season and when it changes")
+            .senderCaller(this::getSeason);
+        seasonNode.addChild("set").arguments("<window|auto>")
+            .completers(CommandArgCompleter.list(windowsAndAuto))
             .description("Override the season until the next window or resume the calendar")
             .senderCaller(this::setSeason);
+        seasonNode.addChild("fake").arguments("<window>")
+            .completers(CommandArgCompleter.list(windows))
+            .description("Hold one window until the month ends, then start the year in early spring")
+            .senderCaller(this::fakeSeason);
     }
 
     private void getSeason(final CommandSender sender) {
@@ -106,9 +113,12 @@ public final class FarmingCommand extends AbstractCommand<JavaPlugin> {
         sender.sendMessage(textOfChildren(
                                text(current.season().getDisplayName(), GREEN),
                                text(" · " + timeLeft + " remaining", YELLOW),
-                               text(" · " + scheduled.next().getDisplayName() + " next", GRAY)));
-        if (current.season() != scheduled) {
-            sender.sendMessage(text("Test override · Scheduled " + scheduled.getDisplayName() + " · /farming setseason auto", GOLD));
+                               text(" · " + Farming.seasons().nextSeason().getDisplayName() + " next", GRAY)));
+        if (Farming.seasons().isFake()) {
+            sender.sendMessage(text("Fake season until the month ends · Scheduled " + scheduled.getDisplayName()
+                                    + " · /farming season set auto", GOLD));
+        } else if (current.season() != scheduled) {
+            sender.sendMessage(text("Test override · Scheduled " + scheduled.getDisplayName() + " · /farming season set auto", GOLD));
         }
     }
 
@@ -148,6 +158,18 @@ public final class FarmingCommand extends AbstractCommand<JavaPlugin> {
         final Instant now = Instant.now();
         try {
             Farming.setSeason(window, now);
+        } catch (IllegalStateException error) {
+            throw new CommandWarn(error.getMessage());
+        }
+        getSeason(sender);
+        return true;
+    }
+
+    private boolean fakeSeason(final CommandSender sender, final String[] args) {
+        if (args.length != 1) return false;
+        final SeasonWindow window = CommandArgCompleter.requireEnum(SeasonWindow.class, args[0]);
+        try {
+            Farming.fakeSeason(window, Instant.now());
         } catch (IllegalStateException error) {
             throw new CommandWarn(error.getMessage());
         }

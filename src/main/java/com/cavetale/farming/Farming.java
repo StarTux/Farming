@@ -89,6 +89,10 @@ public final class Farming {
         return instance.seasonSync.set(window, now);
     }
 
+    public static SeasonCycle.Window fakeSeason(final SeasonWindow window, final Instant now) {
+        return instance.seasonSync.fake(window, now);
+    }
+
     public PlantBehavior getPlant(final PlantVariety variety) {
         return plants.get(variety);
     }
