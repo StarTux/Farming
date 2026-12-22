@@ -290,12 +290,15 @@ public final class CropBlock implements PlantBehavior, BlockBehavior.Rendered {
         if (event.getAction() != Action.RIGHT_CLICK_BLOCK || !rules.supply().matches(event.getItem())) return false;
         final Player player = event.getPlayer();
         if (!PlayerBlockAbilityQuery.Action.BUILD.query(player, root.block())) return false;
-        event.setCancelled(true);
         final Location location = root.block().getLocation().add(0.5, 1.0, 0.5);
         if (wateringDays(root, Instant.now()) == 0 || !PlantWater.refill(root, rules, rules.supply())) {
+            // A ripe plant can still be picked with the item in hand.
+            if (isRipe(root.getTag())) return false;
+            event.setCancelled(true);
             player.playSound(location, Sound.BLOCK_NOTE_BLOCK_BASS, SoundCategory.PLAYERS, 0.5f, 0.6f);
             return true;
         }
+        event.setCancelled(true);
         if (player.getGameMode() != GameMode.CREATIVE) event.getItem().subtract(1);
         root.block().getWorld().playSound(location, Sound.ENTITY_GENERIC_EAT, SoundCategory.BLOCKS, 0.6f, 1.2f);
         refreshCondition(root, Instant.now());

@@ -327,6 +327,9 @@ public final class ShippingBin implements BlockBehavior.Ticking, BlockBehavior.R
             session.gui.getInventory().setContents(load(placement.getTag()));
             final Gui gui = session.gui;
             gui.onClose(event -> onClose(placement, gui));
+            // Save every change, since an unloading chunk can no longer save.
+            gui.onClick(event -> saveSoon(placement, gui));
+            gui.onDrag(event -> saveSoon(placement, gui));
         }
         session.gui.open(player);
         player.playSound(placement.block().getLocation(), Sound.BLOCK_BARREL_OPEN, SoundCategory.BLOCKS, 1f, 1f);
@@ -340,6 +343,17 @@ public final class ShippingBin implements BlockBehavior.Ticking, BlockBehavior.R
         final UUID owner = owner(tag);
         final String name = owner != null ? PlayerCache.nameForUuid(owner) : null;
         return text(name != null ? name + "'s Shipping Bin" : "Shipping Bin");
+    }
+
+    /** Save the menu after the click has moved the items. */
+    private void saveSoon(final PlacedBlock placement, final Gui gui) {
+        if (!plugin.isEnabled()) return;
+        Bukkit.getScheduler().runTask(plugin, () -> {
+                if (PlacedBlock.at(placement.block()) != placement) return;
+                final Session session = placement.getCustomData(Session.class);
+                if (session == null || session.gui != gui) return;
+                save(placement, gui.getInventory().getContents());
+            });
     }
 
     private void onClose(final PlacedBlock placement, final Gui gui) {
