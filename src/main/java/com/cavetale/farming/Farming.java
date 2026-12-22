@@ -6,6 +6,7 @@ import com.cavetale.farming.economy.ShippingBin;
 import com.cavetale.farming.economy.ShippingBinItem;
 import com.cavetale.farming.pest.Weed;
 import com.cavetale.farming.season.SeasonCycle;
+import com.cavetale.farming.season.SeasonHud;
 import com.cavetale.farming.season.SeasonSync;
 import com.cavetale.farming.season.SeasonWindow;
 import com.cavetale.farming.segment.GlowBerryRules;
@@ -41,6 +42,7 @@ public final class Farming {
         instance = this;
         seasonSync = new SeasonSync(plugin);
         seasonSync.enable();
+        if (seasonSync.isSynchronized()) Bukkit.getPluginManager().registerEvents(new SeasonHud(seasonSync.getCycle()), plugin);
         registerItems();
         registerBlocks(blockRegistry());
         new FarmingCommand(plugin).enable();

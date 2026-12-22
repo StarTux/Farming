@@ -62,6 +62,11 @@ public final class SeasonSync implements Listener {
         plugin.getServer().getScheduler().runTaskTimer(plugin, this::tick, 20L, 20L);
     }
 
+    /** Survival servers which share one season across the network. */
+    public boolean isSynchronized() {
+        return manager != null;
+    }
+
     public SeasonCycle.Window set(final SeasonWindow season, final Instant now) {
         return change(now, next -> next.set(season, now));
     }
