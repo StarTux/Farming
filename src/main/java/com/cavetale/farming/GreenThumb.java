@@ -2,6 +2,8 @@ package com.cavetale.farming;
 
 import com.cavetale.farming.inspection.PlantOverview;
 import com.cavetale.farming.pest.Weed;
+import com.cavetale.farming.season.SeasonCycle;
+import com.cavetale.farming.season.SeasonHud;
 import com.cavetale.mytems.Mytem;
 import com.cavetale.mytems.Mytems;
 import com.cavetale.mytems.block.PlacedBlock;
@@ -11,6 +13,7 @@ import lombok.RequiredArgsConstructor;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
+import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Cancellable;
@@ -39,7 +42,7 @@ public final class GreenThumb implements Mytem {
             displayName,
             textOfChildren(
                 Mytems.MOUSE_RIGHT,
-                text(tiny(" inspect plant"), GRAY)
+                text(tiny(" inspect plant or ground"), GRAY)
             )
         );
         key.markItemStack(prototype);
@@ -54,7 +57,26 @@ public final class GreenThumb implements Mytem {
     public void onPlayerRightClick(final PlayerInteractEvent event, final Player player, final ItemStack item) {
         final Block block = event.getClickedBlock();
         final PlacedBlock part = block == null ? null : blockRegistry().getPlacements().findAt(block);
+        if (part == null && block != null && showClimate(player, block)) return;
         showInspection(player, part, event);
+    }
+
+    /**
+     * Show the climate and season of bare ground in the action bar,
+     * so players can choose seeds before planting. Overworld only.
+     */
+    private static boolean showClimate(final Player player, final Block block) {
+        if (block.getWorld().getEnvironment() != World.Environment.NORMAL) return false;
+        final Climate climate = Climate.of(block);
+        final SeasonCycle.Window window = Farming.seasons().current(Instant.now());
+        player.sendActionBar(window == null
+                             ? text(climate.getDisplayName(), GREEN)
+                             : textOfChildren(
+                                 text(climate.getDisplayName(), GREEN),
+                                 text(" · ", GRAY),
+                                 text(window.season().getDisplayName(), SeasonHud.colorOf(window.season().getSeason()))));
+        player.playSound(player.getLocation(), Sound.ITEM_BONE_MEAL_USE, SoundCategory.MASTER, 0.4f, 1.6f);
+        return true;
     }
 
     public static void showInspection(final Player player, final PlacedBlock part, final Cancellable event) {

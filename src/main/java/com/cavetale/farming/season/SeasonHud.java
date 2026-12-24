@@ -38,8 +38,12 @@ public final class SeasonHud implements Listener {
         final SeasonWindow season = window.season();
         event.header(PlayerHudPriority.LOW, List.of(textOfChildren(
                     text(tiny("season "), GRAY),
-                    text(season.getDisplayName(), COLORS.get(season.getSeason())),
+                    text(season.getDisplayName(), colorOf(season.getSeason())),
                     text(" for " + remaining(Duration.between(now, window.endsAt())), GRAY))));
+    }
+
+    public static TextColor colorOf(final Season season) {
+        return COLORS.get(season);
     }
 
     /** Whole days, or hours once one day or less is left. Round up so it never reads zero. */
