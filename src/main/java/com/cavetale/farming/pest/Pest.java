@@ -37,7 +37,8 @@ public enum Pest {
     private final String hint;
 
     public String getDisplayName() {
-        return toCamelCase(" ", this);
+        // Players know it by its symptom. The key is saved on plants.
+        return this == FUNGUS ? "Mildew" : toCamelCase(" ", this);
     }
 
     public String getKey() {

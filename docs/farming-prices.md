@@ -138,7 +138,7 @@ not sell until they get prices by hand.
   midnight pays when it next ticks. Several missed midnights pay once.
 - A label above the bin shows the pending payment, with fractions of a
   coin. It updates on close
-  and at payout. The menu title shows it when the menu opens.
+  and at payout.
 - Seed tooltips and Green Thumb show what a harvest sells for.
 - Breaking the bin drops it with its contents, like a chest.
 - `/farming ship` pays the targeted bin now.

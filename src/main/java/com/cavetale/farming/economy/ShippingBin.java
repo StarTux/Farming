@@ -314,12 +314,9 @@ public final class ShippingBin implements BlockBehavior.Ticking, BlockBehavior.R
     private void open(final Player player, final PlacedBlock placement) {
         final Session session = placement.getCustomData(Session.class, Session::new);
         if (session.gui == null) {
-            final double value = preview(load(placement.getTag()), placement.getTag());
             session.gui = new Gui(plugin)
                 .size(SIZE)
-                .title(value <= 0.0
-                       ? title(placement.getTag())
-                       : textOfChildren(title(placement.getTag()), text("  "), describe(value)));
+                .title(title(placement.getTag()));
             session.gui.setEditable(true);
             session.gui.getInventory().setContents(load(placement.getTag()));
             final Gui gui = session.gui;

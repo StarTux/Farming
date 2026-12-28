@@ -118,14 +118,16 @@ public final class PlantOverview {
         return "about " + halves / 2L + (halves % 2L == 0L ? "" : "½") + " hours";
     }
 
-    /** The seed is planted, so its tooltip is shown when hovering over the headline. */
+    /** The seed is planted, so its tooltip is shown when hovering over its icon and name. */
     private Component headline(final Component value) {
         return textOfChildren(
-            variety.getPlantingItem(),
-            text(variety.getDisplayName(), GREEN),
+            textOfChildren(
+                variety.getPlantingItem(),
+                text(variety.getDisplayName(), GREEN)
+            ).hoverEvent(variety.getPlantingItem().createItemStack().asHoverEvent()),
             text(" · ", DARK_GRAY),
             value
-        ).hoverEvent(variety.getPlantingItem().createItemStack().asHoverEvent());
+        );
     }
 
     public List<Component> lines() {
