@@ -44,11 +44,11 @@ public final class ShippingValueTest {
 
     @Test
     public void pendingCoinsAreRoundedDown() {
-        Assert.assertEquals("0", ShippingBin.formatCoins(0.0));
-        Assert.assertEquals("0.41", ShippingBin.formatCoins(2.5));
-        Assert.assertEquals("0.99", ShippingBin.formatCoins(5.99));
-        Assert.assertEquals("1", ShippingBin.formatCoins(6.0));
-        Assert.assertEquals("1.25", ShippingBin.formatCoins(7.5));
-        Assert.assertEquals("100", ShippingBin.formatCoins(600.0));
+        Assert.assertEquals("0", ShippingValue.formatCoins(0.0));
+        Assert.assertEquals("0.41", ShippingValue.formatCoins(2.5));
+        Assert.assertEquals("0.99", ShippingValue.formatCoins(5.99));
+        Assert.assertEquals("1", ShippingValue.formatCoins(6.0));
+        Assert.assertEquals("1.25", ShippingValue.formatCoins(7.5));
+        Assert.assertEquals("100", ShippingValue.formatCoins(600.0));
     }
 }

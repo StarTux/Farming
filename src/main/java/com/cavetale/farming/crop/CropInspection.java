@@ -12,6 +12,7 @@ import com.cavetale.farming.season.SeasonWindow;
 import com.cavetale.mytems.block.PlacedBlock;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Set;
 import java.util.stream.Collectors;
 import org.bukkit.block.Block;
 import org.bukkit.persistence.PersistentDataContainer;
@@ -130,6 +131,7 @@ final class CropInspection {
         } else if (Pollination.share(plant.getVariety()) > 0.0 && Pollination.isPollinated(tag)) {
             overview.note("Pollinated");
         }
+        if (state == State.ACTIVE || state == State.READY) noteRisks(overview);
         switch (state) {
         case READY: return overview.ready();
         case UNOPENED: return overview.idle("Waiting for midnight under a full moon");
@@ -154,6 +156,17 @@ final class CropInspection {
             overview.craving(requirement().craving());
         }
         return overview;
+    }
+
+    /** Warn about a field layout which invites pests. */
+    private void noteRisks(final PlantOverview overview) {
+        final Set<Pest> pests = plant.getVariety().getPests();
+        if (pests.contains(Pest.FUNGUS) && CropPests.isCrowded(soil)) {
+            overview.note("Crowded on all 8 sides, mildew risk");
+        }
+        if (pests.contains(Pest.BUGS) && CropPests.isMonotonous(plant, soil)) {
+            overview.note(CropPests.sameKind(plant, soil) + " more of its kind within " + CropPests.FIELD_RADIUS + " blocks, bug risk");
+        }
     }
 
     private PlantDebug fill(final PlantDebug debug) {

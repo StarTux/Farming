@@ -1,6 +1,7 @@
 package com.cavetale.farming.inspection;
 
 import com.cavetale.farming.PlantVariety;
+import com.cavetale.farming.economy.ShippingValue;
 import com.cavetale.farming.season.SeasonWindow;
 import com.cavetale.mytems.Mytems;
 import java.time.Duration;
@@ -117,30 +118,32 @@ public final class PlantOverview {
         return "about " + halves / 2L + (halves % 2L == 0L ? "" : "½") + " hours";
     }
 
+    /** The seed is planted, so its tooltip is shown when hovering over the headline. */
+    private Component headline(final Component value) {
+        return textOfChildren(
+            variety.getPlantingItem(),
+            text(variety.getDisplayName(), GREEN),
+            text(" · ", DARK_GRAY),
+            value
+        ).hoverEvent(variety.getPlantingItem().createItemStack().asHoverEvent());
+    }
+
     public List<Component> lines() {
         final List<Component> lines = new ArrayList<>();
-        lines.add(
-            textOfChildren(
-                variety.getPlantingItem(),
-                text(variety.getDisplayName(), GREEN),
-                text(" · ", DARK_GRAY),
-                hasProblems() ? text("Struggling", RED) : status
-            )
-        );
+        lines.add(headline(hasProblems() ? text("Struggling", RED) : status));
         lines.addAll(problems);
         lines.addAll(notes);
+        final Component sale = ShippingValue.describe(variety);
+        if (sale != null) {
+            lines.add(textOfChildren(space(), Mytems.INFO_BUTTON, text(" Sells for ", GRAY), sale.colorIfAbsent(WHITE)));
+        }
         return lines;
     }
 
     /** Decorative plants need nothing. */
     public List<Component> lockedLines() {
         return List.of(
-            textOfChildren(
-                variety.getPlantingItem(),
-                text(variety.getDisplayName(), GREEN),
-                text(" · ", DARK_GRAY),
-                text("Growth locked", GRAY)
-            ),
+            headline(text("Growth locked", GRAY)),
             textOfChildren(
                 space(),
                 Mytems.INFO_BUTTON,

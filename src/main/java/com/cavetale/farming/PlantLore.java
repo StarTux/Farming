@@ -71,8 +71,12 @@ public final class PlantLore {
     }
 
     private void trait(final String label, final String value) {
+        trait(label, text(value));
+    }
+
+    void trait(final String label, final Component value) {
         traits.add(text(tiny(label), DARK_GRAY));
-        traits.add(text(value, WHITE));
+        traits.add(value.colorIfAbsent(WHITE));
     }
 
     public static String growthTime(final int days) {

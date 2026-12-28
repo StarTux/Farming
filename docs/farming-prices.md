@@ -139,6 +139,7 @@ not sell until they get prices by hand.
 - A label above the bin shows the pending payment, with fractions of a
   coin. It updates on close
   and at payout. The menu title shows it when the menu opens.
+- Seed tooltips and Green Thumb show what a harvest sells for.
 - Breaking the bin drops it with its contents, like a chest.
 - `/farming ship` pays the targeted bin now.
 

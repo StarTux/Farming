@@ -12,8 +12,6 @@ import com.cavetale.mytems.block.BlockRegistry;
 import com.cavetale.mytems.block.BlockType;
 import com.cavetale.mytems.block.PlacedBlock;
 import com.cavetale.mytems.util.Gui;
-import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -212,7 +210,7 @@ public final class ShippingBin implements BlockBehavior.Ticking, BlockBehavior.R
      */
     public static Component describe(final ShippingValue.Payment payment) {
         final Component coins = textOfChildren(Mytems.EMERALD_COIN, text(payment.emeraldCoins(), WHITE));
-        final String saved = formatCoins(payment.credit());
+        final String saved = ShippingValue.formatCoins(payment.credit());
         return "0".equals(saved)
             ? coins
             : textOfChildren(coins, text(" (" + saved + " saved for next time)", GRAY));
@@ -220,13 +218,7 @@ public final class ShippingBin implements BlockBehavior.Ticking, BlockBehavior.R
 
     /** A pending crop value, with the fraction of a coin it has reached. */
     private static Component describe(final double value) {
-        return textOfChildren(Mytems.EMERALD_COIN, text(formatCoins(value), WHITE));
-    }
-
-    /** Emerald Coins with up to two decimals, rounded down to never promise too much. */
-    static String formatCoins(final double value) {
-        return BigDecimal.valueOf(ShippingValue.coins(value) + 1e-9)
-            .setScale(2, RoundingMode.DOWN).stripTrailingZeros().toPlainString();
+        return textOfChildren(Mytems.EMERALD_COIN, text(ShippingValue.formatCoins(value), WHITE));
     }
 
     static ItemStack[] load(final PersistentDataContainer tag) {

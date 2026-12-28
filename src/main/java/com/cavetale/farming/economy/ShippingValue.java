@@ -1,11 +1,17 @@
 package com.cavetale.farming.economy;
 
 import com.cavetale.farming.PlantVariety;
+import com.cavetale.farming.crop.CropRules;
 import com.cavetale.mytems.Mytems;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.Map;
+import net.kyori.adventure.text.Component;
 import org.bukkit.inventory.ItemStack;
+import static net.kyori.adventure.text.Component.text;
+import static net.kyori.adventure.text.Component.textOfChildren;
 
 /**
  * What the shipping bin pays for crops. Only harvests of seeds sold
@@ -69,5 +75,24 @@ public final class ShippingValue {
     /** The exact Emerald Coins a crop value is worth. */
     public static double coins(final double value) {
         return value / CROP_VALUE_PER_COIN;
+    }
+
+    /** Emerald Coins with up to two decimals, rounded down to never promise too much. */
+    public static String formatCoins(final double value) {
+        return BigDecimal.valueOf(coins(value) + 1e-9)
+            .setScale(2, RoundingMode.DOWN).stripTrailingZeros().toPlainString();
+    }
+
+    /**
+     * What one harvested item sells for, and how many a crop yields
+     * per harvest. Return null if the harvest does not sell.
+     */
+    public static Component describe(final PlantVariety variety) {
+        final FarmPrice price = FarmPrices.of(variety);
+        if (price == null || !price.sold()) return null;
+        final String amount = variety.getRules() instanceof CropRules rules
+            ? ", " + rules.yield().describe() + " per harvest"
+            : "";
+        return textOfChildren(Mytems.EMERALD_COIN, text(formatCoins(price.cropValue()) + " each" + amount));
     }
 }

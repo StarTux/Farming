@@ -34,6 +34,10 @@ import static net.kyori.adventure.text.format.NamedTextColor.*;
 public final class FarmersAlmanac implements Mytem {
     /** Each page holds about 14 lines of 19 characters. */
     static final List<Chapter> CHAPTERS = List.of(
+        new Chapter("Field Layout", List.of(
+                        "Plant beds two wide, with a path between them.",
+                        "Crop diseases only spread to plants which touch, even at a corner.",
+                        "Grow another crop in the next bed.")),
         new Chapter("Watering", List.of(
                         "Most crops drink. Water them with a watering can before the soil dries. Rain counts too.",
                         "A dry plant stops growing.")),
@@ -44,12 +48,12 @@ public final class FarmersAlmanac implements Mytem {
                         "Each plant grows in its own season. Its favorite climate adds a window at either end.",
                         "Out of season, annuals die and perennials rest.")),
         new Chapter("Bugs", List.of(
-                        "Cause: big fields of one crop.",
+                        "Cause: many of one crop within " + CropPests.FIELD_RADIUS + " blocks.",
                         "Prevent: mix crops, plant flowers or the right companions nearby.",
                         "Cure: Pesticide. Bugs eat the next harvest.")),
         new Chapter("Mildew", List.of(
-                        "Cause: rain, shade, crowding and weeds.",
-                        "Prevent: sun, space, weeding.",
+                        "Cause: rain, shade, weeds, or plants on all 8 sides.",
+                        "Prevent: sun, weeding, one side left open.",
                         "Cure: Fungicide, or a few dry, sunny days. It stalls growth.")),
         new Chapter("Withering", List.of(
                         "Cause: soul sand, soul soil or wither roses nearby.",
@@ -113,7 +117,6 @@ public final class FarmersAlmanac implements Mytem {
         final List<Component> pages = new ArrayList<>();
         final List<Component> contents = new ArrayList<>();
         contents.add(text("Farmer's Almanac", DARK_GREEN, TextDecoration.BOLD));
-        contents.add(newline());
         for (int i = 0; i < CHAPTERS.size(); i += 1) {
             contents.add(newline());
             contents.add(text(CHAPTERS.get(i).title(), DARK_BLUE).clickEvent(ClickEvent.changePage(i + 2)));

@@ -5,6 +5,7 @@ import com.cavetale.farming.crop.Pollination;
 import com.cavetale.farming.economy.CareDifficulty;
 import com.cavetale.farming.economy.FarmPrice;
 import com.cavetale.farming.economy.FarmPrices;
+import com.cavetale.farming.economy.ShippingValue;
 import com.cavetale.farming.pest.Weed;
 import com.cavetale.mytems.Mytem;
 import com.cavetale.mytems.Mytems;
@@ -82,6 +83,8 @@ public final class PlantingItem implements Mytem {
                      .collect(Collectors.joining(", ")) + ".");
         }
         if (!care.isEmpty()) lore.paragraph(String.join(" ", care));
+        final Component sale = ShippingValue.describe(variety);
+        if (sale != null) lore.trait("sells for", sale);
         return lore.lines();
     }
 

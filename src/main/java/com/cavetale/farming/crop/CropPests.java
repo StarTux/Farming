@@ -77,7 +77,9 @@ public final class CropPests {
     static final double DAMAGE_CHANCE = 0.5;
     /** Pesticide leaves a collectible Bug, otherwise the bug flees as a silverfish. */
     static final double BUG_DROP_CHANCE = 0.1;
-    static final int FIELD_RADIUS = 3;
+    public static final int FIELD_RADIUS = 3;
+    /** Green Thumb warns once the bug chance reaches that of so many crops of one group. */
+    static final int BUG_WARNING = 20;
     static final int COMPANION_RADIUS = 2;
     static final int GUARD_RADIUS = 12;
     static final int SCARECROW_RADIUS = 16;
@@ -318,12 +320,28 @@ public final class CropPests {
         soil.getWorld().playSound(soil.getLocation().add(0.5, 1.0, 0.5), Sound.BLOCK_MUD_BREAK, SoundCategory.BLOCKS, 1f, 0.8f);
     }
 
+    /** No side is open to let air in. */
+    static boolean isCrowded(final Block soil) {
+        return neighbors(soil, 1, crop -> true).size() == 8;
+    }
+
+    /** Other crops of the same group which raise the chance of bugs. */
+    static int sameKind(final CropBlock plant, final Block soil) {
+        final CropGroup group = plant.getVariety().getCropGroup();
+        return neighbors(soil, FIELD_RADIUS, crop -> crop.getVariety().getCropGroup() == group).size();
+    }
+
+    /** Flowers and companions lower the chance, so a field with them may be bigger. */
+    static boolean isMonotonous(final CropBlock plant, final Block soil) {
+        return bugChance(plant, soil) > BUG_CHANCE * (BUG_WARNING - 0.5);
+    }
+
     private static int fungusCauses(final PlacedBlock root) {
         final Block soil = root.block();
         int result = 0;
         if (soil.getRelative(0, 1, 0).getLightFromSky() < SHADE_SKY_LIGHT) result += 1;
         if (PlantWater.isRaining(soil, root.getCustomData(ItemDisplay.class))) result += 1;
-        if (neighbors(soil, 1, crop -> true).size() == 8) result += 1;
+        if (isCrowded(soil)) result += 1;
         for (int dz = -1; dz <= 1; dz += 1) {
             for (int dx = -1; dx <= 1; dx += 1) {
                 final PlacedBlock placement = PlacedBlock.at(soil.getRelative(dx, 0, dz));
@@ -343,7 +361,7 @@ public final class CropPests {
 
     private static double bugChance(final CropBlock plant, final Block soil) {
         final CropGroup group = plant.getVariety().getCropGroup();
-        double chance = BUG_CHANCE * (1 + neighbors(soil, FIELD_RADIUS, crop -> crop.getVariety().getCropGroup() == group).size());
+        double chance = BUG_CHANCE * (1 + sameKind(plant, soil));
         if (hasFlowers(soil)) chance *= 0.5;
         final Set<CropGroup> companions = BUG_COMPANIONS.get(group);
         if (companions != null && !neighbors(soil, COMPANION_RADIUS, crop -> companions.contains(crop.getVariety().getCropGroup())).isEmpty()) {

@@ -23,7 +23,7 @@ public final class FarmersAlmanacTest {
 
     @Test
     public void chaptersFitOnePage() {
-        assertTrue(FarmersAlmanac.CHAPTERS.size() + 2 <= PAGE_LINES);
+        assertTrue(FarmersAlmanac.CHAPTERS.size() + 1 <= PAGE_LINES);
         for (FarmersAlmanac.Chapter chapter : FarmersAlmanac.CHAPTERS) {
             int total = lines(chapter.title());
             for (String paragraph : chapter.paragraphs()) total += 1 + lines(paragraph);

@@ -36,6 +36,25 @@ A loaded crop checks once per growth day of real time, while it grows,
 fruits or waits to be picked. Missed checks are not made up. The rates in
 `CropPests` are first estimates for playtesting.
 
+## Field layout
+
+Beds two plants wide, with a path between them and another crop in the
+next bed, avoid most trouble. The Farmer's Almanac opens with this rule.
+
+- A plant is crowded when all eight plots around it are planted. One open
+  side is enough. Only mildew cares.
+- Conditions spread to the eight touching plots, so a path of one block
+  stops them. Bugs also stay within their crop group.
+- Bug risk grows with each crop of the group within three blocks. There is
+  no cutoff. Green Thumb warns from the risk of 20 plants, or 40 with
+  flowers or a companion nearby.
+- Rabbits need fewer than five neighbors, so a bed two wide is open to them
+  only at its ends.
+
+A loaded field of one crop gets new bugs about every ten hours at 3×3,
+every two hours at 4×5 and every 20 minutes at 9×9. Consider a cap if
+players find that too harsh.
+
 ## Bugs
 
 Teaches crop mixing.
@@ -67,11 +86,11 @@ Teaches crop mixing.
 
 Teaches air and light.
 
-- **Cause:** crowding, shade and long rain. Weeds nearby raise the risk.
+- **Cause:** plants on all eight sides, shade and long rain. Weeds nearby raise the risk.
   Extension advice against mildew is spacing, staking and weed control
   ([Minnesota](https://extension.umn.edu/diseases/powdery-mildew-cucurbits),
   [UMass](https://www.umass.edu/agriculture-food-environment/vegetable/fact-sheets/cucurbits-powdery-mildew)).
-- **Spread:** to crowded neighbors of any crop that can catch it.
+- **Spread:** to touching neighbors of any crop that can catch it.
 - **Damage:** stalls growth.
 - **Cure:** fungicide, or it fades on its own after a few dry, sunny days.
 - **Look:** a pale grey tint, droop and mildew speckles.
