@@ -45,7 +45,7 @@ public final class FarmersAlmanac implements Mytem {
                         "Nether crops eat Magma Cream, End crops Popped Chorus Fruit. Right-click a plant to feed it.",
                         "Cave crops drink water. Water the block a glow berry vine hangs from.")),
         new Chapter("Seasons", List.of(
-                        "Each plant grows in its own season. Its favorite climate adds a window at either end.",
+                        "In its favorite climate, a plant's season starts a few days earlier and ends a few days later.",
                         "Out of season, annuals die and perennials rest.")),
         new Chapter("Bugs", List.of(
                         "Cause: many of one crop within " + CropPests.FIELD_RADIUS + " blocks.",
