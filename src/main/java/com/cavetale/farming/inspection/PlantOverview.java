@@ -1,6 +1,7 @@
 package com.cavetale.farming.inspection;
 
 import com.cavetale.farming.PlantVariety;
+import com.cavetale.farming.crop.CropRules;
 import com.cavetale.farming.economy.ShippingValue;
 import com.cavetale.farming.season.SeasonWindow;
 import com.cavetale.mytems.Mytems;
@@ -137,7 +138,11 @@ public final class PlantOverview {
         lines.addAll(notes);
         final Component sale = ShippingValue.describe(variety);
         if (sale != null) {
-            lines.add(textOfChildren(space(), Mytems.INFO_BUTTON, text(" Sells for ", GRAY), sale.colorIfAbsent(WHITE)));
+            // Seed lore already names the yield, but it is not visible here.
+            final String amount = variety.getRules() instanceof CropRules rules
+                ? ", " + rules.yield().describe() + " per harvest"
+                : "";
+            lines.add(textOfChildren(space(), Mytems.INFO_BUTTON, text(" Sells for ", GRAY), sale.colorIfAbsent(WHITE), text(amount, GRAY)));
         }
         return lines;
     }

@@ -1,7 +1,6 @@
 package com.cavetale.farming.economy;
 
 import com.cavetale.farming.PlantVariety;
-import com.cavetale.farming.crop.CropRules;
 import com.cavetale.mytems.Mytems;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -83,16 +82,10 @@ public final class ShippingValue {
             .setScale(2, RoundingMode.DOWN).stripTrailingZeros().toPlainString();
     }
 
-    /**
-     * What one harvested item sells for, and how many a crop yields
-     * per harvest. Return null if the harvest does not sell.
-     */
+    /** What one harvested item sells for, or null if the harvest does not sell. */
     public static Component describe(final PlantVariety variety) {
         final FarmPrice price = FarmPrices.of(variety);
         if (price == null || !price.sold()) return null;
-        final String amount = variety.getRules() instanceof CropRules rules
-            ? ", " + rules.yield().describe() + " per harvest"
-            : "";
-        return textOfChildren(Mytems.EMERALD_COIN, text(formatCoins(price.cropValue()) + " each" + amount));
+        return textOfChildren(Mytems.EMERALD_COIN, text(formatCoins(price.cropValue()) + " each"));
     }
 }
