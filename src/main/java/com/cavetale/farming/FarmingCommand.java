@@ -279,7 +279,7 @@ public final class FarmingCommand extends AbstractCommand<JavaPlugin> {
         final PlacedBlock placement = block != null ? PlacedBlock.at(block) : null;
         if (!ShippingBin.isBin(placement)) throw new CommandWarn("Look at a shipping bin.");
         final ShippingValue.Payment payment = Farming.farming().getShippingBin().payNow(placement);
-        player.sendMessage(payment.isEmpty()
+        player.sendMessage(payment == null
                            ? text("Nothing in the bin sells.", YELLOW)
                            : textOfChildren(text("Paid ", YELLOW), ShippingBin.describe(payment)));
     }

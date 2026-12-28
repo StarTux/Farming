@@ -66,8 +66,8 @@ live here, so losing them loses players' items:
 - `shipping_items`: byte array from Paper's `ItemStack.serializeItemsAsBytes`,
   54 slots. Absent when empty.
 - `shipping_paid_day`: long, the epoch day in UTC−11 of the last payout.
-- `shipping_credit`: double, the fraction of a ruby owed to the next
-  payout.
+- `shipping_credit`: double, crop value in rubies owed to the next payout,
+  less than one Emerald Coin's worth.
 - `shipping_owner`: UUID string of the player who placed it. Overflowing
   payment goes to them by item mail.
 

@@ -12,21 +12,21 @@ import org.bukkit.inventory.ItemStack;
  * in the shop have a value. Loot crops wait for prices set by hand.
  */
 public final class ShippingValue {
-    /** Share of a shipment's value paid in Emerald Coins. */
-    public static final double EMERALD_COIN_SHARE = 0.1;
+    /**
+     * Crop value, in rubies, which pays one Emerald Coin. This is more
+     * than a coin counts for in seed prices, so that profits stay modest.
+     * The bin never pays rubies, which keeps farming a ruby sink.
+     */
+    public static final double CROP_VALUE_PER_COIN = 6.0;
     private static Map<Mytems, Double> values;
 
     private ShippingValue() { }
 
     /**
-     * A payment in whole rubies and Emerald Coins. The credit is the
-     * fraction of a ruby left over for the next shipment.
+     * A payment in whole Emerald Coins. The credit is the crop value
+     * left over for the next shipment, less than one coin.
      */
-    public record Payment(int rubies, int emeraldCoins, double credit) {
-        public boolean isEmpty() {
-            return rubies == 0 && emeraldCoins == 0;
-        }
-    }
+    public record Payment(int emeraldCoins, double credit) { }
 
     /** The value of one harvested item in rubies, by harvest item. */
     public static synchronized Map<Mytems, Double> all() {
@@ -58,16 +58,16 @@ public final class ShippingValue {
         return of(item) > 0.0;
     }
 
-    /**
-     * Pay a value in rubies. A share goes to whole Emerald Coins and
-     * the rest to whole rubies.
-     */
+    /** Pay a crop value in whole Emerald Coins. */
     public static Payment pay(final double value) {
-        if (value <= 0.0) return new Payment(0, 0, 0.0);
-        final int emeraldCoins = (int) Math.floor(value * EMERALD_COIN_SHARE / FarmPrices.EMERALD_COIN_RUBIES);
-        final double rest = value - emeraldCoins * FarmPrices.EMERALD_COIN_RUBIES;
-        // Guard against rounding errors just below a whole ruby.
-        final int rubies = (int) Math.floor(rest + 1e-9);
-        return new Payment(rubies, emeraldCoins, Math.max(0.0, rest - rubies));
+        if (value <= 0.0) return new Payment(0, 0.0);
+        // Guard against rounding errors just below a whole coin.
+        final int emeraldCoins = (int) Math.floor(coins(value) + 1e-9);
+        return new Payment(emeraldCoins, Math.max(0.0, value - emeraldCoins * CROP_VALUE_PER_COIN));
+    }
+
+    /** The exact Emerald Coins a crop value is worth. */
+    public static double coins(final double value) {
+        return value / CROP_VALUE_PER_COIN;
     }
 }

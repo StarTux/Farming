@@ -1,8 +1,10 @@
 # Farming prices, draft
 
-Seeds cost rubies, and from the step tier on also Emerald Coins. One
-Emerald Coin is worth four rubies. Crops sell for Emerald Coins in
-bundles. Prices assume standard quality. Quality will only add.
+Seeds cost rubies, and from the step tier on also Emerald Coins. Crops
+sell for Emerald Coins only, so farming takes rubies out of the game and
+never adds any. A player without coins starts over with starter seeds.
+Seed prices count a coin as four rubies. Crops pay one coin per six
+rubies of value, which keeps the profit modest. Prices assume standard quality. Quality will only add.
 
 The plugin reads its prices from `src/main/resources/farming_prices.json`
 through `economy/FarmPrices`. [farming-prices.csv](farming-prices.csv)
@@ -17,8 +19,8 @@ After changing rules, tiers or the formula, regenerate all three with:
 start of its local growing season in its favorite climate. The player
 visits once a day, refills dry soil whenever possible and picks as soon as
 something is ripe. Prices assume two hours a day, or the least hours that
-reach a harvest for crops that need more. The CSV also shows the profit at
-one and three hours a day at the same prices.
+reach a harvest for crops that need more. The CSV also shows the coins
+earned at one and three hours a day at the same prices.
 
 - Ground crops replay the order of `CropTick` with the real
   `CropProgress`, `GrowthClock` and `PlantWater`.
@@ -42,14 +44,14 @@ perennial's count by up to one season's harvest.
 constants sit at the top of the class. `FarmPricesTest` fails when the
 shipped prices no longer match the current rules and formula.
 
-- A small farm of 20 starter plots makes 10 rubies of profit a day, so a
-  starter plot makes 0.50.
+- A small farm of 20 starter plots makes 10 rubies of crop value a day
+  beyond its seeds, so a starter plot makes 0.50.
 - The tier multiplies that profit: starter 1, step 2, goal 4, tree 12.
 - Difficulty multiplies it again. It is the least daily time that reaches
   a first harvest: easy up to half an hour (1), medium up to 1.5 hours
   (1.25), hard beyond (1.5). It only makes up for the risk of losing the
   seed. Longer sessions already raise the yield of these crops.
-- A planting sells for 2.5 times its seed price.
+- A planting yields crops worth 2.5 times its seed price.
 
 From those:
 
@@ -60,16 +62,16 @@ From those:
   variety. Neither currency exceeds a stack of 99.
 - Crop factor = 2.5 ÷ items in the span. A crop is worth the rounded seed
   price × its factor, so rounding never changes a crop's return.
-- Crops sell in the smallest bundle of 1, 2, 4 … 64 items worth at least
-  8 Emerald Coins. The bundle pays its value rounded to whole Emerald
-  Coins, so rounding stays within about 6%.
+- A crop pays its value ÷ `ShippingValue.CROP_VALUE_PER_COIN` (6) in
+  Emerald Coins, `crop_coins` in the CSV. `coins_per_day` subtracts the
+  coins in the seed price, but not its rubies.
 
-| Tier | Seed rubies | Seed Emerald Coins | Crop value in rubies | Profit per plot per day |
+| Tier | Seed rubies | Seed Emerald Coins | Crop value in rubies | Coins per plot per day |
 | --- | ---: | ---: | ---: | ---: |
-| Starter | 1–4 | 0 | 0.56–7.50 | 0.47–0.76 |
-| Step | 7–50 | 0–4 | 1.15–32.50 | 0.96–1.55 |
-| Goal | 35–67 | 24–46 | 1.42–69.00 | 1.83–3.11 |
-| Tree | 56–88 | 53–85 | 3.49–39.49 | 5.43–6.35 |
+| Starter | 1–4 | 0 | 0.56–7.50 | 0.14–0.21 |
+| Step | 7–50 | 0–4 | 1.15–32.50 | 0.24–0.45 |
+| Goal | 35–67 | 24–46 | 1.42–69.00 | 0.31–0.47 |
+| Tree | 56–88 | 53–85 | 3.49–39.49 | 0.87–0.88 |
 
 Every price fits within one stack of 99 per currency. Rounding up whole rubies
 makes the cheapest starters earn up to half again their target, since a
@@ -127,14 +129,15 @@ like the season calendar, the bin pays for every harvest of a seed the
 shop sells, at its `cropValue`, and keeps everything else. Loot crops do
 not sell until they get prices by hand.
 
-- `ShippingValue.EMERALD_COIN_SHARE`, 10%, of a payout is paid in whole
-  Emerald Coins, the rest in whole rubies. The fraction of a ruby left over
+- It pays whole Emerald Coins, one per `ShippingValue.CROP_VALUE_PER_COIN`
+  rubies of crop value, and never rubies. Value short of a whole coin
   stays on the bin for the next payout.
 - The payment goes into the bin. What does not fit goes to the owner by
   item mail, or drops at the bin without the Inventory plugin.
 - A bin open at midnight pays once everyone closes it. A bin unloaded at
   midnight pays when it next ticks. Several missed midnights pay once.
-- A label above the bin shows the pending payment. It updates on close
+- A label above the bin shows the pending payment, with fractions of a
+  coin. It updates on close
   and at payout. The menu title shows it when the menu opens.
 - Breaking the bin drops it with its contents, like a chest.
 - `/farming ship` pays the targeted bin now.
@@ -142,7 +145,7 @@ not sell until they get prices by hand.
 The `care_cost` column estimates the rubies spent on coin treatments over
 a planting, from `PriceTable.TREATMENTS_PER_YEAR`. Prices do not
 compensate it, but `FarmPricesTest` checks that it stays below half the
-profit. It is a few percent today.
+Emerald Coins a planting earns.
 
 ## Findings
 
@@ -153,8 +156,8 @@ profit. It is a few percent today.
    give 2–3 and 4–6 fruit.
 2. Below their difficulty's hours, medium and hard crops never reach a
    harvest and the seed is lost. Their seed lore says they are demanding.
-3. A tree earns its return within two years. After that it keeps earning
-   about 2.5 times its seed value per farming year, forever. Limited
+3. A tree earns its return within two years. After that it keeps bearing
+   forever at no seed cost. Limited
    perennials last 2–29 farming years, so they are nearly as endless.
    Fly Agaric, Morel, seaweed and the Nether and End crops never die.
 4. Nether, End and cave crops grow at different speeds within each
@@ -189,6 +192,9 @@ least hours a day for a first harvest, half and 90% of the all-day yield.
 
 ## Open questions
 
-- Sinks for Emerald Coins.
+- Sinks for Emerald Coins. Income grows with the size of a farm, and
+  crops are now a steady source.
+- No merchant may sell rubies for Emerald Coins cheaply, or farming turns
+  into a ruby source again. Starters turn about 2.4 rubies into a coin.
 - A market price from supply and demand, updated each farming year.
 - Hand-set prices for loot crops.

@@ -12,6 +12,8 @@ import com.cavetale.mytems.block.BlockRegistry;
 import com.cavetale.mytems.block.BlockType;
 import com.cavetale.mytems.block.PlacedBlock;
 import com.cavetale.mytems.util.Gui;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -128,10 +130,7 @@ public final class ShippingBin implements BlockBehavior.Ticking, BlockBehavior.R
         return untilMidnight.compareTo(MAX_COOLDOWN) < 0 ? untilMidnight : MAX_COOLDOWN;
     }
 
-    /**
-     * Pay for every crop in the bin now. Return the payment, which is
-     * empty if nothing sold.
-     */
+    /** Pay for every crop in the bin now. Return null if nothing sold. */
     public ShippingValue.Payment pay(final PlacedBlock placement, final long today) {
         final PersistentDataContainer tag = placement.getTag();
         final ItemStack[] items = load(tag);
@@ -147,13 +146,13 @@ public final class ShippingBin implements BlockBehavior.Ticking, BlockBehavior.R
         tag.set(PAID_DAY, PersistentDataType.LONG, today);
         if (!sold) {
             placement.save();
-            return new ShippingValue.Payment(0, 0, 0.0);
+            return null;
         }
         final ShippingValue.Payment payment = ShippingValue.pay(value);
         tag.set(CREDIT, PersistentDataType.DOUBLE, payment.credit());
         final Inventory inventory = Bukkit.createInventory(null, SIZE);
         inventory.setContents(items);
-        final List<ItemStack> overflow = new ArrayList<>(inventory.addItem(stacks(payment).toArray(ItemStack[]::new)).values());
+        final List<ItemStack> overflow = new ArrayList<>(inventory.addItem(stacks(Mytems.EMERALD_COIN, payment.emeraldCoins()).toArray(ItemStack[]::new)).values());
         save(placement, inventory.getContents());
         final Block block = placement.block();
         if (!overflow.isEmpty()) sendOverflow(block, owner(tag), overflow);
@@ -166,14 +165,8 @@ public final class ShippingBin implements BlockBehavior.Ticking, BlockBehavior.R
         return payment;
     }
 
-    private static List<ItemStack> stacks(final ShippingValue.Payment payment) {
-        final List<ItemStack> result = new ArrayList<>();
-        addStacks(result, Mytems.RUBY, payment.rubies());
-        addStacks(result, Mytems.EMERALD_COIN, payment.emeraldCoins());
-        return result;
-    }
-
-    private static void addStacks(final List<ItemStack> list, final Mytems mytems, final int amount) {
+    private static List<ItemStack> stacks(final Mytems mytems, final int amount) {
+        final List<ItemStack> list = new ArrayList<>();
         int left = amount;
         while (left > 0) {
             final ItemStack item = mytems.createItemStack();
@@ -182,6 +175,7 @@ public final class ShippingBin implements BlockBehavior.Ticking, BlockBehavior.R
             list.add(item);
             left -= stack;
         }
+        return list;
     }
 
     private void sendOverflow(final Block block, final UUID owner, final List<ItemStack> items) {
@@ -204,24 +198,35 @@ public final class ShippingBin implements BlockBehavior.Ticking, BlockBehavior.R
         }
     }
 
-    /** The payment the bin would make now. */
-    public static ShippingValue.Payment preview(final ItemStack[] items, final PersistentDataContainer tag) {
+    /** The crop value the bin would pay for now, or zero if nothing sells. */
+    public static double preview(final ItemStack[] items, final PersistentDataContainer tag) {
         double value = 0.0;
         for (ItemStack item : items) value += ShippingValue.of(item);
-        if (value <= 0.0) return new ShippingValue.Payment(0, 0, 0.0);
-        return ShippingValue.pay(value + tag.getOrDefault(CREDIT, PersistentDataType.DOUBLE, 0.0));
+        if (value <= 0.0) return 0.0;
+        return value + tag.getOrDefault(CREDIT, PersistentDataType.DOUBLE, 0.0);
     }
 
+    /**
+     * A payment in whole coins. What is left over for the next payment
+     * is mentioned, so that a small shipment does not look lost.
+     */
     public static Component describe(final ShippingValue.Payment payment) {
-        final List<Component> list = new ArrayList<>();
-        list.add(Mytems.RUBY.asComponent());
-        list.add(text(payment.rubies(), WHITE));
-        if (payment.emeraldCoins() > 0) {
-            list.add(text("  "));
-            list.add(Mytems.EMERALD_COIN.asComponent());
-            list.add(text(payment.emeraldCoins(), WHITE));
-        }
-        return textOfChildren(list.toArray(Component[]::new));
+        final Component coins = textOfChildren(Mytems.EMERALD_COIN, text(payment.emeraldCoins(), WHITE));
+        final String saved = formatCoins(payment.credit());
+        return "0".equals(saved)
+            ? coins
+            : textOfChildren(coins, text(" (" + saved + " saved for next time)", GRAY));
+    }
+
+    /** A pending crop value, with the fraction of a coin it has reached. */
+    private static Component describe(final double value) {
+        return textOfChildren(Mytems.EMERALD_COIN, text(formatCoins(value), WHITE));
+    }
+
+    /** Emerald Coins with up to two decimals, rounded down to never promise too much. */
+    static String formatCoins(final double value) {
+        return BigDecimal.valueOf(ShippingValue.coins(value) + 1e-9)
+            .setScale(2, RoundingMode.DOWN).stripTrailingZeros().toPlainString();
     }
 
     static ItemStack[] load(final PersistentDataContainer tag) {
@@ -282,11 +287,11 @@ public final class ShippingBin implements BlockBehavior.Ticking, BlockBehavior.R
                     blockRegistry().getPlacements().getRenderers().bind(display, block);
                 });
         }
-        final ShippingValue.Payment payment = preview(load(placement.getTag()), placement.getTag());
+        final double value = preview(load(placement.getTag()), placement.getTag());
         final List<TextDisplay> labels = findLabels(block);
-        for (int i = payment.isEmpty() ? 0 : 1; i < labels.size(); i += 1) labels.get(i).remove();
-        if (payment.isEmpty()) return;
-        final Component text = textOfChildren(describe(payment), Component.newline(), text(tiny("pays at midnight"), GRAY));
+        for (int i = value <= 0.0 ? 0 : 1; i < labels.size(); i += 1) labels.get(i).remove();
+        if (value <= 0.0) return;
+        final Component text = textOfChildren(describe(value), Component.newline(), text(tiny("pays at midnight"), GRAY));
         if (!labels.isEmpty()) {
             labels.get(0).text(text);
             return;
@@ -317,12 +322,12 @@ public final class ShippingBin implements BlockBehavior.Ticking, BlockBehavior.R
     private void open(final Player player, final PlacedBlock placement) {
         final Session session = placement.getCustomData(Session.class, Session::new);
         if (session.gui == null) {
-            final ShippingValue.Payment payment = preview(load(placement.getTag()), placement.getTag());
+            final double value = preview(load(placement.getTag()), placement.getTag());
             session.gui = new Gui(plugin)
                 .size(SIZE)
-                .title(payment.isEmpty()
+                .title(value <= 0.0
                        ? title(placement.getTag())
-                       : textOfChildren(title(placement.getTag()), text("  "), describe(payment)));
+                       : textOfChildren(title(placement.getTag()), text("  "), describe(value)));
             session.gui.setEditable(true);
             session.gui.getInventory().setContents(load(placement.getTag()));
             final Gui gui = session.gui;

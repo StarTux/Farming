@@ -32,14 +32,23 @@ public final class ShippingValueTest {
 
     @Test
     public void paymentKeepsTheValue() {
-        for (double value : new double[] {0.3, 1.0, 3.99, 39.9, 40.0, 123.45, 1000.0}) {
+        for (double value : new double[] {0.3, 1.0, 5.99, 6.0, 39.9, 123.45, 1000.0}) {
             final ShippingValue.Payment payment = ShippingValue.pay(value);
-            final double paid = payment.rubies() + payment.emeraldCoins() * FarmPrices.EMERALD_COIN_RUBIES + payment.credit();
+            final double paid = payment.emeraldCoins() * ShippingValue.CROP_VALUE_PER_COIN + payment.credit();
             Assert.assertEquals(value, paid, 1e-6);
-            Assert.assertTrue(payment.credit() >= 0.0 && payment.credit() < 1.0);
+            Assert.assertTrue(payment.credit() >= 0.0 && payment.credit() < ShippingValue.CROP_VALUE_PER_COIN);
         }
-        Assert.assertEquals(0, ShippingValue.pay(39.9).emeraldCoins());
-        Assert.assertEquals(1, ShippingValue.pay(40.0).emeraldCoins());
-        Assert.assertEquals(36, ShippingValue.pay(40.0).rubies());
+        Assert.assertEquals(0, ShippingValue.pay(5.99).emeraldCoins());
+        Assert.assertEquals(1, ShippingValue.pay(6.0).emeraldCoins());
+    }
+
+    @Test
+    public void pendingCoinsAreRoundedDown() {
+        Assert.assertEquals("0", ShippingBin.formatCoins(0.0));
+        Assert.assertEquals("0.41", ShippingBin.formatCoins(2.5));
+        Assert.assertEquals("0.99", ShippingBin.formatCoins(5.99));
+        Assert.assertEquals("1", ShippingBin.formatCoins(6.0));
+        Assert.assertEquals("1.25", ShippingBin.formatCoins(7.5));
+        Assert.assertEquals("100", ShippingBin.formatCoins(600.0));
     }
 }

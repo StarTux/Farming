@@ -21,13 +21,15 @@ public final class FarmPricesTest {
     }
 
     @Test
-    public void treatmentsLeaveAProfit() {
+    public void plantingsEarnCoinsAfterSeedAndTreatments() {
         final PriceTable table = new PriceTable();
         for (PlantVariety variety : PlantVariety.values()) {
             if (SeedTier.of(variety) == SeedTier.LOOT) continue;
             final PriceTable.Entry entry = table.entry(variety);
-            final double profit = entry.price().seedValue() * (PriceTable.RETURN - 1.0);
-            final double cost = PriceTable.careCost(variety, entry.result());
+            final FarmPrice price = entry.price();
+            final double profit = ShippingValue.coins(entry.result().items() * price.cropValue()) - price.emeraldCoins();
+            final double cost = PriceTable.careCost(variety, entry.result()) / FarmPrices.EMERALD_COIN_RUBIES;
+            assertTrue(variety + " earns " + profit + " coins", profit > 0.0);
             assertTrue(variety + " spends " + cost + " of " + profit + " on treatments", cost < profit * 0.5);
         }
     }

@@ -24,17 +24,6 @@ import static com.cavetale.farming.economy.PriceTable.ROUTINES;
  */
 public final class PriceReport {
     static final Path RESOURCE = Path.of("src", "main", "resources", FarmPrices.RESOURCE);
-    /** Crop bundles hold at least this many Emerald Coins, at most a stack. */
-    static final int MIN_BUNDLE_EMERALD_COINS = 8;
-    static final int[] BUNDLE_SIZES = {1, 2, 4, 8, 16, 32, 64};
-
-    /** The smallest bundle worth the minimum, or a stack. */
-    static int bundleSize(final double cropValue) {
-        for (int size : BUNDLE_SIZES) {
-            if (size * cropValue >= MIN_BUNDLE_EMERALD_COINS * FarmPrices.EMERALD_COIN_RUBIES) return size;
-        }
-        return BUNDLE_SIZES[BUNDLE_SIZES.length - 1];
-    }
 
     @Test
     public void write() throws IOException {
@@ -43,33 +32,31 @@ public final class PriceReport {
         final Map<PlantVariety, FarmPrice> prices = new EnumMap<>(PlantVariety.class);
         final List<String> lines = new ArrayList<>();
         lines.add("variety,tier,difficulty,min_hours,basis_hours,first_harvest_days,span_days,items,"
-                  + "seed_value,seed_rubies,seed_emerald_coins,crop_factor,crop_value,bundle,bundle_emerald_coins,"
-                  + "profit_per_day,profit_per_day_1h,profit_per_day_3h,care_cost,note");
+                  + "seed_value,seed_rubies,seed_emerald_coins,crop_factor,crop_value,crop_coins,"
+                  + "coins_per_day,coins_per_day_1h,coins_per_day_3h,care_cost,note");
         final int oneHour = PriceTable.routine(1.0);
         final int threeHours = PriceTable.routine(3.0);
         for (PlantVariety variety : PlantVariety.values()) {
             final PriceTable.Entry entry = table.entry(variety);
             if (entry == null) {
                 lines.add(String.join(",", variety.name(), SeedTier.of(variety).name(), "", "", "", "", "", "", "", "", "", "", "",
-                                      "", "", "", "", "", "", "no harvest at any routine"));
+                                      "", "", "", "", "", "no harvest at any routine"));
                 continue;
             }
             final FarmPrice price = entry.price();
             prices.put(variety, price);
             final HarvestSimulation.Result result = entry.result();
-            final int bundle = bundleSize(price.cropValue());
-            final long bundlePay = Math.max(1, Math.round(bundle * price.cropValue() / FarmPrices.EMERALD_COIN_RUBIES));
-            final double paidPerItem = bundlePay * (double) FarmPrices.EMERALD_COIN_RUBIES / bundle;
+            final double cropCoins = ShippingValue.coins(price.cropValue());
             lines.add(String.join(",", variety.name(), price.tier().name(), price.difficulty().name(),
                                   fmt(entry.minHours()), fmt(entry.basisHours()),
                                   fmt(result.firstHarvestDays()), fmt(result.spanDays()), fmt(result.items()),
                                   fmt(entry.seedValue()), price.sold() ? Integer.toString(price.rubies()) : "",
                                   price.sold() ? Integer.toString(price.emeraldCoins()) : "",
                                   String.format(Locale.ROOT, "%.4f", entry.cropFactor()), fmt(price.cropValue()),
-                                  Integer.toString(bundle), Long.toString(bundlePay),
-                                  profitPerDay(result, price.seedValue(), paidPerItem),
-                                  profitPerDay(table.result(variety, oneHour), price.seedValue(), paidPerItem),
-                                  profitPerDay(table.result(variety, threeHours), price.seedValue(), paidPerItem),
+                                  String.format(Locale.ROOT, "%.4f", cropCoins),
+                                  coinsPerDay(result, price.emeraldCoins(), cropCoins),
+                                  coinsPerDay(table.result(variety, oneHour), price.emeraldCoins(), cropCoins),
+                                  coinsPerDay(table.result(variety, threeHours), price.emeraldCoins(), cropCoins),
                                   fmt(PriceTable.careCost(variety, result)),
                                   price.sold() ? result.note() : "placeholder, set by hand"));
         }
@@ -125,8 +112,8 @@ public final class PriceReport {
         }
     }
 
-    /** Profit per day of span for a routine at the rounded prices. */
-    private static String profitPerDay(final HarvestSimulation.Result result, final double seed, final double crop) {
+    /** Emerald Coins earned per day of span for a routine, less the coins in the seed price. */
+    private static String coinsPerDay(final HarvestSimulation.Result result, final double seed, final double crop) {
         if (!result.viable()) return fmt(-seed / Math.max(1.0, result.spanDays()));
         return fmt((result.items() * crop - seed) / result.spanDays());
     }
