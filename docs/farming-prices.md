@@ -50,10 +50,9 @@ shipped prices no longer match the current rules and formula.
   beyond its seeds, so a starter plot makes 0.50. This sets the scale of crop
   values. Seeds cost less than that in coins, see below.
 - The tier multiplies that profit: starter 1, step 2, goal 4, tree 12.
-- Difficulty multiplies it again. It is the least daily time that reaches
-  a first harvest: easy up to half an hour (1), medium up to 1.5 hours
-  (1.25), hard beyond (1.5). It only makes up for the risk of losing the
-  seed. Longer sessions already raise the yield of these crops.
+- Difficulty multiplies it again: demanding crops by 1.25, very demanding
+  ones by 1.5. It only makes up for the risk of losing the seed. Longer
+  sessions already raise the yield of these crops. See below.
 - A planting yields crops worth 2.5 times its seed value.
 
 From those:
@@ -98,12 +97,28 @@ multipliers live in `SeedTier` and `CareDifficulty`.
   End crops, glowroot and glow berries. The vendor sells no seed. Their
   crop values are placeholders at the goal rate, to be set by hand.
 
-Medium crops: rice, Russet, eggplant, bell pepper, jalapeño, blueberry.
-Hard crops: Piri (three hours) and gooseberry (four).
+### Difficulty
+
+Difficulty is the least days a week with a two-hour visit that reach a
+harvest, on whichever weekday the crop is planted. It is `days_per_week`
+in the CSV, where 4 means four or fewer and 8 that daily visits are too
+short. Missed days matter far more than short ones, because a plant
+catches up at most one day, and only as far as its water lasts.
+
+| Difficulty | Days a week | Seeds in the shop |
+| --- | ---: | --- |
+| Easy | up to 4 | all others |
+| Moderate | 5 | both grapes, pineapple, garlic, tomato, Red Potato, Russet |
+| Demanding | 6–7 | coffee, blueberry, rice, eggplant, bell pepper, jalapeño |
+| Very demanding | 7, for 3–4 hours | Piri, gooseberry |
+
+Trees and seaweed count as easy without a simulation. Trees need water only
+until the trunk appears, and seaweed never.
 
 Demanding crops are intended. Players who stay online, idle or share a
-farm can tend them, and others can buy their harvest. Seed lore marks
-medium crops as demanding and hard crops as very demanding. Difficulty
+farm can tend them, and others can buy their harvest. Seed lore says how
+often a crop needs care, with a red warning on very demanding ones.
+Difficulty
 raises the price ballpark without matching the effort exactly. A crop is
 a problem only if the seasons leave no time to reach a harvest, or if it
 needs most of the day.
@@ -167,8 +182,8 @@ Emerald Coins a planting earns.
    and Yellow Pitaya used to pack a planting's value into two and five
    fruit, so a single bug or crow took half of it. Their harvests now
    give 2–3 and 4–6 fruit.
-2. Below their difficulty's hours, medium and hard crops never reach a
-   harvest and the seed is lost. Their seed lore says they are demanding.
+2. With fewer days of care than their difficulty asks for, crops may never
+   reach a harvest and the seed is lost. Their seed lore says so.
 3. A tree earns its return within two years. After that it keeps bearing
    forever at no seed cost. Limited
    perennials last 2–29 farming years, so they are nearly as endless.
@@ -177,8 +192,8 @@ Emerald Coins a planting earns.
    habitat. Infernal Nether Wart is ready within a day, Gloomrot and
    chorus fruit take three. Loot prices should be set by hand.
 5. Loot crops get their difficulty by hand in `PriceTable.LOOT_DIFFICULTY`,
-   since special supplies, timing and slow growth are care that hours do
-   not measure.
+   since special supplies, timing and slow growth are care that visits
+   do not measure.
 
 ## Hours a day
 
@@ -212,6 +227,4 @@ least hours a day for a first harvest, half and 90% of the all-day yield.
   source. A small reward with a limit per farming year could work.
 - Demand which rewards variety, such as rotating orders with a bonus. It
   should never pay less than the price in the tooltip.
-- Crops which need care almost every day fail for players who skip days.
-  Their seed lore only mentions demanding daily care.
 - Hand-set prices for loot crops.

@@ -12,20 +12,22 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 public final class FarmPricesTest {
+    /** Shared, because it keeps its simulations. */
+    private static final PriceTable TABLE = new PriceTable();
+
     /** Rules, tiers and the formula must match the shipped prices. */
     @Test
     public void resourceIsCurrent() {
-        final Map<PlantVariety, FarmPrice> expected = new PriceTable().prices();
+        final Map<PlantVariety, FarmPrice> expected = TABLE.prices();
         assertEquals("Prices are stale. Run mvn -o test -Dtest=PriceReport -Dfarming.prices=true",
                      FarmPrices.serialize(expected), FarmPrices.serialize(FarmPrices.all()));
     }
 
     @Test
     public void plantingsEarnCoinsAfterSeedAndTreatments() {
-        final PriceTable table = new PriceTable();
         for (PlantVariety variety : PlantVariety.values()) {
             if (SeedTier.of(variety) == SeedTier.LOOT) continue;
-            final PriceTable.Entry entry = table.entry(variety);
+            final PriceTable.Entry entry = TABLE.entry(variety);
             final FarmPrice price = entry.price();
             final double profit = ShippingValue.coins(entry.result().items() * price.cropValue()) - price.coinsPerSeed();
             final double cost = PriceTable.careCost(variety, entry.result());
@@ -37,10 +39,9 @@ public final class FarmPricesTest {
     /** Rounding to whole coins must keep the return close to the tier's. */
     @Test
     public void seedsEarnTheirTiersReturn() {
-        final PriceTable table = new PriceTable();
         for (PlantVariety variety : PlantVariety.values()) {
             if (SeedTier.of(variety) == SeedTier.LOOT) continue;
-            final PriceTable.Entry entry = table.entry(variety);
+            final PriceTable.Entry entry = TABLE.entry(variety);
             final FarmPrice price = entry.price();
             final double earned = ShippingValue.coins(entry.result().items() * price.cropValue());
             assertEquals(variety.name(), price.tier().coinReturn, earned / price.coinsPerSeed(), 0.15);
@@ -55,6 +56,19 @@ public final class FarmPricesTest {
             if (price == null) continue;
             assertEquals(variety.name(), price.tier() == SeedTier.STARTER, price.rubies() > 0);
         }
+    }
+
+    /** The seed warns of the care it needs, and harder crops never need less. */
+    @Test
+    public void difficultyMatchesTheDaysOfCare() {
+        for (PlantVariety variety : PlantVariety.values()) {
+            final FarmPrice price = FarmPrices.of(variety);
+            if (price == null || !price.sold()) continue;
+            assertEquals(variety.name(), CareDifficulty.of(TABLE.daysPerWeek(variety)), price.difficulty());
+        }
+        assertEquals(CareDifficulty.DEMANDING, FarmPrices.of(PlantVariety.ARABICA_COFFEE).difficulty());
+        assertEquals(CareDifficulty.VERY_DEMANDING, FarmPrices.of(PlantVariety.GOOSEBERRY).difficulty());
+        assertEquals(CareDifficulty.EASY, FarmPrices.of(PlantVariety.HARD_WHEAT).difficulty());
     }
 
     /** Neither a player without rubies nor one without coins may get stuck. */

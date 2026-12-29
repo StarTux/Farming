@@ -20,8 +20,8 @@ import static net.kyori.adventure.text.format.NamedTextColor.*;
  * and the favorite climate. Paragraphs are separated by empty lines
  * and the traits by a divider.
  *
- * Paragraphs may highlight words with {@link #key(Object)} and show
- * mouse buttons with {@link #RIGHT_CLICK} and {@link #LEFT_CLICK}.
+ * Paragraphs may highlight words with {@link #key(Object)} or
+ * {@link #warning(String)} and show mouse buttons with {@link #RIGHT_CLICK} and {@link #LEFT_CLICK}.
  */
 public final class PlantLore {
     /** Matches the frame of the farming tooltip style. */
@@ -30,8 +30,10 @@ public final class PlantLore {
     public static final String LEFT_CLICK = "\u0005";
     private static final char KEY_START = '\u0002';
     private static final char KEY_END = '\u0003';
+    private static final char WARNING_START = '\u0006';
     private static final TextColor TEXT_COLOR = GRAY;
     private static final TextColor KEY_COLOR = WHITE;
+    private static final TextColor WARNING_COLOR = RED;
     /** A mouse icon is about as wide as two letters. */
     private static final int ICON_LENGTH = 2;
     /**
@@ -52,6 +54,11 @@ public final class PlantLore {
     /** Highlight a key word or value in a paragraph. */
     public static String key(final Object value) {
         return KEY_START + String.valueOf(value) + KEY_END;
+    }
+
+    /** Color a warning in a paragraph. */
+    public static String warning(final String value) {
+        return WARNING_START + value + KEY_END;
     }
 
     /** One paragraph of instructions, separated from the others by an empty line. */
@@ -102,7 +109,7 @@ public final class PlantLore {
         final List<Component> lines = new ArrayList<>();
         TextComponent.Builder line = text().color(TEXT_COLOR);
         int length = 0;
-        boolean highlight = false;
+        TextColor highlight = null;
         for (String word : text.split(" ")) {
             final int wordLength = visibleLength(word);
             if (length > 0 && length + 1 + wordLength > ITEM_LORE_WIDTH) {
@@ -116,15 +123,17 @@ public final class PlantLore {
             }
             final StringBuilder run = new StringBuilder();
             for (char c : word.toCharArray()) {
-                if (c != KEY_START && c != KEY_END && !isIcon(c)) {
+                if (!isMarkup(c) && !isIcon(c)) {
                     run.append(c);
                     continue;
                 }
                 appendRun(line, run, highlight);
                 if (c == KEY_START) {
-                    highlight = true;
+                    highlight = KEY_COLOR;
+                } else if (c == WARNING_START) {
+                    highlight = WARNING_COLOR;
                 } else if (c == KEY_END) {
-                    highlight = false;
+                    highlight = null;
                 } else {
                     line.append(c == RIGHT_CLICK.charAt(0) ? Mytems.MOUSE_RIGHT : Mytems.MOUSE_LEFT);
                 }
@@ -136,10 +145,14 @@ public final class PlantLore {
         return lines;
     }
 
-    private static void appendRun(final TextComponent.Builder line, final StringBuilder run, final boolean highlight) {
+    private static void appendRun(final TextComponent.Builder line, final StringBuilder run, final TextColor highlight) {
         if (run.isEmpty()) return;
-        line.append(highlight ? text(run.toString(), KEY_COLOR) : text(run.toString()));
+        line.append(highlight != null ? text(run.toString(), highlight) : text(run.toString()));
         run.setLength(0);
+    }
+
+    private static boolean isMarkup(final char c) {
+        return c == KEY_START || c == KEY_END || c == WARNING_START;
     }
 
     private static boolean isIcon(final char c) {
@@ -151,7 +164,7 @@ public final class PlantLore {
         for (char c : word.toCharArray()) {
             if (isIcon(c)) {
                 result += ICON_LENGTH;
-            } else if (c != KEY_START && c != KEY_END) {
+            } else if (!isMarkup(c)) {
                 result += 1;
             }
         }

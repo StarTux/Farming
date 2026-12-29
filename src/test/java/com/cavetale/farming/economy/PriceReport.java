@@ -31,7 +31,7 @@ public final class PriceReport {
         final PriceTable table = new PriceTable();
         final Map<PlantVariety, FarmPrice> prices = new EnumMap<>(PlantVariety.class);
         final List<String> lines = new ArrayList<>();
-        lines.add("variety,tier,difficulty,min_hours,basis_hours,first_harvest_days,span_days,items,"
+        lines.add("variety,tier,difficulty,days_per_week,min_hours,basis_hours,first_harvest_days,span_days,items,"
                   + "seed_value,seed_rubies,seed_emerald_coins,seed_bundle,seed_return,crop_factor,crop_value,crop_coins,"
                   + "coins_per_day,coins_per_day_1h,coins_per_day_3h,care_cost,note");
         final int oneHour = PriceTable.routine(1.0);
@@ -39,7 +39,7 @@ public final class PriceReport {
         for (PlantVariety variety : PlantVariety.values()) {
             final PriceTable.Entry entry = table.entry(variety);
             if (entry == null) {
-                lines.add(String.join(",", variety.name(), SeedTier.of(variety).name(), "", "", "", "", "", "", "", "", "", "", "",
+                lines.add(String.join(",", variety.name(), SeedTier.of(variety).name(), "", "", "", "", "", "", "", "", "", "", "", "",
                                       "", "", "", "", "", "", "", "no harvest at any routine"));
                 continue;
             }
@@ -48,6 +48,7 @@ public final class PriceReport {
             final HarvestSimulation.Result result = entry.result();
             final double cropCoins = ShippingValue.coins(price.cropValue());
             lines.add(String.join(",", variety.name(), price.tier().name(), price.difficulty().name(),
+                                  Integer.toString(table.daysPerWeek(variety)),
                                   fmt(entry.minHours()), fmt(entry.basisHours()),
                                   fmt(result.firstHarvestDays()), fmt(result.spanDays()), fmt(result.items()),
                                   fmt(entry.seedValue()), price.rubies() > 0 ? Integer.toString(price.rubies()) : "",

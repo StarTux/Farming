@@ -1,6 +1,7 @@
 package com.cavetale.farming.economy;
 
 import com.cavetale.farming.PlantVariety;
+import com.cavetale.farming.crop.CropRules;
 import com.cavetale.farming.pest.Pest;
 import com.cavetale.mytems.Mytems;
 import com.cavetale.mytems.item.garden.PlantSpray;
@@ -25,25 +26,28 @@ public final class PriceTable {
     static final double BUNDLE_BELOW_COINS = 5.0;
     /** Daily routine the prices assume, unless a crop needs more. */
     static final double BASIS_HOURS = 2.0;
+    /** Fewer days of visits a week are not told apart. */
+    static final int MIN_DAYS_PER_WEEK = 4;
     /** Daily routines to simulate, up to a farm left loaded all day. */
     static final double[] ROUTINES = {0.5, 1, 1.5, 2, 3, 4, 6, 8, 12, 24};
 
     /**
-     * Loot crops need care that hours cannot measure: special supplies,
+     * Loot crops need care that visits cannot measure: special supplies,
      * timing or slow growth. Their difficulty is set by hand.
      */
     static final Map<PlantVariety, CareDifficulty> LOOT_DIFFICULTY = Map.ofEntries(
-        Map.entry(PlantVariety.MIDNIGHT_DRAGONBLOOM, CareDifficulty.HARD),
-        Map.entry(PlantVariety.FALSE_PICKLE, CareDifficulty.HARD),
-        Map.entry(PlantVariety.BLUESHELL_BANANA, CareDifficulty.HARD),
-        Map.entry(PlantVariety.TURBO_COFFEE, CareDifficulty.MEDIUM),
-        Map.entry(PlantVariety.CANDY_GRAPE, CareDifficulty.MEDIUM),
-        Map.entry(PlantVariety.SUNSET_TEA, CareDifficulty.MEDIUM),
-        Map.entry(PlantVariety.GLOOMROT_NETHER_WART, CareDifficulty.MEDIUM),
-        Map.entry(PlantVariety.ETHEREAL_CHORUS_FRUIT, CareDifficulty.MEDIUM),
-        Map.entry(PlantVariety.SPICY_FIG, CareDifficulty.MEDIUM));
+        Map.entry(PlantVariety.MIDNIGHT_DRAGONBLOOM, CareDifficulty.VERY_DEMANDING),
+        Map.entry(PlantVariety.FALSE_PICKLE, CareDifficulty.VERY_DEMANDING),
+        Map.entry(PlantVariety.BLUESHELL_BANANA, CareDifficulty.VERY_DEMANDING),
+        Map.entry(PlantVariety.TURBO_COFFEE, CareDifficulty.DEMANDING),
+        Map.entry(PlantVariety.CANDY_GRAPE, CareDifficulty.DEMANDING),
+        Map.entry(PlantVariety.SUNSET_TEA, CareDifficulty.DEMANDING),
+        Map.entry(PlantVariety.GLOOMROT_NETHER_WART, CareDifficulty.DEMANDING),
+        Map.entry(PlantVariety.ETHEREAL_CHORUS_FRUIT, CareDifficulty.DEMANDING),
+        Map.entry(PlantVariety.SPICY_FIG, CareDifficulty.DEMANDING));
 
     private final Map<PlantVariety, HarvestSimulation.Result[]> results = new EnumMap<>(PlantVariety.class);
+    private final Map<PlantVariety, Integer> daysPerWeek = new EnumMap<>(PlantVariety.class);
     private final HarvestSimulation[] sims = new HarvestSimulation[ROUTINES.length];
 
     /**
@@ -95,6 +99,27 @@ public final class PriceTable {
         return array[routine];
     }
 
+    /**
+     * The least days a week of visits of BASIS_HOURS which reach a
+     * harvest, no matter on which weekday it is planted. The result is 4
+     * for 4 or less, and 8 if daily visits are not enough. Trees need
+     * water only as saplings and seaweed never, so both are always 4.
+     */
+    int daysPerWeek(final PlantVariety variety) {
+        if (!(variety.getRules() instanceof CropRules)) return MIN_DAYS_PER_WEEK;
+        return daysPerWeek.computeIfAbsent(variety, PriceTable::simulateDaysPerWeek);
+    }
+
+    private static int simulateDaysPerWeek(final PlantVariety variety) {
+        for (int days = 7; days >= MIN_DAYS_PER_WEEK; days -= 1) {
+            for (int shift = 0; shift < 7; shift += 1) {
+                if (!new HarvestSimulation(BASIS_HOURS, days, shift).run(variety).viable()) return days + 1;
+                if (days == 7) break;
+            }
+        }
+        return MIN_DAYS_PER_WEEK;
+    }
+
     static int routine(final double hours) {
         for (int i = 0; i < ROUTINES.length; i += 1) {
             if (ROUTINES[i] == hours) return i;
@@ -113,7 +138,7 @@ public final class PriceTable {
         while (!result(variety, basis).viable()) basis += 1;
         final HarvestSimulation.Result result = result(variety, basis);
         final SeedTier tier = SeedTier.of(variety);
-        final CareDifficulty difficulty = LOOT_DIFFICULTY.getOrDefault(variety, CareDifficulty.of(ROUTINES[least]));
+        final CareDifficulty difficulty = LOOT_DIFFICULTY.getOrDefault(variety, CareDifficulty.of(daysPerWeek(variety)));
         final double profitPerDay = PROFIT_PER_PLOT_DAY * tier.profitFactor * difficulty.profitFactor;
         // Net profit per day of span = seed * (RETURN - 1) / span.
         final double value = profitPerDay * result.spanDays() / (RETURN - 1.0);

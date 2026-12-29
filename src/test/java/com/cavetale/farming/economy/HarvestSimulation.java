@@ -23,10 +23,12 @@ import com.cavetale.farming.tree.FruitTreeRules;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import org.bukkit.persistence.PersistentDataContainer;
 
 /**
- * How much one planting yields for a player who visits once a day
+ * How much one planting yields for a player who visits once a day,
+ * or on some days of the week,
  * for a fixed number of hours, refills dry soil whenever possible and
  * picks everything as soon as it is ripe. Ground crops replay the
  * order of CropTick with the real progress, clock and water code.
@@ -70,10 +72,27 @@ public final class HarvestSimulation {
         }
     }
 
+    /** Days visited in a week, by their number from 4 to 7. No more than two days in a row are missed. */
+    private static final Map<Integer, String> WEEKS = Map.of(4, "1101100", 5, "1111100", 6, "1111110", 7, "1111111");
     private final int visitMinutes;
+    private final String week;
+    private final int weekShift;
 
     public HarvestSimulation(final double visitHours) {
+        this(visitHours, 7, 0);
+    }
+
+    /**
+     * A player who misses days. Only ground crops take missed days into
+     * account.
+     *
+     * @param daysPerWeek Days with a visit, from 4 to 7.
+     * @param weekShift Days into the week on which the first year starts.
+     */
+    public HarvestSimulation(final double visitHours, final int daysPerWeek, final int weekShift) {
         this.visitMinutes = (int) Math.round(visitHours * 60);
+        this.week = WEEKS.get(daysPerWeek);
+        this.weekShift = weekShift;
     }
 
     public Result run(final PlantVariety variety) {
@@ -122,6 +141,8 @@ public final class HarvestSimulation {
     }
 
     boolean online(final long minute) {
+        final long day = Math.floorDiv(minute - VISIT_START, (long) DAY) + weekShift;
+        if (week.charAt((int) Math.floorMod(day, (long) week.length())) == '0') return false;
         final long time = Math.floorMod(minute, DAY);
         return Math.floorMod(time - VISIT_START, DAY) < visitMinutes;
     }

@@ -2,7 +2,6 @@ package com.cavetale.farming;
 
 import com.cavetale.core.event.block.PlayerBlockAbilityQuery;
 import com.cavetale.farming.crop.Pollination;
-import com.cavetale.farming.economy.CareDifficulty;
 import com.cavetale.farming.economy.FarmPrice;
 import com.cavetale.farming.economy.FarmPrices;
 import com.cavetale.farming.economy.ShippingValue;
@@ -67,11 +66,8 @@ public final class PlantingItem implements Mytem {
         // Care notes share one paragraph to keep the tooltip on screen.
         final List<String> care = new ArrayList<>();
         final FarmPrice price = FarmPrices.of(variety);
-        if (price != null && price.difficulty() == CareDifficulty.MEDIUM) {
-            care.add(PlantLore.key("Demanding") + ": needs regular care.");
-        } else if (price != null && price.difficulty() == CareDifficulty.HARD) {
-            care.add(PlantLore.key("Very demanding") + ": needs constant care.");
-        }
+        final String demand = price != null ? describeCare(price) : null;
+        if (demand != null) care.add(demand);
         final double pollination = Pollination.share(variety);
         if (pollination > 0.0) {
             care.add(PlantLore.key("Bees") + " or a " + PlantLore.key("Pollinator Brush") + " pollinate its flowers."
@@ -86,6 +82,24 @@ public final class PlantingItem implements Mytem {
         final Component sale = ShippingValue.describe(variety);
         if (sale != null) lore.trait("sells for", sale);
         return lore.lines();
+    }
+
+    /** What care a seed demands, or null if it is easy. */
+    private static String describeCare(final FarmPrice price) {
+        if (!price.sold()) {
+            // Rare finds are rated by hand for special needs, not for daily care.
+            return switch (price.difficulty()) {
+            case EASY, MODERATE -> null;
+            case DEMANDING -> PlantLore.key("Demanding") + ": needs regular care.";
+            case VERY_DEMANDING -> PlantLore.key("Very demanding") + ": needs constant care.";
+            };
+        }
+        return switch (price.difficulty()) {
+        case EASY -> null;
+        case MODERATE -> "Needs care " + PlantLore.key("most days") + ".";
+        case DEMANDING -> "Needs care " + PlantLore.key("almost every day") + ", or it won't bear.";
+        case VERY_DEMANDING -> PlantLore.warning("Needs hours of care every day. Not for casual farmers!");
+        };
     }
 
     @Override
