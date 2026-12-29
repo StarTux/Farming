@@ -32,6 +32,7 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataContainer;
+import static com.cavetale.farming.stats.FarmStats.stats;
 import static com.cavetale.farming.tree.FruitTree.choose;
 import static com.cavetale.farming.tree.FruitTree.placements;
 import static com.cavetale.farming.tree.TreeGrowthRules.FIRST_LOG_DAY;
@@ -86,14 +87,14 @@ final class TreeDiseases {
         if (!state.blighted.isEmpty()) {
             if (roll(raining ? BLIGHT_SPREAD_RAIN : BLIGHT_SPREAD_DRY)) spreadBlight(choose(state.blighted).block());
         } else if (raining && roll(BLIGHT_CHANCE)) {
-            blightLeaf(state);
+            if (blightLeaf(state)) stats().caughtPest(tag);
         }
         if (!flightSeason(season)) return;
         if (!state.infested.isEmpty()) {
             if (roll(BEETLE_GNAW_CHANCE)) gnaw(state);
             if (roll(BEETLE_FLIGHT_CHANCE)) fly(root);
         } else if (roll(BEETLE_CHANCE * healthyLogs(state).size())) {
-            infestLog(state);
+            if (infestLog(state)) stats().caughtPest(tag);
         }
     }
 
@@ -136,7 +137,10 @@ final class TreeDiseases {
                                                   random.nextInt(-BLIGHT_REACH, BLIGHT_REACH + 1));
             if (!FruitTreeParts.loaded(target)) continue;
             final PlacedBlock placement = placements().findAt(target);
-            if (placement != null && placement.type().behavior() instanceof FruitTree other && other.blight(target)) return;
+            if (placement != null && placement.type().behavior() instanceof FruitTree other && other.blight(target)) {
+                other.recordBlight(placement.root());
+                return;
+            }
         }
     }
 
@@ -190,7 +194,17 @@ final class TreeDiseases {
         final Part otherRoot = parts.find(other);
         if (otherRoot == null || otherRoot.kind() != Kind.SOIL) return;
         final TreeSurvey state = new TreeSurvey(parts, profile, otherRoot);
-        if (!state.incomplete) infestLog(state);
+        if (state.incomplete) return;
+        final boolean healthy = state.infested.isEmpty();
+        if (infestLog(state) && healthy) stats().caughtPest(placement.getTag());
+    }
+
+    /** Count the first scorched leaf on a tree, which may have caught it from another. */
+    void recordBlight(final Block soil) {
+        final Part root = soil == null ? null : parts.find(soil);
+        if (root == null || root.kind() != Kind.SOIL) return;
+        final TreeSurvey state = new TreeSurvey(parts, profile, root);
+        if (!state.incomplete && state.blighted.size() == 1) stats().caughtPest(placements().getTag(soil));
     }
 
     /** Restore the diseased parts. Return what was cured. */
@@ -233,6 +247,7 @@ final class TreeDiseases {
             player.playSound(player, Sound.BLOCK_NOTE_BLOCK_BASS, SoundCategory.MASTER, 0.6f, 0.7f);
             return true;
         }
+        stats().treated(player, PlacedBlock.at(soil));
         final Location location = event.getClickedBlock().getLocation().add(0.5, 0.5, 0.5);
         location.getWorld().spawnParticle(Particle.HAPPY_VILLAGER, location, 12, 0.5, 0.5, 0.5, 0.0);
         location.getWorld().playSound(location, Sound.BLOCK_FIRE_EXTINGUISH, SoundCategory.PLAYERS, 0.5f, 1.4f);

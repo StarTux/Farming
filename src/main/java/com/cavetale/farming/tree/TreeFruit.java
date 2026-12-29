@@ -7,6 +7,7 @@ import com.cavetale.farming.tree.FruitTreeParts.Kind;
 import com.cavetale.farming.tree.FruitTreeParts.Part;
 import com.cavetale.farming.tree.FruitTreeProfile.Shape;
 import com.cavetale.mytems.block.PlacedBlock;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -25,6 +26,7 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.util.Vector;
+import static com.cavetale.farming.stats.FarmStats.stats;
 import static com.cavetale.farming.tree.FruitTree.HORIZONTAL;
 import static com.cavetale.farming.tree.FruitTree.choose;
 import static com.cavetale.farming.tree.FruitTree.isFree;
@@ -47,7 +49,10 @@ final class TreeFruit {
         if (sites.isEmpty()) return;
         if (!decorative && ThreadLocalRandom.current().nextInt(100) >= fruitChance(sites.size())) return;
         final int amount = profile.shape() == Shape.BANANA ? ThreadLocalRandom.current().nextInt(3, 6) : 1;
-        if (placeFruit(choose(sites), amount) && !decorative) variety.getFruiting().consume(tag);
+        if (placeFruit(choose(sites), amount) && !decorative) {
+            variety.getFruiting().consume(tag);
+            stats().ripened(tag, Instant.now());
+        }
     }
 
     boolean isFull(final TreeSite site, final TreeSurvey state) {
@@ -73,6 +78,7 @@ final class TreeFruit {
                     return true;
                 });
             displays.renderVine(block);
+            stats().harvested(player, PlacedBlock.at(placement.root()), part.fruit());
             dropFruit(block, part.fruit());
         }
     }
@@ -154,11 +160,15 @@ final class TreeFruit {
         if (block.getType() != fruitBlock || !block.getChunk().isEntitiesLoaded()) return;
         final int amount = placement.getTag().getOrDefault(FRUIT, PersistentDataType.INTEGER, 0);
         if (amount < 1 || GrowthLock.isLocked(placement) || !PlayerBlockAbilityQuery.Action.BUILD.query(event.getPlayer(), block)) return;
+        // An unlocked part has a root.
+        final PlacedBlock root = PlacedBlock.at(placement.root());
         if (profile.fruitOnWood()) {
             final Part pod = parts.find(block);
             if (pod == null || pod.kind() != Kind.POD) return;
+            stats().harvested(event.getPlayer(), root, amount);
             destruction.removePart(pod, null);
         } else {
+            stats().harvested(event.getPlayer(), root, amount);
             placements().editTag(block, writable -> {
                     writable.remove(FRUIT);
                     return true;

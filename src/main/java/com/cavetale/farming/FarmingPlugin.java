@@ -9,4 +9,9 @@ public final class FarmingPlugin extends JavaPlugin {
     public void onEnable() {
         farming.enable();
     }
+
+    @Override
+    public void onDisable() {
+        farming.disable();
+    }
 }

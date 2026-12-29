@@ -11,6 +11,7 @@ import com.cavetale.farming.pest.Pest;
 import com.cavetale.farming.pest.Weed;
 import com.cavetale.farming.season.SeasonCycle;
 import com.cavetale.farming.season.SeasonWindow;
+import com.cavetale.farming.stats.EndReason;
 import com.cavetale.mytems.Mytems;
 import com.cavetale.mytems.block.PlacedBlock;
 import java.time.Duration;
@@ -51,6 +52,7 @@ import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataContainer;
 import static com.cavetale.farming.Farming.farming;
+import static com.cavetale.farming.stats.FarmStats.stats;
 
 /**
  * Pests and diseases of ground crops. A loaded crop checks once per
@@ -250,6 +252,7 @@ public final class CropPests {
         case WITHERING -> {
             spread(root, pest, 1, SPREAD_CHANCE);
             if (roll(DAMAGE_CHANCE) && !setBack(plant, root)) {
+                stats().ended(root.getTag(), EndReason.WITHERED);
                 plant.removePlant(soil, plant.stageIndex(root.getTag()));
                 soil.getWorld().playSound(soil.getLocation().add(0.5, 1.0, 0.5), Sound.ENTITY_WITHER_SKELETON_STEP,
                                           SoundCategory.BLOCKS, 1f, 0.6f);
@@ -281,6 +284,7 @@ public final class CropPests {
 
     /** Store the condition and show it. Pass null to cure. */
     public static void setPest(final PlacedBlock root, final Pest pest) {
+        if (pest != null && of(root.getTag()) == null) stats().caughtPest(root.getTag());
         setCondition(root.getTag(), pest);
         root.save();
         ((CropBlock) root.type().behavior()).refreshCondition(root, Instant.now());
@@ -438,6 +442,7 @@ public final class CropPests {
         } else if (!setBack(plant, root)) {
             return false;
         }
+        stats().lostToPests(root.getTag());
         FarmingKeys.RIPE_SINCE.remove(root.getTag());
         FarmingKeys.PEST_INCIDENT.setString(root.getTag(), Pest.CROWS.getKey());
         root.save();
@@ -589,6 +594,7 @@ public final class CropPests {
         }
         event.setCancelled(true);
         if (!PlayerBlockAbilityQuery.Action.BUILD.query(player, soil)) return true;
+        stats().treated(player, root);
         final Location location = soil.getLocation().add(0.5, 1.4, 0.5);
         switch (cures) {
         case BUGS -> {

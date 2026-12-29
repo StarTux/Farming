@@ -63,6 +63,14 @@
       <scope>provided</scope>
     </dependency>
 
+    <!-- SQL, for statistics -->
+    <dependency>
+      <groupId>com.winthier.sql</groupId>
+      <artifactId>sql</artifactId>
+      <version>0.1-SNAPSHOT</version>
+      <scope>provided</scope>
+    </dependency>
+
     <!-- JUnit Testing -->
     <dependency>
       <groupId>junit</groupId>

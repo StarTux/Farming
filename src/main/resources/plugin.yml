@@ -16,6 +16,7 @@ depend:
 softdepend:
 - Connect
 - Inventory
+- SQL
 
 commands:
 

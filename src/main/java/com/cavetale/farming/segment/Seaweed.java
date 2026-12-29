@@ -11,6 +11,7 @@ import com.cavetale.farming.PlantVariety;
 import com.cavetale.farming.inspection.PlantDebug;
 import com.cavetale.farming.inspection.PlantOverview;
 import com.cavetale.farming.season.SeasonCycle;
+import com.cavetale.farming.stats.EndReason;
 import com.cavetale.mytems.block.BlockPlacements;
 import com.cavetale.mytems.block.BlockRegistry;
 import com.cavetale.mytems.block.BlockType;
@@ -30,6 +31,7 @@ import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.plugin.Plugin;
 import static com.cavetale.farming.inspection.PlantDebug.field;
+import static com.cavetale.farming.stats.FarmStats.stats;
 
 public final class Seaweed implements PlantBehavior, PlantSegments.Grower {
     private static final int MIN_SKYLIGHT = 5;
@@ -145,6 +147,7 @@ public final class Seaweed implements PlantBehavior, PlantSegments.Grower {
         if (!soil.equals(placement.root()) || !soil.getChunk().isEntitiesLoaded()) return;
         final int size = substrate(soil) ? height(soil) : 0;
         if (size == 0) {
+            stats().ended(placement.getTag(), EndReason.HABITAT);
             trim(soil, 0, now);
             return;
         }
@@ -190,6 +193,8 @@ public final class Seaweed implements PlantBehavior, PlantSegments.Grower {
             render(soil, size, size + 1);
             render(soil, size + 1, size + 1);
             FarmingKeys.GROWTH_STAGE.setInt(tag, size + 1);
+            // Anything above the sprout can be cut.
+            stats().ripened(tag, now);
         }
         FarmingKeys.GROWTH_START.setInstant(tag, forced ? now : GrowthClock.advance(tag, now));
         placement.save();
@@ -250,6 +255,8 @@ public final class Seaweed implements PlantBehavior, PlantSegments.Grower {
                 return;
             }
         }
+        if (!locked) stats().harvested(player, placements.findAt(soil), player.getGameMode() == GameMode.CREATIVE ? 0 : size - keep);
+        if (keep == 0) stats().dugUp(player, placements.findAt(soil), EndReason.DUG_UP);
         trim(soil, keep, now);
         if (!locked && player.getGameMode() != GameMode.CREATIVE) {
             soil.getWorld().dropItem(soil.getLocation().add(0.5, keep + 1.5, 0.5), variety.getHarvestItem().createItemStack(size - keep));
@@ -268,6 +275,7 @@ public final class Seaweed implements PlantBehavior, PlantSegments.Grower {
     @Override
     public void onBlockBreakAllowed(final BlockBreakEvent event, final PlacedBlock placement) {
         GrowthLock.suppressDrops(event, placement);
+        stats().dugUp(event.getPlayer(), placement, EndReason.DUG_UP);
         trim(placement.block(), 0, Instant.now());
     }
 

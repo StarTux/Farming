@@ -99,6 +99,8 @@ public final class GreenThumb implements Mytem {
         for (final Component line : locked ? overview.lockedLines() : overview.lines()) {
             player.sendMessage(line);
         }
+        final Component planter = root != null ? PlanterNote.of(PlacedBlock.at(root).getTag(), Instant.now()) : null;
+        if (planter != null) player.sendMessage(planter);
         player.sendMessage("");
     }
 }

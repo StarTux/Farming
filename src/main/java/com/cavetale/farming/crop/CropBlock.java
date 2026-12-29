@@ -16,6 +16,7 @@ import com.cavetale.farming.inspection.PlantOverview;
 import com.cavetale.farming.pest.Pest;
 import com.cavetale.farming.pest.PestMarker;
 import com.cavetale.farming.season.SeasonCycle;
+import com.cavetale.farming.stats.EndReason;
 import com.cavetale.mytems.block.BlockBehavior;
 import com.cavetale.mytems.block.BlockRegistry;
 import com.cavetale.mytems.block.BlockType;
@@ -27,6 +28,7 @@ import java.util.stream.IntStream;
 import lombok.Getter;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
@@ -40,6 +42,7 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.plugin.Plugin;
+import static com.cavetale.farming.stats.FarmStats.stats;
 import static com.cavetale.mytems.block.BlockRegistry.blockRegistry;
 
 /** A soil block and the marked space reserved for its crop. */
@@ -160,11 +163,13 @@ public final class CropBlock implements PlantBehavior, BlockBehavior.Rendered {
         final Instant before = FarmingKeys.GROWTH_START.getInstant(tag);
         final int index = stageIndex(tag);
         if (!rules.accepts(block.getType()) || !stages.get(index).canPlace(block)) {
+            stats().ended(tag, EndReason.HABITAT);
             removePlant(block, index);
             return Duration.ZERO;
         }
         if (!FarmingKeys.LOCKED.getBoolean(tag)) {
             if (expired(tag, block, now)) {
+                stats().ended(tag, EndReason.OLD_AGE);
                 removePlant(block, index);
                 return Duration.ZERO;
             }
@@ -311,12 +316,17 @@ public final class CropBlock implements PlantBehavior, BlockBehavior.Rendered {
         if (tag == null) return;
         GrowthLock.suppressDrops(event, placement);
         final boolean rotten = CropPests.of(tag) == Pest.ROOT_ROT && !FarmingKeys.LOCKED.getBoolean(tag);
+        // Rot spoils farmland along with the harvest.
+        final boolean spoiled = rotten && block.getType() == Material.FARMLAND;
+        final boolean harvest = !spoiled && rules.accepts(block.getType()) && event.isDropItems()
+            && event.getPlayer().getGameMode() != GameMode.CREATIVE && canHarvest(tag, block, Instant.now());
+        final int amount = harvest ? Pollination.harvestAmount(variety, tag, rules.yield().roll()) : 0;
+        if (harvest) stats().harvested(event.getPlayer(), placement, amount);
+        stats().dugUp(event.getPlayer(), placement, rotten ? EndReason.ROOT_ROT
+                      : harvest && !rules.doesRegrow() ? EndReason.PICKED : EndReason.DUG_UP);
         removePlant(block, stageIndex(tag));
         if (rotten) CropPests.spoilSoil(block);
-        if (rules.accepts(block.getType()) && event.isDropItems()
-            && event.getPlayer().getGameMode() != GameMode.CREATIVE && canHarvest(tag, block, Instant.now())) {
-            dropCrop(block, tag);
-        }
+        if (harvest) dropCrop(block, amount);
     }
 
     @Override
@@ -350,6 +360,7 @@ public final class CropBlock implements PlantBehavior, BlockBehavior.Rendered {
             return true;
         }
         event.setCancelled(true);
+        stats().watered(player, root);
         if (player.getGameMode() != GameMode.CREATIVE) event.getItem().subtract(1);
         root.block().getWorld().playSound(location, Sound.ENTITY_GENERIC_EAT, SoundCategory.BLOCKS, 0.6f, 1.2f);
         refreshCondition(root, Instant.now());
@@ -359,6 +370,7 @@ public final class CropBlock implements PlantBehavior, BlockBehavior.Rendered {
     @Override
     public boolean onWater(final PlacedBlock placement) {
         if (!rules.supply().isWater() || !PlantWater.refill(placement, rules, Supply.WATER)) return false;
+        stats().watered(placement);
         refreshCondition(placement, Instant.now());
         return true;
     }
@@ -386,6 +398,7 @@ public final class CropBlock implements PlantBehavior, BlockBehavior.Rendered {
         if (progress.survivesHarvest()) {
             final int newIndex = stageForAge(block, progress.age());
             if (!stages.get(newIndex).canPlace(block)) return;
+            stats().harvested(event.getPlayer(), root, amount);
             blockRegistry().getPlacements().editTag(block, writable -> {
                     new CropProgress(rules, writable).harvest();
                     FarmingKeys.GROWTH_STAGE.setInt(writable, newIndex);
@@ -395,6 +408,8 @@ public final class CropBlock implements PlantBehavior, BlockBehavior.Rendered {
                 });
             replaceStage(block, oldIndex, newIndex);
         } else {
+            stats().harvested(event.getPlayer(), root, amount);
+            stats().ended(tag, EndReason.PICKED);
             removePlant(block, oldIndex);
         }
         event.setCancelled(true);
@@ -407,6 +422,7 @@ public final class CropBlock implements PlantBehavior, BlockBehavior.Rendered {
         if (rules.doesRegrow()) {
             final int newIndex = stageForAge(block, progress.age());
             if (!stages.get(newIndex).canPlace(block)) return;
+            stats().lostToPests(root.getTag());
             blockRegistry().getPlacements().editTag(block, writable -> {
                     new CropProgress(rules, writable).clearFruit();
                     FarmingKeys.GROWTH_STAGE.setInt(writable, newIndex);
@@ -416,6 +432,8 @@ public final class CropBlock implements PlantBehavior, BlockBehavior.Rendered {
             replaceStage(block, oldIndex, newIndex);
             refreshCondition(root, Instant.now());
         } else {
+            stats().lostToPests(root.getTag());
+            stats().ended(root.getTag(), EndReason.BUGS);
             removePlant(block, oldIndex);
         }
         CropPests.releaseBug(this, block);
@@ -451,10 +469,6 @@ public final class CropBlock implements PlantBehavior, BlockBehavior.Rendered {
             && !field.production().season().equals(field.growingSeason()) && FarmingKeys.LAST_SEASON_CHECK.has(tag)
             && Farming.seasons().endedAfter(FarmingKeys.LAST_SEASON_CHECK.getInstant(tag), now,
                                            window -> !field.production().season().allows(climate, window));
-    }
-
-    private void dropCrop(final Block block, final PersistentDataContainer tag) {
-        dropCrop(block, Pollination.harvestAmount(variety, tag, rules.yield().roll()));
     }
 
     private void dropCrop(final Block block, final int amount) {

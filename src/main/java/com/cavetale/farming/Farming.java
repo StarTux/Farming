@@ -26,6 +26,7 @@ import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
 import org.bukkit.event.Listener;
 import org.bukkit.plugin.java.JavaPlugin;
+import static com.cavetale.farming.stats.FarmStats.stats;
 import static com.cavetale.mytems.MytemsPlugin.registerMytem;
 import static com.cavetale.mytems.block.BlockRegistry.blockRegistry;
 
@@ -53,6 +54,11 @@ public final class Farming {
                 Bukkit.getPluginManager().registerEvents(listener, plugin);
             }
         }
+        stats().enable(plugin);
+    }
+
+    void disable() {
+        stats().disable();
     }
 
     private void registerItems() {

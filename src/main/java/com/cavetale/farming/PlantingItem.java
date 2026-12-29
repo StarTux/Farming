@@ -30,6 +30,7 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.ItemStack;
 import static com.cavetale.core.util.CamelCase.toCamelCase;
 import static com.cavetale.farming.Farming.farming;
+import static com.cavetale.farming.stats.FarmStats.stats;
 import static com.cavetale.mytems.block.BlockRegistry.blockRegistry;
 import static com.cavetale.mytems.util.Items.tooltip;
 import static net.kyori.adventure.text.Component.text;
@@ -120,11 +121,13 @@ public final class PlantingItem implements Mytem {
             return;
         }
         if (blockRegistry().getPlacements().isMarked(clicked) || !PlayerBlockAbilityQuery.Action.BUILD.query(player, clicked)) return;
-        final String error = plant.plant(player, clicked, Instant.now());
+        final Instant now = Instant.now();
+        final String error = plant.plant(player, clicked, now);
         if (error != null) {
             denyPlanting(player, error);
             return;
         }
+        stats().planted(player, PlacedBlock.at(clicked), variety, now);
         finishPlanting(event, player, item, clicked);
     }
 

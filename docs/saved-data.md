@@ -1,6 +1,7 @@
 # Saved data
 
-Everything Farming leaves in worlds, entities, files and Redis. After
+Everything Farming leaves in worlds, entities, files, Redis and the
+database. After
 release, renaming or reinterpreting any of it needs a migration. Names
 marked *self-healing* are rewritten on the next refresh and may change
 freely.
@@ -31,14 +32,22 @@ belongs to Mytems, so the prefix stays for good.
   `vine_limit`, `berry_depth`, `blueshell_points`, `sugar`,
   `lightning_charge`, `withering_neighbors`.
 - Boolean: `locked`, `hibernating`, `hydrated`, `watered`,
-  `no_water_reserve`, `pollinated`. For Nether and End crops the drink in
+  `no_water_reserve`, `pollinated`, `plant_test`. For Nether and End crops the drink in
   `watered`, `hydrated` and `last_drink` is Magma Cream or Popped Chorus
   Fruit. Glow berry vines keep them on the block they hang from.
 - Epoch milliseconds: `growth_start`, `last_drink`, `last_season_check`,
-  `next_fruit_attempt`, `pest_check`, `ripe_since`, `rain_millis`.
+  `next_fruit_attempt`, `pest_check`, `ripe_since`, `rain_millis`, `planted`.
 - String: `pest`, `pest_incident`. Values are `Pest` keys: `bugs`,
   `fungus`, `withering`, `rabbits`, `crows`, `root_rot`. Unknown values
   read as no pest.
+- UUID as string: `plant_id`, `planter`.
+
+`plant_id`, `planter` and `planted` are written on the root when a player
+plants a seed. Green Thumb shows the planter. Plants from before have
+none of them, and decorations planted by command do not either. The
+planter gets no rights to the plant. `plant_id` links the plant to its
+row in the statistics. `plant_test` marks a plant touched in creative
+mode or by an admin command, which the statistics leave out.
 
 Trees save no disease keys. Blight and bark beetles live in the block
 materials of leaves and logs, and `pest_check` on the root times the
@@ -99,6 +108,27 @@ Display entities are bound to their placement with `mytems:renderer_root`,
   key `cavetale.farming.<group>.season` holds a copy. Both contain
   `SeasonWindow` names. Unreadable data is replaced by a new cycle, which
   restarts the current year.
+
+## Database
+
+With the SQL plugin, `stats/SQLStatsStore` saves statistics once a minute
+and on shutdown. The servers of a group share the tables, and counters
+are added to the rows. Nothing in the game reads them, so they may be
+emptied at any time. Without the database farming works as usual.
+
+- `plants`: one row per planted seed, by `plant_id`. `plant` is the
+  harvest item's Mytems ID. `climate`, `season` and `end_reason` hold the
+  names of `Climate`, `SeasonWindow` and `EndReason`.
+- `trades`: purchases from the seed shop (`BUY`) and shipping bin payouts
+  (`SELL`), with Mytems IDs in `item`.
+- `player_days`: one row per player and day in UTC−11, as ISO date.
+
+`/farming stats` shows a summary. `/farming stats export` writes a zip
+file with all tables, the current prices and a readme to
+`plugins/Farming/exports/`. It has player names, so do not publish it.
+
+New columns need `createColumnIfMissing`, since existing tables are not
+changed.
 
 ## Decisions
 

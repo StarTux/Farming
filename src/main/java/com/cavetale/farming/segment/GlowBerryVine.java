@@ -10,6 +10,7 @@ import com.cavetale.farming.crop.PlantWater;
 import com.cavetale.farming.fruiting.FruitTimer;
 import com.cavetale.farming.inspection.PlantDebug;
 import com.cavetale.farming.inspection.PlantOverview;
+import com.cavetale.farming.stats.EndReason;
 import com.cavetale.mytems.block.BlockPlacements;
 import com.cavetale.mytems.block.BlockRegistry;
 import com.cavetale.mytems.block.BlockType;
@@ -31,6 +32,7 @@ import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.plugin.Plugin;
 import static com.cavetale.farming.FarmingKeys.*;
 import static com.cavetale.farming.inspection.PlantDebug.field;
+import static com.cavetale.farming.stats.FarmStats.stats;
 
 public final class GlowBerryVine implements PlantBehavior, PlantSegments.Grower {
     private final BlockPlacements placements;
@@ -128,12 +130,14 @@ public final class GlowBerryVine implements PlantBehavior, PlantSegments.Grower 
         final int size = GROWTH_STAGE.getInt(tag, 0);
         final int berry = BERRY_DEPTH.getInt(tag, 0);
         if (!supportsVine(support)) {
+            stats().ended(tag, EndReason.HABITAT);
             trim(support, 0, now);
             return;
         }
         for (int i = 1; i <= size; i += 1) {
             final Block block = support.getRelative(0, -i, 0);
             if (!owns(support, block) || !(block.isEmpty() || (i == berry && block.getType() == Material.LIGHT))) {
+                if (i == 1) stats().ended(tag, EndReason.HABITAT);
                 trim(support, i - 1, now);
                 return;
             }
@@ -158,6 +162,7 @@ public final class GlowBerryVine implements PlantBehavior, PlantSegments.Grower 
             final int depth = random.nextInt(1, size);
             final Block block = support.getRelative(0, -depth, 0);
             save(support, size, depth, now);
+            stats().ripened(tag, now);
             illuminate(block);
             render(block, depth, size, depth);
             block.getWorld().playSound(block.getLocation(), Sound.ENTITY_ITEM_PICKUP, SoundCategory.MASTER, 0.4f, 1.4f);
@@ -179,7 +184,13 @@ public final class GlowBerryVine implements PlantBehavior, PlantSegments.Grower 
     private boolean drink(final PersistentDataContainer tag, final Instant now) {
         final int days = rules.wateringDays();
         if (PlantWater.coversDay(tag, days)) return true;
-        if (!WATERED.getBoolean(tag)) return false;
+        if (!WATERED.getBoolean(tag)) {
+            if (HYDRATED.getBoolean(tag)) {
+                HYDRATED.setBoolean(tag, false);
+                stats().ranDry(tag);
+            }
+            return false;
+        }
         WATERED.remove(tag);
         final Instant start = GROWTH_START.getInstant(tag);
         if (!start.plus(GrowthClock.DAY.multipliedBy(2)).isAfter(now)) {
@@ -201,6 +212,7 @@ public final class GlowBerryVine implements PlantBehavior, PlantSegments.Grower 
                 WATERED.setBoolean(edit, true);
                 return true;
             });
+        stats().watered(placements.findAt(support));
         return true;
     }
 
@@ -263,6 +275,7 @@ public final class GlowBerryVine implements PlantBehavior, PlantSegments.Grower 
             for (int i = depth; i <= size; i += 1) {
                 if (!PlayerBlockAbilityQuery.Action.BUILD.query(player, support.getRelative(0, -i, 0))) return;
             }
+            if (depth == 1) stats().dugUp(player, placements.findAt(support), EndReason.DUG_UP);
             trim(support, depth - 1, Instant.now());
             return;
         }
@@ -273,6 +286,7 @@ public final class GlowBerryVine implements PlantBehavior, PlantSegments.Grower 
         FruitTimer.reset(tag, now);
         save(support, size, 0, now);
         render(block, depth, size, 0);
+        stats().harvested(player, placements.findAt(support), player.getGameMode() == GameMode.CREATIVE ? 0 : 1);
         if (player.getGameMode() != GameMode.CREATIVE) {
             block.getWorld().dropItem(block.getLocation().add(0.5, 0.4, 0.5), variety.getHarvestItem().createItemStack());
         }
@@ -290,6 +304,7 @@ public final class GlowBerryVine implements PlantBehavior, PlantSegments.Grower 
     @Override
     public void onBlockBreakAllowed(final BlockBreakEvent event, final PlacedBlock placement) {
         GrowthLock.suppressDrops(event, placement);
+        stats().dugUp(event.getPlayer(), placement, EndReason.DUG_UP);
         trim(placement.block(), 0, Instant.now());
     }
 

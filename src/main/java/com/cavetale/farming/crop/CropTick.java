@@ -14,6 +14,7 @@ import lombok.RequiredArgsConstructor;
 import org.bukkit.block.Block;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.persistence.PersistentDataContainer;
+import static com.cavetale.farming.stats.FarmStats.stats;
 
 @RequiredArgsConstructor
 public final class CropTick {
@@ -53,6 +54,7 @@ public final class CropTick {
         if (!seasonal.canGrow(climate, season.season())) {
             if (hibernating) return false;
             FarmingKeys.HIBERNATING.setBoolean(tag, true);
+            if (progress.ripe()) stats().lostToSeason(tag);
             progress.enterDormancy();
             setStage(tag, plant.stageForAge(block, progress.age()));
             return true;
@@ -64,10 +66,12 @@ public final class CropTick {
                 FarmingKeys.DORMANCIES.setInt(tag, FarmingKeys.DORMANCIES.getInt(tag, 0) + 1);
             }
             FarmingKeys.HIBERNATING.remove(tag);
+            if (progress.ripe()) stats().lostToSeason(tag);
             progress.enterDormancy();
             setStage(tag, plant.stageForAge(block, progress.age()));
         } else if (changed && progress.mature() && rules.doesRegrow()
                    && (!progress.inProductionSeason(climate, season.season()) || plant.skippedProductionGap(tag, climate, now))) {
+            if (progress.ripe()) stats().lostToSeason(tag);
             progress.clearFruit();
             setStage(tag, plant.stageForAge(block, progress.age()));
         }
@@ -119,7 +123,10 @@ public final class CropTick {
         if (nextStage != newStage && !plant.getStages().get(nextStage).canPlace(block)) return false;
         final PersistentDataContainer tag = progress.tag();
         progress.advance();
-        if (progress.ripe()) plant.getVariety().getFruiting().consume(tag);
+        if (progress.ripe()) {
+            plant.getVariety().getFruiting().consume(tag);
+            stats().ripened(tag, now);
+        }
         setStage(tag, nextStage);
         FarmingKeys.GROWTH_START.setInstant(tag, GrowthClock.advance(tag, now));
         return true;

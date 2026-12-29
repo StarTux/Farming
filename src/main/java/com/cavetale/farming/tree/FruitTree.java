@@ -17,6 +17,7 @@ import com.cavetale.farming.pest.Pest;
 import com.cavetale.farming.season.SeasonCycle;
 import com.cavetale.farming.season.SeasonWindow;
 import com.cavetale.farming.segment.PlantSegments;
+import com.cavetale.farming.stats.EndReason;
 import com.cavetale.farming.tree.FruitTreeParts.Kind;
 import com.cavetale.farming.tree.FruitTreeParts.Part;
 import com.cavetale.farming.tree.FruitTreeProfile.Shape;
@@ -42,6 +43,7 @@ import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.plugin.Plugin;
 import static com.cavetale.farming.crop.CropTick.MINIMUM_SKY_LIGHT;
+import static com.cavetale.farming.stats.FarmStats.stats;
 import static com.cavetale.farming.tree.TreeGrowthRules.FIRST_LOG_DAY;
 import static com.cavetale.mytems.block.BlockRegistry.blockRegistry;
 
@@ -202,6 +204,7 @@ public final class FruitTree implements PlantBehavior, PlantSegments.Grower {
                 advanceTree(placement, root, age, current.season(), now, forced, false);
             }
         } else {
+            stats().ended(tag, EndReason.HABITAT);
             destruction.removeSubtree(root, soil);
         }
     }
@@ -359,6 +362,10 @@ public final class FruitTree implements PlantBehavior, PlantSegments.Grower {
         return diseases.blight(block);
     }
 
+    void recordBlight(final Block soil) {
+        diseases.recordBlight(soil);
+    }
+
     /**
      * Admin testing: start a disease on the tree or cure it. Return
      * an error, or null on success.
@@ -416,6 +423,10 @@ public final class FruitTree implements PlantBehavior, PlantSegments.Grower {
             }
             event.setDropItems(false);
         }
+        final Block soil = placement.root();
+        final PlacedBlock root = soil != null ? PlacedBlock.at(soil) : null;
+        if (root != null && amount > 0 && !locked) stats().harvested(event.getPlayer(), root, amount);
+        if (cut.kind() == Kind.SOIL) stats().dugUp(event.getPlayer(), placement, EndReason.DUG_UP);
         destruction.breakFrom(cut, locked);
         if (amount > 0) fruit.dropFruit(block, amount);
     }

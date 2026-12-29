@@ -41,6 +41,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.RayTraceResult;
+import static com.cavetale.farming.stats.FarmStats.stats;
 import static com.cavetale.mytems.block.BlockRegistry.blockRegistry;
 import static net.kyori.adventure.text.Component.text;
 import static net.kyori.adventure.text.Component.textOfChildren;
@@ -120,6 +121,37 @@ public final class FarmingCommand extends AbstractCommand<JavaPlugin> {
             .completers(CommandArgCompleter.list(windows))
             .description("Hold one window until the month ends, then start the year in early spring")
             .senderCaller(this::fakeSeason);
+        final CommandNode statsNode = rootNode.addChild("stats").description("Show a summary of the farming statistics")
+            .senderCaller(this::showStats)
+            // The caller turned completion of the subcommand off.
+            .completers(CommandArgCompleter.list("export"));
+        statsNode.addChild("export").denyTabCompletion()
+            .description("Write all farming statistics to a zip file on the server")
+            .senderCaller(this::exportStats);
+    }
+
+    private static void requireStats() {
+        if (!stats().isEnabled()) throw new CommandWarn("Farming statistics are off. They need the SQL plugin.");
+    }
+
+    private void showStats(final CommandSender sender) {
+        requireStats();
+        stats().summarize(lines -> {
+                if (lines == null) {
+                    sender.sendMessage(text("Reading the statistics failed. See the server log.", RED));
+                    return;
+                }
+                sender.sendMessage(text("Farming statistics", GREEN));
+                for (final String line : lines) sender.sendMessage(text(line, GRAY));
+            });
+    }
+
+    private void exportStats(final CommandSender sender) {
+        requireStats();
+        sender.sendMessage(text("Exporting the statistics...", YELLOW));
+        stats().export(path -> sender.sendMessage(path == null
+                                                  ? text("The export failed. See the server log.", RED)
+                                                  : text("Exported to " + path, GREEN)));
     }
 
     private void getSeason(final CommandSender sender) {
@@ -246,6 +278,7 @@ public final class FarmingCommand extends AbstractCommand<JavaPlugin> {
         if (!(root.type().behavior() instanceof CropBlock crop)) throw new CommandWarn("Only crops and trees get pests.");
         requireEntitiesLoaded(block);
         final Instant now = Instant.now();
+        stats().markTest(root);
         switch (args[0]) {
         case "clear" -> {
             root.editTag(tag -> {
@@ -284,6 +317,7 @@ public final class FarmingCommand extends AbstractCommand<JavaPlugin> {
         }
         final String error = tree.forcePest(root, pest, arg.equals("clear"));
         if (error != null) throw new CommandWarn(error);
+        stats().markTest(root);
         player.sendMessage(text(arg.equals("clear") ? "Tree cured." : "Tree caught " + pest.getKey() + ".", YELLOW));
         return true;
     }
@@ -314,6 +348,7 @@ public final class FarmingCommand extends AbstractCommand<JavaPlugin> {
             throw new CommandWarn("You cannot edit this plant.");
         }
         final boolean locked = GrowthLock.toggle(root);
+        stats().markTest(PlacedBlock.at(root));
         player.sendMessage(locked
                            ? text("Growth locked. Breaking this plant drops nothing.", YELLOW)
                            : text("Growth unlocked.", GREEN));
@@ -350,6 +385,7 @@ public final class FarmingCommand extends AbstractCommand<JavaPlugin> {
             && Farming.seasons().current(Instant.now()) == null) {
             throw new CommandWarn("Waiting for the authoritative farming season.");
         }
+        roots.forEach(stats()::markTest);
         player.sendMessage(text("Advancing " + roots.size() + " plant(s) by " + days + " growth day(s).", YELLOW));
         new BukkitRunnable() {
             private int day;
@@ -483,6 +519,7 @@ public final class FarmingCommand extends AbstractCommand<JavaPlugin> {
     /** Grow one day per tick so that light can catch up with the new leaves. */
     private void startTreeGrowth(final Player player, final FruitTree tree, final PlacedBlock root, final int days) {
         player.sendMessage(text("Growing the tree. It stays locked.", YELLOW));
+        stats().markTest(root);
         new BukkitRunnable() {
             private int day;
             private int lastAge = -1;
@@ -537,7 +574,9 @@ public final class FarmingCommand extends AbstractCommand<JavaPlugin> {
         }
         int count = 0;
         for (final PlacedBlock root : roots) {
-            if (PlayerBlockAbilityQuery.Action.BUILD.query(player, root.block()) && crop.setDecorativeStage(root, stage)) count += 1;
+            if (!PlayerBlockAbilityQuery.Action.BUILD.query(player, root.block()) || !crop.setDecorativeStage(root, stage)) continue;
+            stats().markTest(root);
+            count += 1;
         }
         if (count == 0) throw new CommandWarn("There is no room for this stage, or you cannot build here.");
         player.sendMessage(text("Locked " + count + " " + crop.getVariety().getDisplayName() + " at stage " + (stage + 1) + ".", YELLOW));
@@ -583,6 +622,7 @@ public final class FarmingCommand extends AbstractCommand<JavaPlugin> {
         final Instant now = Instant.now();
         final int days = plant.wateringDays(root, now);
         if (days == 0) throw new CommandWarn("This plant needs no water right now.");
+        stats().markTest(root);
         root.editTag(tag -> {
                 switch (mode) {
                 case "dry" -> {

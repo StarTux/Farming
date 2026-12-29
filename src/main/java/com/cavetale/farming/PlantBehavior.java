@@ -2,12 +2,14 @@ package com.cavetale.farming;
 
 import com.cavetale.farming.inspection.PlantDebug;
 import com.cavetale.farming.inspection.PlantOverview;
+import com.cavetale.farming.stats.EndReason;
 import com.cavetale.mytems.block.BlockBehavior;
 import com.cavetale.mytems.block.PlacedBlock;
 import java.time.Instant;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Player;
+import static com.cavetale.farming.stats.FarmStats.stats;
 
 /** One registered behavior per plant variety. */
 public interface PlantBehavior extends BlockBehavior.Ticking {
@@ -27,6 +29,12 @@ public interface PlantBehavior extends BlockBehavior.Ticking {
 
     /** Everything an admin needs to diagnose the plant. */
     PlantDebug debug(PlacedBlock part, Instant now);
+
+    /** Parts and older plants have no ID, and a known reason was already recorded, so this only catches the rest. */
+    @Override
+    default void onRemoved(PlacedBlock placement) {
+        stats().ended(placement.getTag(), EndReason.UNKNOWN);
+    }
 
     void cheatGrowth(PlacedBlock placement, Instant now);
 

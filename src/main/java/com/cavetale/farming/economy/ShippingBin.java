@@ -17,7 +17,9 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import lombok.Getter;
 import net.kyori.adventure.text.Component;
@@ -47,6 +49,7 @@ import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.Plugin;
 import static com.cavetale.core.font.Unicode.tiny;
+import static com.cavetale.farming.stats.FarmStats.stats;
 import static com.cavetale.mytems.block.BlockRegistry.blockRegistry;
 import static net.kyori.adventure.text.Component.text;
 import static net.kyori.adventure.text.Component.textOfChildren;
@@ -134,10 +137,12 @@ public final class ShippingBin implements BlockBehavior.Ticking, BlockBehavior.R
         final ItemStack[] items = load(tag);
         double value = tag.getOrDefault(CREDIT, PersistentDataType.DOUBLE, 0.0);
         boolean sold = false;
+        final Map<Mytems, Integer> amounts = new EnumMap<>(Mytems.class);
         for (int i = 0; i < items.length; i += 1) {
             final double itemValue = ShippingValue.of(items[i]);
             if (itemValue <= 0.0) continue;
             value += itemValue;
+            amounts.merge(Mytems.forItem(items[i]), items[i].getAmount(), Integer::sum);
             items[i] = null;
             sold = true;
         }
@@ -146,6 +151,8 @@ public final class ShippingBin implements BlockBehavior.Ticking, BlockBehavior.R
             placement.save();
             return null;
         }
+        amounts.forEach((mytems, amount) -> stats().sold(owner(tag), mytems.getId(), amount,
+                                                         ShippingValue.coins(ShippingValue.all().get(mytems) * amount)));
         final ShippingValue.Payment payment = ShippingValue.pay(value);
         tag.set(CREDIT, PersistentDataType.DOUBLE, payment.credit());
         final Inventory inventory = Bukkit.createInventory(null, SIZE);

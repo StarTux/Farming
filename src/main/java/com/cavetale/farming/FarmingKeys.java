@@ -2,6 +2,7 @@ package com.cavetale.farming;
 
 import java.time.Instant;
 import java.util.Locale;
+import java.util.UUID;
 import org.bukkit.NamespacedKey;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
@@ -37,6 +38,10 @@ public enum FarmingKeys {
     WEED_AGE,
     WITHERING_NEIGHBORS,
     POLLINATED,
+    PLANT_ID,
+    PLANTER,
+    PLANTED,
+    PLANT_TEST,
     ;
 
     private final NamespacedKey namespacedKey = NamespacedKey.fromString("mytems:" + name().toLowerCase(Locale.ROOT));
@@ -75,6 +80,21 @@ public enum FarmingKeys {
 
     public void setString(final PersistentDataContainer tag, final String value) {
         tag.set(getNamespacedKey(), PersistentDataType.STRING, value);
+    }
+
+    /** Return null if there is none, or it is malformed. */
+    public UUID getUniqueId(final PersistentDataContainer tag) {
+        final String value = getString(tag);
+        if (value == null) return null;
+        try {
+            return UUID.fromString(value);
+        } catch (IllegalArgumentException iae) {
+            return null;
+        }
+    }
+
+    public void setUniqueId(final PersistentDataContainer tag, final UUID value) {
+        setString(tag, value.toString());
     }
 
     public Instant getInstant(final PersistentDataContainer tag) {

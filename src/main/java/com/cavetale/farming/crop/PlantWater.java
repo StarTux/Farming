@@ -15,6 +15,7 @@ import org.bukkit.block.data.type.Farmland;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Marker;
 import org.bukkit.persistence.PersistentDataContainer;
+import static com.cavetale.farming.stats.FarmStats.stats;
 
 public final class PlantWater {
     /** CHANGED needs saving but leaves the growth day alone. Only DRANK can restart it. */
@@ -152,6 +153,7 @@ public final class PlantWater {
             if (depleted) FarmingKeys.NO_WATER_RESERVE.remove(tag);
             if (!hydrated) return DrinkResult.of(depleted);
             FarmingKeys.HYDRATED.setBoolean(tag, false);
+            stats().ranDry(tag);
             return DrinkResult.CHANGED;
         }
         FarmingKeys.HYDRATED.setBoolean(tag, true);

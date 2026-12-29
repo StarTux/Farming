@@ -8,10 +8,13 @@ import com.cavetale.mytems.util.Gui;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.WeakHashMap;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Sound;
@@ -59,7 +62,15 @@ public final class SeedShop {
      */
     public record ToolPrice(Mytems item, Mytems tradeIn, int rubies, int emeraldCoins) { }
 
+    /** Open trade menus. They disappear with their last viewer. */
+    private static final Set<Merchant> SHOPS = Collections.newSetFromMap(new WeakHashMap<>());
+
     private SeedShop() { }
+
+    /** Tell trades of this shop from those of other merchants. */
+    public static boolean isShop(final Merchant merchant) {
+        return SHOPS.contains(merchant);
+    }
 
     /** Seeds on offer now, by tier and cheapest first. Null while the season is unknown. */
     public static Map<SeedTier, List<PlantVariety>> offered(final Instant now) {
@@ -119,6 +130,7 @@ public final class SeedShop {
     private static void openTrades(final Player player, final Component title, final List<MerchantRecipe> recipes) {
         final Merchant merchant = Bukkit.createMerchant(title);
         merchant.setRecipes(recipes);
+        SHOPS.add(merchant);
         // Clicking outside with an empty cursor goes back to the main menu.
         final Gui gui = new Gui();
         gui.setEditable(true);
