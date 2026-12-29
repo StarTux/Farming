@@ -40,12 +40,18 @@ final class TreeFruit {
     private final TreeRenderers displays;
     private final TreeDestruction destruction;
 
-    void produce(final TreeSite site, final TreeSurvey state, final PersistentDataContainer tag) {
-        if (!variety.getFruiting().isSatisfied(tag) || state.fruit >= rules.capacity(state.sunlitLeaves)) return;
+    /** A decorative tree always succeeds and needs no special supplies. */
+    void produce(final TreeSite site, final TreeSurvey state, final PersistentDataContainer tag, final boolean decorative) {
+        if (!(decorative || variety.getFruiting().isSatisfied(tag)) || state.fruit >= rules.capacity(state.sunlitLeaves)) return;
         final List<FruitSite> sites = fruitSites(site, state);
-        if (ThreadLocalRandom.current().nextInt(100) >= fruitChance(sites.size())) return;
+        if (sites.isEmpty()) return;
+        if (!decorative && ThreadLocalRandom.current().nextInt(100) >= fruitChance(sites.size())) return;
         final int amount = profile.shape() == Shape.BANANA ? ThreadLocalRandom.current().nextInt(3, 6) : 1;
-        if (placeFruit(choose(sites), amount)) variety.getFruiting().consume(tag);
+        if (placeFruit(choose(sites), amount) && !decorative) variety.getFruiting().consume(tag);
+    }
+
+    boolean isFull(final TreeSite site, final TreeSurvey state) {
+        return state.fruit >= rules.capacity(state.sunlitLeaves) || availableSites(site, state) == 0;
     }
 
     int availableSites(final TreeSite site, final TreeSurvey state) {

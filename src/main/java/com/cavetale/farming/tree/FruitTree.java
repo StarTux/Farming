@@ -90,9 +90,8 @@ public final class FruitTree implements PlantBehavior, PlantSegments.Grower {
         if (soil.getType() != Material.FARMLAND || placements().isMarked(soil)) return "Plant on empty farmland.";
         final String problem = rules.tree().growingSeason().plantingProblem(soil, now, rules.tree()::leafySeason);
         if (problem != null) return problem;
-        if (!soil.getChunk().isEntitiesLoaded() || !isFree(soil.getRelative(BlockFace.UP))) return "Leave space above the farmland.";
-        if (soil.getRelative(BlockFace.UP).getLightFromSky() < MINIMUM_SKY_LIGHT) return "Tree seeds need daylight.";
-        if (soil.getY() + 2 >= soil.getWorld().getMaxHeight()) return "The sapling needs more vertical room.";
+        final String obstacle = plantingObstacle(soil);
+        if (obstacle != null) return obstacle;
         if (!PlayerBlockAbilityQuery.Action.BUILD.query(player, soil)
             || !PlayerBlockAbilityQuery.Action.BUILD.query(player, soil.getRelative(0, 1, 0))
             || !PlayerBlockAbilityQuery.Action.BUILD.query(player, soil.getRelative(0, 2, 0))) {
@@ -100,6 +99,61 @@ public final class FruitTree implements PlantBehavior, PlantSegments.Grower {
         }
         parts.plant(soil, UUID.randomUUID().toString());
         return null;
+    }
+
+    private static String plantingObstacle(final Block soil) {
+        if (!soil.getChunk().isEntitiesLoaded() || !isFree(soil.getRelative(BlockFace.UP))) return "Leave space above the farmland.";
+        if (soil.getRelative(BlockFace.UP).getLightFromSky() < MINIMUM_SKY_LIGHT) return "Tree seeds need daylight.";
+        if (soil.getY() + 2 >= soil.getWorld().getMaxHeight()) return "The sapling needs more vertical room.";
+        return null;
+    }
+
+    /**
+     * Admin decoration: plant a locked tree seed, regardless of season
+     * and climate. Return an error, or null on success.
+     */
+    public String plantDecoration(final Block soil) {
+        if (soil.getType() != Material.FARMLAND || placements().isMarked(soil)) return "Plant on empty farmland.";
+        final String obstacle = plantingObstacle(soil);
+        if (obstacle != null) return obstacle;
+        parts.plant(soil, UUID.randomUUID().toString());
+        PlacedBlock.at(soil).editTag(tag -> {
+                FarmingKeys.LOCKED.setBoolean(tag, true);
+                return true;
+            });
+        return null;
+    }
+
+    /**
+     * Admin decoration: lock the tree and grow it by one day,
+     * regardless of season, climate, water and other supplies. Skip the
+     * years between the full size and the first fruit. Return true once
+     * the tree is grown and full of fruit.
+     */
+    public boolean growDecoration(final PlacedBlock placement, final Instant now) {
+        final Block soil = placement.block();
+        final Part root = parts.find(soil);
+        if (root == null || root.kind() != Kind.SOIL || destruction.pending(placement) || !soil.getChunk().isEntitiesLoaded()) return false;
+        final int bearingAge = rules.tree().bearingAgeDays();
+        final PersistentDataContainer tag = placement.editTag(edit -> {
+                FarmingKeys.LOCKED.setBoolean(edit, true);
+                final int age = FarmingKeys.AGE.getInt(edit, 0);
+                if (age < FIRST_LOG_DAY) {
+                    PlantWater.hydrate(edit, now);
+                } else if (age >= rules.tree().structuralGrowthDays() && age < bearingAge) {
+                    FarmingKeys.AGE.setInt(edit, bearingAge);
+                }
+                return true;
+            });
+        final int age = FarmingKeys.AGE.getInt(tag, 0);
+        if (age < FIRST_LOG_DAY && soil.getBlockData() instanceof Farmland farmland) {
+            sapling.advance(placement, root, farmland, age, now, true, true);
+        } else if (age >= FIRST_LOG_DAY && soil.getType() == profile.log()) {
+            advanceTree(placement, root, age, null, now, true, true);
+        }
+        if (!isMature(soil, tag)) return false;
+        final TreeSurvey state = new TreeSurvey(parts, profile, parts.find(soil));
+        return state.healthy() && fruit.isFull(TreeSite.of(root, profile), state);
     }
 
     @Override
@@ -139,13 +193,13 @@ public final class FruitTree implements PlantBehavior, PlantSegments.Grower {
         if (root == null || root.kind() != Kind.SOIL || FarmingKeys.LOCKED.getBoolean(tag)) return;
         final int age = FarmingKeys.AGE.getInt(tag, 0);
         if (age < FIRST_LOG_DAY && soil.getBlockData() instanceof Farmland farmland) {
-            sapling.advance(placement, root, farmland, age, now, forced);
+            sapling.advance(placement, root, farmland, age, now, forced, false);
         } else if (age >= FIRST_LOG_DAY && soil.getType() == profile.log()) {
             final LeafShedding shedding = rules.tree().shedding();
             if (shedding != null && shedding.active(current.season())) {
                 canopy.advanceLeafDrop(root, tag, now, forced, current, !shedding.isBare(current.season()));
             } else {
-                advanceTree(placement, root, age, current.season(), now, forced);
+                advanceTree(placement, root, age, current.season(), now, forced, false);
             }
         } else {
             destruction.removeSubtree(root, soil);
@@ -156,22 +210,23 @@ public final class FruitTree implements PlantBehavior, PlantSegments.Grower {
         return soil.getType() == profile.log() && FarmingKeys.AGE.getInt(tag, 0) >= rules.tree().bearingAgeDays();
     }
 
+    /** A decorative tree ignores the season, which can be null, and catches no disease. */
     private void advanceTree(final PlacedBlock placement, final Part root, final int age, final SeasonWindow season,
-                             final Instant now, final boolean forced) {
+                             final Instant now, final boolean forced, final boolean decorative) {
         final Block soil = root.block();
         final PersistentDataContainer tag = placement.getTag();
         final Climate climate = Climate.of(soil);
-        final boolean grow = rules.tree().canGrow(climate, season) && (forced || GrowthClock.due(tag, now));
-        final boolean ripen = age >= rules.tree().bearingAgeDays() && rules.canRipen(climate, season)
-            && (forced || FruitTimer.due(tag, now));
-        final boolean disease = TreeDiseases.due(tag, now);
+        final boolean grow = decorative || (rules.tree().canGrow(climate, season) && (forced || GrowthClock.due(tag, now)));
+        final boolean ripen = age >= rules.tree().bearingAgeDays()
+            && (decorative || (rules.canRipen(climate, season) && (forced || FruitTimer.due(tag, now))));
+        final boolean disease = !decorative && TreeDiseases.due(tag, now);
         if (!grow && !ripen && !disease) return;
 
         TreeSurvey state = new TreeSurvey(parts, profile, root);
         if (state.incomplete) return;
         final Instant since = FarmingKeys.GROWTH_START.getInstant(tag);
         final LeafShedding shedding = rules.tree().shedding();
-        if (shedding != null && Farming.seasons().endedAfter(since, now, shedding::isBare)) {
+        if (!decorative && shedding != null && Farming.seasons().endedAfter(since, now, shedding::isBare)) {
             canopy.shedCanopy(state);
             state = new TreeSurvey(parts, profile, parts.find(soil));
             FarmingKeys.GROWTH_START.setInstant(tag, now);
@@ -193,7 +248,7 @@ public final class FruitTree implements PlantBehavior, PlantSegments.Grower {
             } else {
                 FruitTimer.spendTree(tag, now);
             }
-            fruit.produce(site, state, tag);
+            fruit.produce(site, state, tag, decorative);
         } else if (!grow && !disease) {
             return;
         }

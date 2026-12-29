@@ -37,14 +37,14 @@ final class TreeSapling {
     }
 
     void advance(final PlacedBlock placement, final Part root, final Farmland farmland,
-                 final int age, final Instant now, final boolean forced) {
+                 final int age, final Instant now, final boolean forced, final boolean anySeason) {
         final Block soil = placement.block();
         final Block above = soil.getRelative(BlockFace.UP);
         final Part sapling = parts.find(above);
         final boolean room = above.isEmpty() && (!placements().isMarked(above)
                                                 || (sapling != null && root.tree().equals(sapling.tree()) && sapling.kind() == Kind.SAPLING));
         final Climate climate = Climate.of(soil);
-        final boolean inSeason = rules.canGrow(climate, Farming.seasons().current(now).season());
+        final boolean inSeason = anySeason || rules.canGrow(climate, Farming.seasons().current(now).season());
         final boolean suitable = inSeason && room && above.getLightFromSky() >= MINIMUM_SKY_LIGHT;
         final PersistentDataContainer tag = placement.getTag();
         final boolean continuousSeason = FarmingKeys.GROWTH_START.has(tag)

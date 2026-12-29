@@ -193,6 +193,57 @@ public final class CropBlock implements PlantBehavior, BlockBehavior.Rendered {
         tick(placement, now);
     }
 
+    /**
+     * Admin decoration: plant a locked crop at any stage, regardless
+     * of season and climate. Return an error, or null on success.
+     */
+    public String plantDecoration(final Block soil, final int index) {
+        if (!rules.accepts(soil.getType())) return "Unsuitable soil.";
+        if (blockRegistry().getPlacements().isMarked(soil)) return "This spot is taken.";
+        final CropStage stage = stages.get(index);
+        if (!soil.getChunk().isEntitiesLoaded() || !stage.canPlace(soil)) return "Leave space above the soil.";
+        blockRegistry().getPlacements().place(soil, blockType);
+        stage.placeParts(soil, blockType);
+        stage.ensureDisplay(soil);
+        decorate(PlacedBlock.at(soil), index);
+        return null;
+    }
+
+    /** Admin decoration: lock the crop at a stage. Return false if it does not fit. */
+    public boolean setDecorativeStage(final PlacedBlock root, final int index) {
+        final Block soil = root.block();
+        if (!soil.getChunk().isEntitiesLoaded()) return false;
+        // A glowing stage leaves a light block, which must go before a darker stage fits.
+        final CropStage oldStage = stages.get(stageIndex(root.getTag()));
+        final CropStage newStage = stages.get(index);
+        oldStage.remove(soil, blockType);
+        final boolean fits = newStage.canPlace(soil);
+        final CropStage shown = fits ? newStage : oldStage;
+        shown.placeParts(soil, blockType);
+        shown.ensureDisplay(soil);
+        if (!fits) return false;
+        decorate(root, index);
+        return true;
+    }
+
+    private void decorate(final PlacedBlock root, final int index) {
+        root.editTag(tag -> {
+                // The age matches the stage in case the plant is unlocked later.
+                new CropProgress(rules, tag).setTotalAge(ageForStage(index));
+                FarmingKeys.GROWTH_STAGE.setInt(tag, index);
+                FarmingKeys.HIBERNATING.remove(tag);
+                FarmingKeys.RIPE_SINCE.remove(tag);
+                FarmingKeys.LOCKED.setBoolean(tag, true);
+                return true;
+            });
+        refreshCondition(root, Instant.now());
+    }
+
+    /** The first age which shows a stage. The last stage is ripe. */
+    private int ageForStage(final int index) {
+        return index == stages.size() - 1 ? rules.growthDays() : Math.ceilDiv(index * rules.growthDays(), stages.size() - 1);
+    }
+
     int stageIndex(final PersistentDataContainer tag) {
         return Math.clamp(FarmingKeys.GROWTH_STAGE.getInt(tag, 0), 0, stages.size() - 1);
     }

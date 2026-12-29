@@ -8,6 +8,7 @@ import com.cavetale.core.event.block.PlayerBlockAbilityQuery;
 import com.cavetale.core.struct.Vec3i;
 import com.cavetale.farming.crop.CropBlock;
 import com.cavetale.farming.crop.CropPests;
+import com.cavetale.farming.crop.CropRules;
 import com.cavetale.farming.crop.PlantWater;
 import com.cavetale.farming.economy.SeedShop;
 import com.cavetale.farming.economy.ShippingBin;
@@ -20,6 +21,7 @@ import com.cavetale.farming.season.SeasonCycle;
 import com.cavetale.farming.season.SeasonWindow;
 import com.cavetale.farming.segment.PlantSegments;
 import com.cavetale.farming.tree.FruitTree;
+import com.cavetale.farming.tree.FruitTreeRules;
 import com.cavetale.mytems.block.BlockPlacements;
 import com.cavetale.mytems.block.PlacedBlock;
 import java.time.Duration;
@@ -45,6 +47,10 @@ import static net.kyori.adventure.text.Component.textOfChildren;
 import static net.kyori.adventure.text.format.NamedTextColor.*;
 
 public final class FarmingCommand extends AbstractCommand<JavaPlugin> {
+    private static final int MAX_PLANT_RADIUS = 16;
+    private static final int UNTIL_RIPE = -1;
+    private static final int MAX_TREE_STALL = 200;
+
     FarmingCommand(final JavaPlugin plugin) {
         super(plugin, "farming");
     }
@@ -63,6 +69,21 @@ public final class FarmingCommand extends AbstractCommand<JavaPlugin> {
         rootNode.addChild("cheatgrowth").arguments("[days] [radius]")
             .description("Advance a targeted plant or all plants within a radius of you")
             .playerCaller(this::cheatGrowth);
+        rootNode.addChild("plant").arguments("<plant> [stage|days|ripe] [radius]")
+            .completers(CommandArgCompleter.list(plantArguments()),
+                        CommandArgCompleter.list(stageArguments()),
+                        CommandArgCompleter.integer(i -> i > 0 && i <= MAX_PLANT_RADIUS))
+            .description("Plant locked crops at a stage or a locked tree at an age, regardless of season and climate")
+            .playerCaller(this::plant);
+        rootNode.addChild("setstage").arguments("<stage|ripe> [radius]")
+            .completers(CommandArgCompleter.list(stageArguments()),
+                        CommandArgCompleter.integer(i -> i > 0 && i <= 64))
+            .description("Lock the targeted crop, or all of its kind within a radius, at a growth stage")
+            .playerCaller(this::setStage);
+        rootNode.addChild("growtree").arguments("[days|ripe]")
+            .completers(CommandArgCompleter.list("ripe", "30", "90", "180"))
+            .description("Lock the targeted tree and grow it, regardless of season and climate")
+            .playerCaller(this::growTree);
         rootNode.addChild("setwater").arguments("<dry|due|full>")
             .completers(CommandArgCompleter.list("dry", "due", "full"))
             .description("Dry out, end the current drink of, or fill the targeted plant")
@@ -359,6 +380,167 @@ public final class FarmingCommand extends AbstractCommand<JavaPlugin> {
                 }
             }
         }.runTaskTimer(plugin, 1L, 2L);
+        return true;
+    }
+
+    private static List<String> plantArguments() {
+        final List<String> result = new ArrayList<>();
+        for (final PlantVariety variety : PlantVariety.values()) {
+            if (variety.getRules() instanceof CropRules || variety.getRules() instanceof FruitTreeRules) result.add(variety.name().toLowerCase(Locale.ROOT));
+        }
+        return result;
+    }
+
+    private static List<String> stageArguments() {
+        int count = 0;
+        for (final PlantVariety variety : PlantVariety.values()) count = Math.max(count, variety.getCropModels().size());
+        final List<String> result = new ArrayList<>();
+        result.add("ripe");
+        for (int i = 1; i <= count; i += 1) result.add("" + i);
+        return result;
+    }
+
+    /** Stages count from 1 like in the inspection. Return the index. */
+    private static int requireStage(final CropBlock crop, final String arg) {
+        final int count = crop.getStages().size();
+        if (arg.equals("ripe")) return count - 1;
+        final int stage = CommandArgCompleter.requireInt(arg);
+        if (stage < 1 || stage > count) {
+            throw new CommandWarn(crop.getVariety().getDisplayName() + " has stages 1 to " + count + ".");
+        }
+        return stage - 1;
+    }
+
+    private boolean plant(final Player player, final String[] args) {
+        if (args.length < 1 || args.length > 3) return false;
+        final PlantVariety variety = PlantVariety.find(args[0]);
+        final PlantBehavior plant = variety == null ? null : Farming.farming().getPlant(variety);
+        if (plant instanceof FruitTree tree) return plantTree(player, tree, args);
+        if (!(plant instanceof CropBlock crop)) throw new CommandWarn("Not a crop or tree: " + args[0]);
+        final int stage = args.length >= 2 ? requireStage(crop, args[1]) : 0;
+        final int radius = args.length == 3 ? CommandArgCompleter.requireInt(args[2], i -> i > 0 && i <= MAX_PLANT_RADIUS) : 0;
+        final Block center = requireSoil(player);
+        int count = 0;
+        String error = null;
+        for (int dz = -radius; dz <= radius; dz += 1) {
+            for (int dx = -radius; dx <= radius; dx += 1) {
+                if (dx * dx + dz * dz > radius * radius) continue;
+                if (!center.getWorld().isChunkLoaded((center.getX() + dx) >> 4, (center.getZ() + dz) >> 4)) continue;
+                final Block soil = center.getRelative(dx, 0, dz);
+                final String problem = PlayerBlockAbilityQuery.Action.BUILD.query(player, soil)
+                    ? crop.plantDecoration(soil, stage)
+                    : "You cannot build here.";
+                if (problem == null) {
+                    count += 1;
+                } else if (dx == 0 && dz == 0) {
+                    error = problem;
+                }
+            }
+        }
+        if (count == 0) throw new CommandWarn(error);
+        player.sendMessage(text("Planted and locked " + count + " " + variety.getDisplayName() + " at stage " + (stage + 1) + ".", YELLOW));
+        return true;
+    }
+
+    private static Block requireSoil(final Player player) {
+        final Block block = player.getTargetBlockExact((int) Math.ceil(player.getAttribute(Attribute.BLOCK_INTERACTION_RANGE).getValue()));
+        if (block == null) throw new CommandWarn("Look at the soil.");
+        return block;
+    }
+
+    private boolean plantTree(final Player player, final FruitTree tree, final String[] args) {
+        if (args.length > 2) throw new CommandWarn("Trees are planted one at a time.");
+        final int days = args.length == 2 ? requireTreeDays(args[1]) : 0;
+        final Block soil = requireSoil(player);
+        if (!PlayerBlockAbilityQuery.Action.BUILD.query(player, soil)) throw new CommandWarn("You cannot build here.");
+        final String error = tree.plantDecoration(soil);
+        if (error != null) throw new CommandWarn(error);
+        if (days == 0) {
+            player.sendMessage(text("Planted a locked tree seed. Grow it with /farming growtree.", YELLOW));
+        } else {
+            startTreeGrowth(player, tree, PlacedBlock.at(soil), days);
+        }
+        return true;
+    }
+
+    private boolean growTree(final Player player, final String[] args) {
+        if (args.length > 1) return false;
+        final int days = args.length == 1 ? requireTreeDays(args[0]) : UNTIL_RIPE;
+        final Block root = targetPlant(player).root();
+        if (root == null) throw new CommandWarn("Plant root is unavailable.");
+        final PlacedBlock placement = PlacedBlock.at(root);
+        if (!(placement.type().behavior() instanceof FruitTree tree)) throw new CommandWarn("This is not a tree.");
+        if (!PlayerBlockAbilityQuery.Action.BUILD.query(player, root)) throw new CommandWarn("You cannot edit this plant.");
+        requireEntitiesLoaded(root);
+        startTreeGrowth(player, tree, placement, days);
+        return true;
+    }
+
+    private static int requireTreeDays(final String arg) {
+        return arg.equals("ripe") ? UNTIL_RIPE : CommandArgCompleter.requireInt(arg, i -> i > 0 && i <= 365);
+    }
+
+    /** Grow one day per tick so that light can catch up with the new leaves. */
+    private void startTreeGrowth(final Player player, final FruitTree tree, final PlacedBlock root, final int days) {
+        player.sendMessage(text("Growing the tree. It stays locked.", YELLOW));
+        new BukkitRunnable() {
+            private int day;
+            private int lastAge = -1;
+            private int stalled;
+
+            @Override
+            public void run() {
+                final Block block = root.block();
+                if (!block.getWorld().isChunkLoaded(block.getX() >> 4, block.getZ() >> 4) || PlacedBlock.at(block) != root) {
+                    finish("The tree is gone or unloaded.");
+                    return;
+                }
+                final boolean full = tree.growDecoration(root, Instant.now());
+                day += 1;
+                if (days == UNTIL_RIPE ? full : day >= days) {
+                    finish(full ? "The tree is grown and full of fruit." : "The tree has grown " + days + " day(s).");
+                    return;
+                }
+                final int age = FarmingKeys.AGE.getInt(root.getTag(), 0);
+                stalled = age == lastAge ? stalled + 1 : 0;
+                lastAge = age;
+                // A mature tree keeps its age while it fills up with fruit.
+                if (stalled < MAX_TREE_STALL) return;
+                finish(tree.isMature(block, root.getTag())
+                       ? "The tree is grown but could not fill up with fruit."
+                       : "The tree stopped growing. It needs daylight, room for its crown and dirt for its roots.");
+            }
+
+            private void finish(final String message) {
+                player.sendMessage(text(message, YELLOW));
+                cancel();
+            }
+        }.runTaskTimer(plugin, 1L, 1L);
+    }
+
+    private boolean setStage(final Player player, final String[] args) {
+        if (args.length < 1 || args.length > 2) return false;
+        final Block target = targetPlant(player).root();
+        if (target == null) throw new CommandWarn("Plant root is unavailable.");
+        final PlacedBlock targetRoot = PlacedBlock.at(target);
+        if (!(targetRoot.type().behavior() instanceof CropBlock crop)) {
+            throw new CommandWarn("Only crops have stages. Trees use /farming growtree.");
+        }
+        final int stage = requireStage(crop, args[0]);
+        final List<PlacedBlock> roots;
+        if (args.length == 2) {
+            final int radius = CommandArgCompleter.requireInt(args[1], i -> i > 0 && i <= 64);
+            roots = growthRoots(target, radius, blockRegistry().getPlacements());
+            roots.removeIf(root -> root.type() != targetRoot.type());
+        } else {
+            roots = List.of(targetRoot);
+        }
+        int count = 0;
+        for (final PlacedBlock root : roots) {
+            if (PlayerBlockAbilityQuery.Action.BUILD.query(player, root.block()) && crop.setDecorativeStage(root, stage)) count += 1;
+        }
+        if (count == 0) throw new CommandWarn("There is no room for this stage, or you cannot build here.");
+        player.sendMessage(text("Locked " + count + " " + crop.getVariety().getDisplayName() + " at stage " + (stage + 1) + ".", YELLOW));
         return true;
     }
 

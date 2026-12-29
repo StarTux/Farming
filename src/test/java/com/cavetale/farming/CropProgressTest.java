@@ -31,6 +31,22 @@ public final class CropProgressTest {
     }
 
     @Test
+    public void totalAgeMatchesDailyGrowth() {
+        for (final PlantVariety variety : PlantVariety.values()) {
+            if (!(variety.getRules() instanceof CropRules rules)) continue;
+            final CropProgress grown = new CropProgress(rules, FarmingTestData.tag());
+            final CropProgress set = new CropProgress(rules, FarmingTestData.tag());
+            for (int day = 0; day <= rules.growthDays(); day += 1) {
+                set.setTotalAge(day);
+                assertEquals(variety.name(), grown.age(), set.age());
+                assertEquals(variety.name(), grown.fruitAge(), set.fruitAge());
+                assertEquals(variety.name(), grown.ripe(), set.ripe());
+                grown.advance();
+            }
+        }
+    }
+
+    @Test
     public void portobelloBedEndsAfterThreeFlushes() {
         final CropProgress crop = new CropProgress(PlantRulePresets.PORTOBELLO_MUSHROOM, FarmingTestData.tag());
         assertEquals(3, crop.wateringDays(crop.phase(TEMPERATE, HIGH_WINTER)));

@@ -59,6 +59,15 @@ public record CropProgress(CropRules rules, PersistentDataContainer tag) {
         }
     }
 
+    /** Start over at a total age, which counts growth first and then fruit. */
+    public void setTotalAge(final int days) {
+        final int age = Math.min(days, rules.maturityDays());
+        clearFruit();
+        HARVESTS.remove(tag);
+        AGE.setInt(tag, age);
+        if (days > age) FRUIT_AGE.setInt(tag, days - age);
+    }
+
     public boolean survivesHarvest() {
         return rules.doesRegrow() && (harvests() + 1 < rules.maxHarvests()
                                       || rules instanceof SeasonalCropRules seasonal && seasonal.perennial());
