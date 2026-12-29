@@ -21,8 +21,6 @@ import java.util.Map;
  */
 public final class FarmPrices {
     public static final String RESOURCE = "farming_prices.json";
-    /** Rubies per Emerald Coin. */
-    public static final int EMERALD_COIN_RUBIES = 4;
     /** Neither currency may exceed one stack in a trade. */
     public static final int MAX_STACK = 99;
     public static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();

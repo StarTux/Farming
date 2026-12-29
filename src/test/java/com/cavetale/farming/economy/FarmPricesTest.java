@@ -27,10 +27,42 @@ public final class FarmPricesTest {
             if (SeedTier.of(variety) == SeedTier.LOOT) continue;
             final PriceTable.Entry entry = table.entry(variety);
             final FarmPrice price = entry.price();
-            final double profit = ShippingValue.coins(entry.result().items() * price.cropValue()) - price.emeraldCoins();
-            final double cost = PriceTable.careCost(variety, entry.result()) / FarmPrices.EMERALD_COIN_RUBIES;
+            final double profit = ShippingValue.coins(entry.result().items() * price.cropValue()) - price.coinsPerSeed();
+            final double cost = PriceTable.careCost(variety, entry.result());
             assertTrue(variety + " earns " + profit + " coins", profit > 0.0);
             assertTrue(variety + " spends " + cost + " of " + profit + " on treatments", cost < profit * 0.5);
+        }
+    }
+
+    /** Rounding to whole coins must keep the return close to the tier's. */
+    @Test
+    public void seedsEarnTheirTiersReturn() {
+        final PriceTable table = new PriceTable();
+        for (PlantVariety variety : PlantVariety.values()) {
+            if (SeedTier.of(variety) == SeedTier.LOOT) continue;
+            final PriceTable.Entry entry = table.entry(variety);
+            final FarmPrice price = entry.price();
+            final double earned = ShippingValue.coins(entry.result().items() * price.cropValue());
+            assertEquals(variety.name(), price.tier().coinReturn, earned / price.coinsPerSeed(), 0.15);
+        }
+    }
+
+    /** Rubies open the way into farming. Later tiers must be earned. */
+    @Test
+    public void onlyStartersSellForRubies() {
+        for (PlantVariety variety : PlantVariety.values()) {
+            final FarmPrice price = FarmPrices.of(variety);
+            if (price == null) continue;
+            assertEquals(variety.name(), price.tier() == SeedTier.STARTER, price.rubies() > 0);
+        }
+    }
+
+    /** Neither a player without rubies nor one without coins may get stuck. */
+    @Test
+    public void everyWindowOffersAStarter() {
+        for (SeasonWindow window : SeasonWindow.values()) {
+            assertTrue(window.name(), SeedAvailability.offered(window, SeedAvailability.AVERAGE_WINDOW_DAYS).stream()
+                       .anyMatch(variety -> SeedTier.of(variety) == SeedTier.STARTER));
         }
     }
 
@@ -40,8 +72,9 @@ public final class FarmPricesTest {
             final FarmPrice price = FarmPrices.of(variety);
             if (SeedTier.of(variety) == SeedTier.LOOT) continue;
             assertNotNull(variety + " has no price", price);
-            assertTrue(variety + " costs too many rubies", price.rubies() >= 1 && price.rubies() <= FarmPrices.MAX_STACK);
-            assertTrue(variety + " costs too many Emerald Coins", price.emeraldCoins() <= FarmPrices.MAX_STACK);
+            assertTrue(variety + " costs too many rubies", price.rubies() <= FarmPrices.MAX_STACK);
+            assertTrue(variety + " has no valid price in Emerald Coins", price.emeraldCoins() >= 1 && price.emeraldCoins() <= FarmPrices.MAX_STACK);
+            assertTrue(variety + " has no bundle", price.bundle() >= 1);
             assertTrue(variety + " is worthless", price.cropValue() > 0);
         }
     }

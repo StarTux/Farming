@@ -26,7 +26,7 @@ public final class ShippingValueTest {
         for (Map.Entry<PlantVariety, FarmPrice> entry : FarmPrices.all().entrySet()) {
             final Double value = values.get(entry.getKey().getPlantingItem());
             if (value == null || !entry.getValue().sold()) continue;
-            Assert.assertTrue(entry.getKey().name(), value < entry.getValue().seedValue());
+            Assert.assertTrue(entry.getKey().name(), ShippingValue.coins(value) < entry.getValue().coinsPerSeed());
         }
     }
 

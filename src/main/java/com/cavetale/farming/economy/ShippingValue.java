@@ -18,9 +18,8 @@ import static net.kyori.adventure.text.Component.textOfChildren;
  */
 public final class ShippingValue {
     /**
-     * Crop value, in rubies, which pays one Emerald Coin. This is more
-     * than a coin counts for in seed prices, so that profits stay modest.
-     * The bin never pays rubies, which keeps farming a ruby sink.
+     * Crop value, in rubies, which pays one Emerald Coin. The bin never
+     * pays rubies, which keeps farming a ruby sink.
      */
     public static final double CROP_VALUE_PER_COIN = 6.0;
     private static Map<Mytems, Double> values;

@@ -274,8 +274,8 @@ Mytems owns the items. `PESTICIDE`, `FUNGICIDE`, `ROOT_TONIC`,
 `BLIGHT_TREATMENT` and `BARK_SPRAY` are `PlantSpray`s with eight uses, and
 `POLLINATOR_BRUSH` one with 32. `WITHERED_CLIPPINGS`, `CROW_FEATHER` and
 `BUG` are plain items. Their textures are placeholders. The seed shop
-sells the sprays and the brush: the everyday sprays for rubies, the others
-for Emerald Coins.
+sells the sprays and the brush: the everyday sprays for rubies or one Emerald
+Coin, the others for Emerald Coins.
 
 The Farmer's Almanac, `FARMERS_ALMANAC`, is a book about the pests above:
 causes, prevention and cures. Farming registers its behavior and owns the

@@ -18,8 +18,11 @@ public final class PriceTable {
     static final int STARTER_PLOTS_PER_FARM = 20;
     /** Profit of one starter plot per real day, before tier and difficulty. */
     static final double PROFIT_PER_PLOT_DAY = RUBIES_PER_FARM_DAY / STARTER_PLOTS_PER_FARM;
-    /** A planting sells for this many times its seed price. */
+    /** A planting yields crops worth this many times its seed value. */
     static final double RETURN = 2.5;
+    /** Seeds in a bundle, for seeds worth less than the given Emerald Coins. */
+    static final int BUNDLE = 4;
+    static final double BUNDLE_BELOW_COINS = 5.0;
     /** Daily routine the prices assume, unless a crop needs more. */
     static final double BASIS_HOURS = 2.0;
     /** Daily routines to simulate, up to a farm left loaded all day. */
@@ -57,17 +60,17 @@ public final class PriceTable {
         Pest.BLIGHT, Mytems.BLIGHT_TREATMENT,
         Pest.BARK_BEETLES, Mytems.BARK_SPRAY);
 
-    /** Rubies one use of the shop's treatment costs. */
+    /** Emerald Coins one use of the shop's treatment costs. */
     static double treatmentCost(final Pest pest) {
         final Mytems item = TREATMENTS.get(pest);
         for (SeedShop.ToolPrice tool : SeedShop.TOOLS) {
-            if (tool.item() != item) continue;
-            return (tool.rubies() + tool.emeraldCoins() * FarmPrices.EMERALD_COIN_RUBIES) / (double) PlantSpray.uses(item);
+            if (tool.item() != item || tool.emeraldCoins() == 0) continue;
+            return tool.emeraldCoins() / (double) PlantSpray.uses(item);
         }
         throw new IllegalStateException("Treatment not sold: " + item);
     }
 
-    /** Rubies of coin treatments over the span of a planting. */
+    /** Emerald Coins of treatments over the span of a planting. */
     static double careCost(final PlantVariety variety, final HarvestSimulation.Result result) {
         final double years = result.spanDays() * HarvestSimulation.DAY / HarvestSimulation.YEAR;
         double cost = 0.0;
@@ -114,16 +117,17 @@ public final class PriceTable {
         final double profitPerDay = PROFIT_PER_PLOT_DAY * tier.profitFactor * difficulty.profitFactor;
         // Net profit per day of span = seed * (RETURN - 1) / span.
         final double value = profitPerDay * result.spanDays() / (RETURN - 1.0);
-        // Emerald Coins round down, rubies up.
-        final int coins = (int) Math.floor(value * tier.emeraldShare / FarmPrices.EMERALD_COIN_RUBIES);
-        final int rubies = Math.max(1, (int) Math.ceil(value - coins * FarmPrices.EMERALD_COIN_RUBIES - 1e-9));
+        final int rubies = Math.max(1, (int) Math.ceil(value - 1e-9));
         final double factor = RETURN / result.items();
-        // The crop follows the rounded seed price, so rounding keeps its return.
-        final double crop = (rubies + coins * FarmPrices.EMERALD_COIN_RUBIES) * factor;
+        // The crop follows the rounded seed value, so rounding keeps its return.
+        final double crop = rubies * factor;
+        final double coinsPerSeed = ShippingValue.coins(rubies * RETURN) / tier.coinReturn;
+        final int bundle = coinsPerSeed < BUNDLE_BELOW_COINS ? BUNDLE : 1;
+        final int coins = Math.max(1, (int) Math.round(coinsPerSeed * bundle));
         // Loot seeds are not sold. Their crop value is a placeholder at the tier's rate.
         final boolean sold = tier != SeedTier.LOOT;
-        final FarmPrice price = new FarmPrice(tier, difficulty, sold ? rubies : 0, sold ? coins : 0,
-                                              round(crop), round(result.firstHarvestDays()));
+        final FarmPrice price = new FarmPrice(tier, difficulty, tier == SeedTier.STARTER ? rubies : 0,
+                                              sold ? coins : 0, sold ? bundle : 1, round(crop), round(result.firstHarvestDays()));
         return new Entry(variety, price, ROUTINES[least], ROUTINES[basis], result, value, factor);
     }
 

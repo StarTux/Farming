@@ -33,14 +33,20 @@ public final class SeedShop {
     private static final List<SeedTier> TIERS = List.of(SeedTier.STARTER, SeedTier.STEP, SeedTier.GOAL, SeedTier.TREE);
     private static final int[] TIER_SLOTS = {10, 11, 12, 13};
     private static final int TOOLS_SLOT = 15;
-    /** Everyday care costs rubies. Upgrades cost Emerald Coins. */
+    /**
+     * Everyday care costs rubies. Upgrades cost Emerald Coins. The
+     * everyday sprays take either, so a farmer without rubies can still
+     * treat pests.
+     */
     public static final List<ToolPrice> TOOLS = List.of(
         new ToolPrice(Mytems.GREEN_THUMB, null, 4, 0),
         new ToolPrice(Mytems.SHIPPING_BIN, null, 5, 0),
         new ToolPrice(Mytems.WATERING_CAN, null, 8, 0),
         new ToolPrice(Mytems.GOLDEN_WATERING_CAN, Mytems.WATERING_CAN, 0, 20),
         new ToolPrice(Mytems.PESTICIDE, null, 3, 0),
+        new ToolPrice(Mytems.PESTICIDE, null, 0, 1),
         new ToolPrice(Mytems.FUNGICIDE, null, 3, 0),
+        new ToolPrice(Mytems.FUNGICIDE, null, 0, 1),
         new ToolPrice(Mytems.ROOT_TONIC, null, 0, 4),
         new ToolPrice(Mytems.POLLINATOR_BRUSH, null, 0, 3),
         new ToolPrice(Mytems.BLIGHT_TREATMENT, null, 0, 6),
@@ -65,7 +71,7 @@ public final class SeedShop {
             result.computeIfAbsent(SeedTier.of(variety), tier -> new ArrayList<>()).add(variety);
         }
         for (List<PlantVariety> list : result.values()) {
-            list.sort(Comparator.comparingInt((PlantVariety it) -> FarmPrices.of(it).seedValue())
+            list.sort(Comparator.comparingDouble((PlantVariety it) -> FarmPrices.of(it).coinsPerSeed())
                       .thenComparing(PlantVariety::getDisplayName));
         }
         return result;
@@ -124,12 +130,14 @@ public final class SeedShop {
         player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, SoundCategory.MASTER, 1f, 1f);
     }
 
-    /** One unlimited trade per seed: rubies, plus Emerald Coins if any. */
+    /** Unlimited trades for each seed: one for rubies if they buy it, and a bundle for Emerald Coins. */
     public static List<MerchantRecipe> recipes(final List<PlantVariety> varieties) {
         final List<MerchantRecipe> recipes = new ArrayList<>();
         for (PlantVariety variety : varieties) {
             final FarmPrice price = FarmPrices.of(variety);
-            recipes.add(recipe(variety.getPlantingItem(), null, price.rubies(), price.emeraldCoins()));
+            final Mytems seed = variety.getPlantingItem();
+            if (price.rubies() > 0) recipes.add(recipe(seed, 1, null, price.rubies(), 0));
+            recipes.add(recipe(seed, price.bundle(), null, 0, price.emeraldCoins()));
         }
         return recipes;
     }
@@ -137,13 +145,14 @@ public final class SeedShop {
     public static List<MerchantRecipe> toolRecipes() {
         final List<MerchantRecipe> recipes = new ArrayList<>();
         for (ToolPrice tool : TOOLS) {
-            recipes.add(recipe(tool.item(), tool.tradeIn(), tool.rubies(), tool.emeraldCoins()));
+            recipes.add(recipe(tool.item(), 1, tool.tradeIn(), tool.rubies(), tool.emeraldCoins()));
         }
         return recipes;
     }
 
-    private static MerchantRecipe recipe(final Mytems item, final Mytems tradeIn, final int rubies, final int emeraldCoins) {
-        final MerchantRecipe recipe = new MerchantRecipe(item.createItemStack(), 0, Integer.MAX_VALUE, false);
+    private static MerchantRecipe recipe(final Mytems item, final int amount, final Mytems tradeIn,
+                                         final int rubies, final int emeraldCoins) {
+        final MerchantRecipe recipe = new MerchantRecipe(item.createItemStack(amount), 0, Integer.MAX_VALUE, false);
         final List<ItemStack> ingredients = new ArrayList<>();
         if (tradeIn != null) ingredients.add(tradeIn.createItemStack());
         if (rubies > 0) ingredients.add(Mytems.RUBY.createItemStack(rubies));
