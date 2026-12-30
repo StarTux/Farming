@@ -3,6 +3,7 @@ package com.cavetale.farming.tree;
 import com.cavetale.mytems.block.BlockPlacements;
 import com.cavetale.mytems.block.BlockType;
 import com.cavetale.mytems.block.PlacedBlock;
+import io.papermc.paper.world.chunk.ChunkGenerationState;
 import java.util.ArrayList;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -138,7 +139,9 @@ final class FruitTreeParts {
     static void loadGenerated(final Block block) {
         final int x = block.getX() >> 4;
         final int z = block.getZ() >> 4;
-        if (block.getWorld().isChunkGenerated(x, z)) block.getWorld().getChunkAt(x, z);
+        // isChunkGenerated is false for chunks saved before 26.4 until they are upgraded.
+        if (block.getWorld().getChunkGenerationState(x, z) == ChunkGenerationState.NOT_GENERATED) return;
+        block.getWorld().getChunkAt(x, z);
     }
 
     static boolean loaded(final Block block) {

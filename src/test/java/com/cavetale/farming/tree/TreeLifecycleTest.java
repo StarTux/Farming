@@ -8,6 +8,7 @@ import com.cavetale.farming.season.SeasonWindow;
 import com.cavetale.farming.tree.FruitTreeParts.Kind;
 import com.cavetale.farming.tree.FruitTreeParts.Part;
 import com.cavetale.mytems.block.BlockRegistry;
+import io.papermc.paper.world.chunk.ChunkGenerationState;
 import java.lang.reflect.Proxy;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -186,7 +187,7 @@ public final class TreeLifecycleTest {
             (proxy, method, args) -> switch (method.getName()) {
             case "getUID" -> id;
             case "isChunkLoaded" -> false;
-            case "isChunkGenerated" -> (int) args[0] == 1;
+            case "getChunkGenerationState" -> (int) args[0] == 1 ? ChunkGenerationState.OUTDATED : ChunkGenerationState.NOT_GENERATED;
             case "getChunkAt" -> {
                 loads.add((Integer) args[0]);
                 yield null;
