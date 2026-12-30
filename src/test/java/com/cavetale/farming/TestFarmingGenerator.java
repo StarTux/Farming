@@ -18,9 +18,6 @@ import org.junit.Test;
  * the appropriate files.
  */
 public final class TestFarmingGenerator {
-    // Set to highest known char.
-    private int nextChar = 0xf3d1;
-
     @Test
     public void test() throws IOException {
         // Uncomment to run test
@@ -79,7 +76,7 @@ public final class TestFarmingGenerator {
             cropFiles.add(cropFile);
             String cropName = cropFile.getName();
             cropName = cropName.substring(0, cropName.length() - 4);
-            mytemsLines.add(cropName.toUpperCase() + "(PlainItem.class, STICK, 0x" + Integer.toHexString(nextChar()) + ", MytemsCategory.FOOD),");
+            mytemsLines.add(cropName.toUpperCase() + "(PlainItem.class, STICK, MytemsCategory.FOOD),");
             // Find the seeds
             File seedFile = new File(itemFolder, plantTypeSmall + "_seeds.png");
             if (!seedFile.exists()) seedFile = new File(itemFolder, plantTypeSmall + "_spores.png");
@@ -87,7 +84,7 @@ public final class TestFarmingGenerator {
             seedFiles.add(seedFile);
             String seedName = seedFile.getName();
             seedName = seedName.substring(0, seedName.length() - 4);
-            mytemsLines.add(seedName.toUpperCase() + "(PlainItem.class, STICK, 0x" + Integer.toHexString(nextChar()) + ", MytemsCategory.SEEDS),");
+            mytemsLines.add(seedName.toUpperCase() + "(PlainItem.class, STICK, MytemsCategory.SEEDS),");
             // Finish plant
             varietyLines.add(plantType + "(CropGroup." + cropGroup + ", Mytems." + cropName.toUpperCase() + ", Mytems." + seedName.toUpperCase() + ", null),");
         }
@@ -115,13 +112,5 @@ public final class TestFarmingGenerator {
         System.out.println("");
         for (String it : cropGroups) System.out.println(it + ",");
         System.out.println("");
-    }
-
-    private int nextChar() {
-        nextChar += 1;
-        while (Mytems.forCharacter((char) nextChar) != null) {
-            nextChar += 1;
-        }
-        return nextChar;
     }
 }
