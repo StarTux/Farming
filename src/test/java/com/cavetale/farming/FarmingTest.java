@@ -223,8 +223,11 @@ public final class FarmingTest {
         final Map<PlantVariety, PlantModel> expected = Map.of(
             PlantVariety.BLUESHELL_BANANA, PlantModel.BLUESHELL_BANANA_SAPLING,
             PlantVariety.CAVENDISH_BANANA, PlantModel.CAVENDISH_BANANA_SAPLING,
+            PlantVariety.DWARF_COCONUT, PlantModel.DWARF_COCONUT_2,
             PlantVariety.EUREKA_LEMON, PlantModel.EUREKA_LEMON_SAPLING,
             PlantVariety.GIANT_COCONUT, PlantModel.GIANT_COCONUT_SAPLING,
+            PlantVariety.HASS_AVOCADO, PlantModel.HASS_AVOCADO_0,
+            PlantVariety.NAVEL_ORANGE, PlantModel.NAVEL_ORANGE_0,
             PlantVariety.PICUAL_OLIVE, PlantModel.PICUAL_OLIVE_0,
             PlantVariety.PLANTAIN, PlantModel.PLAINTAIN_0,
             PlantVariety.SIMCA_PLUM, PlantModel.SIMCA_PLUM_SAPLING);

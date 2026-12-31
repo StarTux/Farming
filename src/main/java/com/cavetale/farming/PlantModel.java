@@ -197,7 +197,7 @@ public enum PlantModel {
     GOLD_KIWI_3("gold_kiwi", Shape.X),
     GOLD_KIWI_4("gold_kiwi", Shape.X),
 
-    HOSS_AVOCADO_0("hass_avocado", Shape.X),
+    HASS_AVOCADO_0("hass_avocado", Shape.X),
 
     ETHEREAL_CHORUS_FRUIT_0("ethereal_chorus_fruit", Shape.X),
     ETHEREAL_CHORUS_FRUIT_1("ethereal_chorus_fruit", Shape.X),

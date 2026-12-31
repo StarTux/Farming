@@ -74,16 +74,18 @@ final class TreeRenderers {
 
     void reconcileSapling(final PlacedBlock placement, final int age) {
         final boolean visible = age >= GERMINATION_DAY && age < FIRST_LOG_DAY;
-        if (!variety.getSaplingModels().isEmpty()) {
-            reconcileDisplay(placement, visible ? saplingItem(age) : null, true);
-            return;
-        }
+        final boolean modeled = !variety.getSaplingModels().isEmpty();
         final Block soil = placement.block();
         final Location location = soil.getLocation().add(0.0, 15.0 / 16.0, 0.0);
         final BlockRenderers renderers = placements().getRenderers();
         final List<BlockDisplay> displays = renderers.findNearby(soil, location, BlockDisplay.class, ignored -> false);
-        final int keep = visible ? 1 : 0;
+        // Also clears the vanilla placeholder of a variety which has since received models.
+        final int keep = visible && !modeled ? 1 : 0;
         for (int i = keep; i < displays.size(); i += 1) displays.get(i).remove();
+        if (modeled) {
+            reconcileDisplay(placement, visible ? saplingItem(age) : null, true);
+            return;
+        }
         if (visible && displays.isEmpty()) {
             soil.getWorld().spawn(location, BlockDisplay.class, display -> {
                     display.setBlock(profile.sapling().createBlockData());
