@@ -388,7 +388,7 @@ public enum PlantModel {
     WHITE_GRAPE_4("white_grape", Shape.XTALL),
     WHITE_GRAPE_5("white_grape", Shape.XTALL),
 
-    PLAINTAIN_0("plantain", Shape.X),
+    PLANTAIN_0("plantain", Shape.X),
 
     YELLOW_SQUASH_0("yellow_squash", Shape.X),
     YELLOW_SQUASH_1("yellow_squash", Shape.X),

@@ -229,7 +229,7 @@ public final class FarmingTest {
             PlantVariety.HASS_AVOCADO, PlantModel.HASS_AVOCADO_0,
             PlantVariety.NAVEL_ORANGE, PlantModel.NAVEL_ORANGE_0,
             PlantVariety.PICUAL_OLIVE, PlantModel.PICUAL_OLIVE_0,
-            PlantVariety.PLANTAIN, PlantModel.PLAINTAIN_0,
+            PlantVariety.PLANTAIN, PlantModel.PLANTAIN_0,
             PlantVariety.SIMCA_PLUM, PlantModel.SIMCA_PLUM_SAPLING);
         for (PlantVariety variety : PlantVariety.values()) {
             if (variety.getRules() instanceof FruitTreeRules) {

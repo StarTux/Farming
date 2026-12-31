@@ -174,7 +174,7 @@ public enum PlantVariety {
     PIRI_PEPPER(CropGroup.PEPPER, Mytems.PIRI_PEPPER, Mytems.PIRI_PEPPER_SEEDS, PlantRulePresets.PIRI_PEPPER,
          PlantModel.PIRI_PEPPER_1, PlantModel.PIRI_PEPPER_2, PlantModel.PIRI_PEPPER_3),
     PLANTAIN(CropGroup.BANANA, Mytems.PLANTAIN, Mytems.PLANTAIN_SEEDS, PlantRulePresets.BANANA,
-         PlantModel.PLAINTAIN_0),
+         PlantModel.PLANTAIN_0),
     PORTOBELLO_MUSHROOM(CropGroup.MUSHROOM, Mytems.PORTOBELLO_MUSHROOM, Mytems.PORTOBELLO_MUSHROOM_SPORES, PlantRulePresets.PORTOBELLO_MUSHROOM,
          PlantModel.PORTOBELLO_MUSHROOM_0, PlantModel.PORTOBELLO_MUSHROOM_1,
          PlantModel.PORTOBELLO_MUSHROOM_2, PlantModel.PORTOBELLO_MUSHROOM_3),
