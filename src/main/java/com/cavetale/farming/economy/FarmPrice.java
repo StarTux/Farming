@@ -3,8 +3,9 @@ package com.cavetale.farming.economy;
 /**
  * The generated price of one variety.
  *
- * @param rubies Price of one seed in rubies, or zero if rubies do not
- *     buy it. This is an alternative to the price in Emerald Coins.
+ * @param rubies A starter sells one seed for this many rubies, as an
+ *     alternative to the price in Emerald Coins. Later tiers charge
+ *     them on top of the Emerald Coins. Zero if the seed is not sold.
  * @param emeraldCoins Price of a bundle of seeds in Emerald Coins.
  * @param bundle Seeds in the bundle. A cheap seed is worth less than a
  *     few coins, so several sell together for a fair whole price.

@@ -2,9 +2,10 @@
 
 Rubies open the way into farming, and Emerald Coins keep it running.
 Starter seeds sell for rubies or Emerald Coins, all other seeds for
-Emerald Coins only. Crops sell for Emerald Coins only, so farming takes
+Emerald Coins and a few rubies. Crops sell for Emerald Coins only, so farming takes
 rubies out of the game and never adds any. Every seed earns back more
-coins than it costs, so a player who runs out of rubies can go on, and a
+coins than it costs, so a player who runs out of rubies can go on with
+starters, and a
 player without coins starts over with rubies. Prices are fixed. They
 assume standard quality. Quality will only add.
 
@@ -73,13 +74,19 @@ From those:
 - `coins_per_day` subtracts the price of the seed in Emerald Coins. A
   starter bought with rubies earns more coins.
 
-| Tier | Rubies per seed | Emerald Coins | Crop value in rubies | Coins per plot per day |
+| Tier | Rubies | Emerald Coins | Crop value in rubies | Coins per plot per day |
 | --- | ---: | ---: | ---: | ---: |
 | Starter | 1–4 | 1–4 for four | 0.56–7.50 | 0.06–0.08 |
-| Step, annual | | 6–11 for four | 1.54–32.50 | 0.13–0.23 |
-| Step, perennial | | 9–14 | 1.15–7.88 | 0.13–0.14 |
-| Goal | | 22–42 | 1.42–69.00 | 0.33–0.50 |
-| Tree | | 45–71 | 3.49–39.49 | 1.00 |
+| Step, annual | +1 | 6–11 for four | 1.54–32.50 | 0.13–0.23 |
+| Step, perennial | +1 | 9–14 | 1.15–7.88 | 0.13–0.14 |
+| Goal | +5 | 22–42 | 1.42–69.00 | 0.33–0.50 |
+| Tree | +10 | 45–71 | 3.49–39.49 | 1.00 |
+
+Starters cost rubies for one seed or Emerald Coins for four. The other
+tiers cost both, with the rubies charged per purchase, so a bundle of four
+annuals costs one. These rubies are `SeedTier.extraRubies`. They are set by
+hand, keep established farmers spending rubies, and count neither in the
+returns nor in `coins_per_day`.
 
 Every price fits within one stack of 99. Rounding up whole rubies
 makes the cheapest starters earn up to half again their target, since a
@@ -127,9 +134,9 @@ needs most of the day.
 
 `/farming seedshop [player]` opens the shop for yourself or an online
 player. A chest menu shows each tier with seeds on offer. Clicking a tier
-opens a trade menu with unlimited trades, cheapest seed first. A starter
-has two trades, one seed for rubies and four for Emerald Coins. All other
-seeds have one trade for Emerald Coins. Clicking outside the
+opens a trade menu with unlimited trades, cheapest seed first and one
+trade per seed. Starters have two buttons: Starter Seeds sells one seed
+for rubies, and Starter Bundles four for Emerald Coins. Clicking outside the
 trade menu goes back to the tier menu.
 
 `economy/SeedAvailability` decides the offer. A seed is offered when it
@@ -139,7 +146,7 @@ harvest, counting the rest of the current window. Perennials, trees and
 seaweed keep their growth, so they are offered for as long as they can be
 planted. Loot is never sold.
 
-A second button opens the farming tools. Everyday care costs rubies: the
+The last button opens the farming tools. Everyday care costs rubies: the
 Green Thumb, the watering can, pesticide and fungicide. The two sprays
 also sell for one Emerald Coin, so a farmer without rubies can still treat
 pests. Upgrades and

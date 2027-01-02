@@ -1,5 +1,6 @@
 package com.cavetale.farming.economy;
 
+import com.cavetale.core.font.GuiOverlay;
 import com.cavetale.farming.Farming;
 import com.cavetale.farming.PlantVariety;
 import com.cavetale.farming.season.SeasonCycle;
@@ -30,12 +31,13 @@ import static net.kyori.adventure.text.format.NamedTextColor.*;
 /**
  * The seed shop sells the seeds of the current season and farming
  * tools. A chest menu lists the seed tiers on offer and the tools,
- * and each opens a trade menu.
+ * and each opens a trade menu. Starters have two buttons, one for each
+ * currency.
  */
 public final class SeedShop {
     private static final List<SeedTier> TIERS = List.of(SeedTier.STARTER, SeedTier.STEP, SeedTier.GOAL, SeedTier.TREE);
-    private static final int[] TIER_SLOTS = {10, 11, 12, 13};
-    private static final int TOOLS_SLOT = 15;
+    private static final int[] SECTION_SLOTS = {10, 11, 12, 13, 14};
+    private static final int TOOLS_SLOT = 16;
     /**
      * Everyday care costs rubies. Upgrades cost Emerald Coins. The
      * everyday sprays take either, so a farmer without rubies can still
@@ -96,23 +98,25 @@ public final class SeedShop {
         final SeasonCycle.Window window = Farming.seasons().current(now);
         final Gui gui = new Gui()
             .rows(3)
-            .title(text("Seed Shop · " + window.season().getDisplayName(), DARK_GREEN));
+            .layer(GuiOverlay.BLANK, GREEN)
+            .layer(GuiOverlay.TITLE_BAR, DARK_GREEN)
+            .title(text("Seed Shop · " + window.season().getDisplayName(), WHITE));
         int index = 0;
         for (SeedTier tier : TIERS) {
             final List<PlantVariety> varieties = offered.get(tier);
             if (varieties == null || varieties.isEmpty()) continue;
-            final ItemStack icon = varieties.get(0).getPlantingItem().createIcon(List.of(
-                    text(tier.displayName, GREEN),
-                    text(tier.description, GRAY),
-                    text(varieties.size() + (varieties.size() == 1 ? " seed" : " seeds") + " this season", GRAY),
-                    textOfChildren(Mytems.MOUSE_LEFT, text(" Browse", GRAY))));
-            gui.setItem(TIER_SLOTS[index++], icon, event -> {
-                    if (!event.isLeftClick()) return;
-                    openTrades(player, text(tier.displayName, DARK_GREEN), recipes(varieties));
-                });
+            if (tier == SeedTier.STARTER) {
+                addSection(gui, SECTION_SLOTS[index++], player, tier.displayName, tier.description,
+                           "One seed for rubies", starterRecipes(varieties));
+                addSection(gui, SECTION_SLOTS[index++], player, "Starter Bundles", tier.description,
+                           "Four seeds for Emerald Coins", recipes(varieties));
+            } else {
+                addSection(gui, SECTION_SLOTS[index++], player, tier.displayName, tier.description,
+                           "For Emerald Coins and rubies", recipes(varieties));
+            }
         }
         if (index == 0) {
-            gui.setItem(TIER_SLOTS[0], Mytems.INFO_BUTTON.createIcon(List.of(text("Nothing to plant this season.", GRAY))));
+            gui.setItem(SECTION_SLOTS[0], Mytems.INFO_BUTTON.createIcon(List.of(text("Nothing to plant this season.", GRAY))));
         }
         final ItemStack toolsIcon = Mytems.WATERING_CAN.createIcon(List.of(
                 text("Farming Tools", GREEN),
@@ -125,6 +129,24 @@ public final class SeedShop {
             });
         gui.open(player);
         return true;
+    }
+
+    /** Add the button of one trade menu. Its icon is the cheapest seed. */
+    private static void addSection(final Gui gui, final int slot, final Player player,
+                                   final String name, final String description, final String price,
+                                   final List<MerchantRecipe> recipes) {
+        final ItemStack cheapest = recipes.get(0).getResult();
+        final ItemStack icon = Mytems.forItem(cheapest).createIcon(List.of(
+                text(name, GREEN),
+                text(description, GRAY),
+                text(price, GRAY),
+                text(recipes.size() + (recipes.size() == 1 ? " seed" : " seeds") + " this season", GRAY),
+                textOfChildren(Mytems.MOUSE_LEFT, text(" Browse", GRAY))));
+        icon.setAmount(cheapest.getAmount());
+        gui.setItem(slot, icon, event -> {
+                if (!event.isLeftClick()) return;
+                openTrades(player, text(name, DARK_GREEN), recipes);
+            });
     }
 
     private static void openTrades(final Player player, final Component title, final List<MerchantRecipe> recipes) {
@@ -142,14 +164,21 @@ public final class SeedShop {
         player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, SoundCategory.MASTER, 1f, 1f);
     }
 
-    /** Unlimited trades for each seed: one for rubies if they buy it, and a bundle for Emerald Coins. */
+    /** Unlimited trades of single starter seeds for rubies. */
+    public static List<MerchantRecipe> starterRecipes(final List<PlantVariety> varieties) {
+        final List<MerchantRecipe> recipes = new ArrayList<>();
+        for (PlantVariety variety : varieties) {
+            recipes.add(recipe(variety.getPlantingItem(), 1, null, FarmPrices.of(variety).rubies(), 0));
+        }
+        return recipes;
+    }
+
+    /** Unlimited trades for Emerald Coins, plus the rubies of the later tiers. */
     public static List<MerchantRecipe> recipes(final List<PlantVariety> varieties) {
         final List<MerchantRecipe> recipes = new ArrayList<>();
         for (PlantVariety variety : varieties) {
             final FarmPrice price = FarmPrices.of(variety);
-            final Mytems seed = variety.getPlantingItem();
-            if (price.rubies() > 0) recipes.add(recipe(seed, 1, null, price.rubies(), 0));
-            recipes.add(recipe(seed, price.bundle(), null, 0, price.emeraldCoins()));
+            recipes.add(recipe(variety.getPlantingItem(), price.bundle(), null, price.tier().extraRubies, price.emeraldCoins()));
         }
         return recipes;
     }

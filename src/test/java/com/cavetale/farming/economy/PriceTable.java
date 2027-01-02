@@ -151,7 +151,7 @@ public final class PriceTable {
         final int coins = Math.max(1, (int) Math.round(coinsPerSeed * bundle));
         // Loot seeds are not sold. Their crop value is a placeholder at the tier's rate.
         final boolean sold = tier != SeedTier.LOOT;
-        final FarmPrice price = new FarmPrice(tier, difficulty, tier == SeedTier.STARTER ? rubies : 0,
+        final FarmPrice price = new FarmPrice(tier, difficulty, tier == SeedTier.STARTER ? rubies : tier.extraRubies,
                                               sold ? coins : 0, sold ? bundle : 1, round(crop), round(result.firstHarvestDays()));
         return new Entry(variety, price, ROUTINES[least], ROUTINES[basis], result, value, factor);
     }

@@ -48,14 +48,18 @@ public final class FarmPricesTest {
         }
     }
 
-    /** Rubies open the way into farming. Later tiers must be earned. */
+    /** Rubies alone buy only starters. Later tiers charge a few on top, which grow with the tier. */
     @Test
-    public void onlyStartersSellForRubies() {
+    public void everySeedOnSaleCostsRubies() {
         for (PlantVariety variety : PlantVariety.values()) {
             final FarmPrice price = FarmPrices.of(variety);
             if (price == null) continue;
-            assertEquals(variety.name(), price.tier() == SeedTier.STARTER, price.rubies() > 0);
+            assertEquals(variety.name(), price.sold(), price.rubies() > 0);
+            if (price.tier() != SeedTier.STARTER) assertEquals(variety.name(), price.tier().extraRubies, price.rubies());
         }
+        assertEquals("Emerald Coins alone must buy starters", 0, SeedTier.STARTER.extraRubies);
+        assertTrue(SeedTier.STEP.extraRubies < SeedTier.GOAL.extraRubies);
+        assertTrue(SeedTier.GOAL.extraRubies < SeedTier.TREE.extraRubies);
     }
 
     /** The seed warns of the care it needs, and harder crops never need less. */

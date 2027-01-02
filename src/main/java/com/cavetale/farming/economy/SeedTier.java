@@ -9,28 +9,32 @@ import static com.cavetale.farming.PlantVariety.*;
 
 /**
  * Progression of seeds. Starters sell for rubies or Emerald Coins, later
- * tiers for Emerald Coins only. Later tiers cost more to plant, and earn
+ * tiers for Emerald Coins and a few rubies. Later tiers cost more to plant, and earn
  * more per plot and day and for each coin spent.
  */
 public enum SeedTier {
-    STARTER(1, 5.0 / 3.0, "Starter Seeds", "Quick crops to get you started."),
-    STEP(2, 2.0, "Specialty Seeds", "Slower crops, berries and mushrooms."),
-    GOAL(4, 2.5, "Rare Seeds", "Coffee, tea, grapes and other prizes."),
+    STARTER(1, 5.0 / 3.0, 0, "Starter Seeds", "Quick crops to get you started."),
+    STEP(2, 2.0, 1, "Specialty Seeds", "Slower crops, berries and mushrooms."),
+    GOAL(4, 2.5, 5, "Rare Seeds", "Coffee, tea, grapes and other prizes."),
     /** Trees keep producing after the pricing horizon, so their seeds cost more. */
-    TREE(12, 2.5, "Fruit Trees", "Plant once and harvest for good."),
+    TREE(12, 2.5, 10, "Fruit Trees", "Plant once and harvest for good."),
     /** The seed shop never sells these. The crop value is a placeholder. */
-    LOOT(4, 2.5, "Rare Finds", "Never sold.");
+    LOOT(4, 2.5, 0, "Rare Finds", "Never sold.");
 
     /** Multiplies the profit of a plot per day. */
     public final double profitFactor;
     /** A planting earns this many times its seed price in Emerald Coins. */
     public final double coinReturn;
+    /** Rubies each purchase costs on top of the Emerald Coins. */
+    public final int extraRubies;
     public final String displayName;
     public final String description;
 
-    SeedTier(final double profitFactor, final double coinReturn, final String displayName, final String description) {
+    SeedTier(final double profitFactor, final double coinReturn, final int extraRubies,
+             final String displayName, final String description) {
         this.profitFactor = profitFactor;
         this.coinReturn = coinReturn;
+        this.extraRubies = extraRubies;
         this.displayName = displayName;
         this.description = description;
     }

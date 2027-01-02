@@ -2,7 +2,7 @@
   "ARABICA_COFFEE": {
     "tier": "GOAL",
     "difficulty": "DEMANDING",
-    "rubies": 0,
+    "rubies": 5,
     "emeraldCoins": 40,
     "bundle": 1,
     "cropValue": 5.3333,
@@ -20,7 +20,7 @@
   "BLACKBERRY": {
     "tier": "STEP",
     "difficulty": "EASY",
-    "rubies": 0,
+    "rubies": 1,
     "emeraldCoins": 14,
     "bundle": 1,
     "cropValue": 1.7188,
@@ -29,7 +29,7 @@
   "BLACK_CHERRY": {
     "tier": "TREE",
     "difficulty": "EASY",
-    "rubies": 0,
+    "rubies": 10,
     "emeraldCoins": 63,
     "bundle": 1,
     "cropValue": 23.75,
@@ -47,7 +47,7 @@
   "BLUE_POPCORN": {
     "tier": "STEP",
     "difficulty": "EASY",
-    "rubies": 0,
+    "rubies": 1,
     "emeraldCoins": 6,
     "bundle": 4,
     "cropValue": 5.0,
@@ -65,7 +65,7 @@
   "CAMAROSA_STRAWBERRY": {
     "tier": "STEP",
     "difficulty": "EASY",
-    "rubies": 0,
+    "rubies": 1,
     "emeraldCoins": 11,
     "bundle": 1,
     "cropValue": 1.875,
@@ -74,7 +74,7 @@
   "CAMELIA_TEA": {
     "tier": "GOAL",
     "difficulty": "EASY",
-    "rubies": 0,
+    "rubies": 5,
     "emeraldCoins": 22,
     "bundle": 1,
     "cropValue": 1.4224,
@@ -101,7 +101,7 @@
   "CAVENDISH_BANANA": {
     "tier": "TREE",
     "difficulty": "EASY",
-    "rubies": 0,
+    "rubies": 10,
     "emeraldCoins": 45,
     "bundle": 1,
     "cropValue": 3.4896,
@@ -128,7 +128,7 @@
   "CONCORD_GRAPE": {
     "tier": "GOAL",
     "difficulty": "MODERATE",
-    "rubies": 0,
+    "rubies": 5,
     "emeraldCoins": 24,
     "bundle": 1,
     "cropValue": 6.0833,
@@ -137,7 +137,7 @@
   "CRIOLLO_COCOA": {
     "tier": "TREE",
     "difficulty": "EASY",
-    "rubies": 0,
+    "rubies": 10,
     "emeraldCoins": 58,
     "bundle": 1,
     "cropValue": 10.9434,
@@ -146,7 +146,7 @@
   "DENT_CORN": {
     "tier": "STEP",
     "difficulty": "EASY",
-    "rubies": 0,
+    "rubies": 1,
     "emeraldCoins": 6,
     "bundle": 4,
     "cropValue": 17.5,
@@ -155,7 +155,7 @@
   "DWARF_COCONUT": {
     "tier": "TREE",
     "difficulty": "EASY",
-    "rubies": 0,
+    "rubies": 10,
     "emeraldCoins": 55,
     "bundle": 1,
     "cropValue": 6.8619,
@@ -173,7 +173,7 @@
   "EUREKA_LEMON": {
     "tier": "TREE",
     "difficulty": "EASY",
-    "rubies": 0,
+    "rubies": 10,
     "emeraldCoins": 63,
     "bundle": 1,
     "cropValue": 14.0741,
@@ -191,7 +191,7 @@
   "FLY_AGARIC_MUSHROOM": {
     "tier": "STEP",
     "difficulty": "EASY",
-    "rubies": 0,
+    "rubies": 1,
     "emeraldCoins": 9,
     "bundle": 1,
     "cropValue": 6.1111,
@@ -200,7 +200,7 @@
   "FORASTERO_COCOA": {
     "tier": "TREE",
     "difficulty": "EASY",
-    "rubies": 0,
+    "rubies": 10,
     "emeraldCoins": 51,
     "bundle": 1,
     "cropValue": 9.6855,
@@ -218,7 +218,7 @@
   "GIANT_COCONUT": {
     "tier": "TREE",
     "difficulty": "EASY",
-    "rubies": 0,
+    "rubies": 10,
     "emeraldCoins": 71,
     "bundle": 1,
     "cropValue": 8.9916,
@@ -227,7 +227,7 @@
   "GLOBE_EGGPLANT": {
     "tier": "STEP",
     "difficulty": "DEMANDING",
-    "rubies": 0,
+    "rubies": 1,
     "emeraldCoins": 8,
     "bundle": 4,
     "cropValue": 8.3333,
@@ -254,7 +254,7 @@
   "GOLD_KIWI": {
     "tier": "TREE",
     "difficulty": "EASY",
-    "rubies": 0,
+    "rubies": 10,
     "emeraldCoins": 51,
     "bundle": 1,
     "cropValue": 24.4444,
@@ -263,7 +263,7 @@
   "GOOSEBERRY": {
     "tier": "GOAL",
     "difficulty": "VERY_DEMANDING",
-    "rubies": 0,
+    "rubies": 5,
     "emeraldCoins": 42,
     "bundle": 1,
     "cropValue": 7.8438,
@@ -272,7 +272,7 @@
   "GRANNY_SMITH_APPLE": {
     "tier": "TREE",
     "difficulty": "EASY",
-    "rubies": 0,
+    "rubies": 10,
     "emeraldCoins": 51,
     "bundle": 1,
     "cropValue": 39.4872,
@@ -281,7 +281,7 @@
   "GREEN_BELL_PEPPER": {
     "tier": "STEP",
     "difficulty": "DEMANDING",
-    "rubies": 0,
+    "rubies": 1,
     "emeraldCoins": 8,
     "bundle": 4,
     "cropValue": 8.3333,
@@ -317,7 +317,7 @@
   "HASS_AVOCADO": {
     "tier": "TREE",
     "difficulty": "EASY",
-    "rubies": 0,
+    "rubies": 10,
     "emeraldCoins": 57,
     "bundle": 1,
     "cropValue": 10.625,
@@ -326,7 +326,7 @@
   "HEIRLOOM_TOMATO": {
     "tier": "STEP",
     "difficulty": "MODERATE",
-    "rubies": 0,
+    "rubies": 1,
     "emeraldCoins": 8,
     "bundle": 4,
     "cropValue": 2.5,
@@ -335,7 +335,7 @@
   "HERBAL_TEA": {
     "tier": "GOAL",
     "difficulty": "EASY",
-    "rubies": 0,
+    "rubies": 5,
     "emeraldCoins": 22,
     "bundle": 1,
     "cropValue": 1.4224,
@@ -344,7 +344,7 @@
   "HERITAGE_RASPBERRY": {
     "tier": "STEP",
     "difficulty": "EASY",
-    "rubies": 0,
+    "rubies": 1,
     "emeraldCoins": 10,
     "bundle": 1,
     "cropValue": 1.1538,
@@ -362,7 +362,7 @@
   "HONEYCRISP_APPLE": {
     "tier": "TREE",
     "difficulty": "EASY",
-    "rubies": 0,
+    "rubies": 10,
     "emeraldCoins": 51,
     "bundle": 1,
     "cropValue": 24.4444,
@@ -398,7 +398,7 @@
   "JALAPENO_PEPPER": {
     "tier": "STEP",
     "difficulty": "DEMANDING",
-    "rubies": 0,
+    "rubies": 1,
     "emeraldCoins": 8,
     "bundle": 4,
     "cropValue": 3.125,
@@ -407,7 +407,7 @@
   "JASMINE_RICE": {
     "tier": "STEP",
     "difficulty": "DEMANDING",
-    "rubies": 0,
+    "rubies": 1,
     "emeraldCoins": 10,
     "bundle": 4,
     "cropValue": 30.0,
@@ -425,7 +425,7 @@
   "KIWI": {
     "tier": "TREE",
     "difficulty": "EASY",
-    "rubies": 0,
+    "rubies": 10,
     "emeraldCoins": 51,
     "bundle": 1,
     "cropValue": 39.4872,
@@ -443,7 +443,7 @@
   "MORELLO_CHERRY": {
     "tier": "TREE",
     "difficulty": "EASY",
-    "rubies": 0,
+    "rubies": 10,
     "emeraldCoins": 65,
     "bundle": 1,
     "cropValue": 24.25,
@@ -452,7 +452,7 @@
   "MOREL_MUSHROOM": {
     "tier": "STEP",
     "difficulty": "EASY",
-    "rubies": 0,
+    "rubies": 1,
     "emeraldCoins": 9,
     "bundle": 1,
     "cropValue": 5.9722,
@@ -461,7 +461,7 @@
   "NAVEL_ORANGE": {
     "tier": "TREE",
     "difficulty": "EASY",
-    "rubies": 0,
+    "rubies": 10,
     "emeraldCoins": 68,
     "bundle": 1,
     "cropValue": 19.6154,
@@ -470,7 +470,7 @@
   "NORI": {
     "tier": "STEP",
     "difficulty": "EASY",
-    "rubies": 0,
+    "rubies": 1,
     "emeraldCoins": 9,
     "bundle": 1,
     "cropValue": 3.7963,
@@ -479,7 +479,7 @@
   "NORTHERN_BLUEBERRY": {
     "tier": "GOAL",
     "difficulty": "DEMANDING",
-    "rubies": 0,
+    "rubies": 5,
     "emeraldCoins": 36,
     "bundle": 1,
     "cropValue": 8.9583,
@@ -488,7 +488,7 @@
   "PICUAL_OLIVE": {
     "tier": "TREE",
     "difficulty": "EASY",
-    "rubies": 0,
+    "rubies": 10,
     "emeraldCoins": 67,
     "bundle": 1,
     "cropValue": 20.8333,
@@ -497,7 +497,7 @@
   "PIRI_PEPPER": {
     "tier": "STEP",
     "difficulty": "VERY_DEMANDING",
-    "rubies": 0,
+    "rubies": 1,
     "emeraldCoins": 10,
     "bundle": 4,
     "cropValue": 1.5385,
@@ -506,7 +506,7 @@
   "PLANTAIN": {
     "tier": "TREE",
     "difficulty": "EASY",
-    "rubies": 0,
+    "rubies": 10,
     "emeraldCoins": 45,
     "bundle": 1,
     "cropValue": 3.4896,
@@ -533,7 +533,7 @@
   "QUEEN_ANNE_CHERRY": {
     "tier": "TREE",
     "difficulty": "EASY",
-    "rubies": 0,
+    "rubies": 10,
     "emeraldCoins": 63,
     "bundle": 1,
     "cropValue": 33.9286,
@@ -542,7 +542,7 @@
   "QUEEN_PINEAPPLE": {
     "tier": "GOAL",
     "difficulty": "MODERATE",
-    "rubies": 0,
+    "rubies": 5,
     "emeraldCoins": 23,
     "bundle": 1,
     "cropValue": 69.0,
@@ -551,7 +551,7 @@
   "RED_DELICIOUS_APPLE": {
     "tier": "TREE",
     "difficulty": "EASY",
-    "rubies": 0,
+    "rubies": 10,
     "emeraldCoins": 51,
     "bundle": 1,
     "cropValue": 24.4444,
@@ -569,7 +569,7 @@
   "RED_PITAYA": {
     "tier": "STEP",
     "difficulty": "EASY",
-    "rubies": 0,
+    "rubies": 1,
     "emeraldCoins": 10,
     "bundle": 1,
     "cropValue": 7.0,
@@ -596,7 +596,7 @@
   "RUSSET_POTATO": {
     "tier": "STEP",
     "difficulty": "MODERATE",
-    "rubies": 0,
+    "rubies": 1,
     "emeraldCoins": 8,
     "bundle": 4,
     "cropValue": 2.8125,
@@ -605,7 +605,7 @@
   "SILVERSKIN_GARLIC": {
     "tier": "STEP",
     "difficulty": "MODERATE",
-    "rubies": 0,
+    "rubies": 1,
     "emeraldCoins": 11,
     "bundle": 4,
     "cropValue": 32.5,
@@ -614,7 +614,7 @@
   "SIMCA_PLUM": {
     "tier": "TREE",
     "difficulty": "EASY",
-    "rubies": 0,
+    "rubies": 10,
     "emeraldCoins": 65,
     "bundle": 1,
     "cropValue": 24.25,
@@ -677,7 +677,7 @@
   "WAKAME": {
     "tier": "STEP",
     "difficulty": "EASY",
-    "rubies": 0,
+    "rubies": 1,
     "emeraldCoins": 9,
     "bundle": 1,
     "cropValue": 7.8846,
@@ -704,7 +704,7 @@
   "WHITE_GRAPE": {
     "tier": "GOAL",
     "difficulty": "MODERATE",
-    "rubies": 0,
+    "rubies": 5,
     "emeraldCoins": 24,
     "bundle": 1,
     "cropValue": 6.0833,
@@ -722,7 +722,7 @@
   "YELLOW_PITAYA": {
     "tier": "GOAL",
     "difficulty": "EASY",
-    "rubies": 0,
+    "rubies": 5,
     "emeraldCoins": 23,
     "bundle": 1,
     "cropValue": 33.75,
@@ -740,7 +740,7 @@
   "SUGAR_BEET": {
     "tier": "STEP",
     "difficulty": "EASY",
-    "rubies": 0,
+    "rubies": 1,
     "emeraldCoins": 8,
     "bundle": 4,
     "cropValue": 22.5,

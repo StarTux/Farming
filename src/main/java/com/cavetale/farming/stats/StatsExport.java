@@ -215,7 +215,8 @@ final class StatsExport {
                           things done, without tests. A watering counts every plant which got water.
 
             prices.csv and tool_prices.csv, the prices at the time of the export
-              rubies, coins  the seed costs either rubies for one, or coins for a bundle
+              rubies, coins  a starter costs either rubies for one, or coins for a bundle.
+                             Other seeds cost both for a bundle
               crop_coins     coins the bin pays for one harvested item, if the seed is sold
             """.formatted(time, period(), plants.size(), trades.size(), playerDays.size(), tests, endReasons()).lines().toList();
     }
