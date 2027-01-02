@@ -108,8 +108,13 @@ multipliers live in `SeedTier` and `CareDifficulty`.
 
 `PriceTable.LOOT_COINS` sets what the bin pays for each item, in Emerald
 Coins. Nobody can buy the seeds and harvests never return them, so the
-number of seeds found limits the income, not the price. No source hands
-out the seeds yet.
+number of seeds found limits the income, not the price.
+
+`Loot` in Mytems hands out the seeds as prime loot, which Dungeons, the
+daily game chest, Mob Arena and Hive share. Each round adds four random
+kinds to the 24 other prizes, four seeds of a single-harvest crop or one
+of a crop that keeps bearing. `LootSeedsTest` compares its lists with the
+`LOOT` tier.
 
 - Single harvest of about three items, which should feel like a find:
   Infernal Nether Wart 2, Ashen Nether Wart 3, Glowroot 3, Gloomrot
@@ -249,4 +254,4 @@ least hours a day for a first harvest, half and 90% of the all-day yield.
   source. A small reward with a limit per farming year could work.
 - Demand which rewards variety, such as rotating orders with a bonus. It
   should never pay less than the price in the tooltip.
-- Where players find loot seeds.
+- Whether prime loot hands out enough loot seeds. Raids could add more.
