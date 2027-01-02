@@ -61,7 +61,7 @@ public final class PriceReport {
                                   coinsPerDay(table.result(variety, oneHour), price.coinsPerSeed(), cropCoins),
                                   coinsPerDay(table.result(variety, threeHours), price.coinsPerSeed(), cropCoins),
                                   fmt(PriceTable.careCost(variety, result)),
-                                  price.sold() ? result.note() : "placeholder, set by hand"));
+                                  price.sold() ? result.note() : "crop value set by hand"));
         }
         Files.writeString(RESOURCE, FarmPrices.serialize(prices));
         Files.write(Path.of("docs", "farming-prices.csv"), lines);

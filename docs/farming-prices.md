@@ -102,7 +102,23 @@ multipliers live in `SeedTier` and `CareDifficulty`.
 - Tree: all trees.
 - Loot: the fantasy crops with special requirements, plus the Nether and
   End crops, glowroot and glow berries. The vendor sells no seed. Their
-  crop values are placeholders at the goal rate, to be set by hand.
+  crop prices are set by hand, see below.
+
+### Loot crops
+
+`PriceTable.LOOT_COINS` sets what the bin pays for each item, in Emerald
+Coins. Nobody can buy the seeds and harvests never return them, so the
+number of seeds found limits the income, not the price. No source hands
+out the seeds yet.
+
+- Single harvest of about three items, which should feel like a find:
+  Infernal Nether Wart 2, Ashen Nether Wart 3, Glowroot 3, Gloomrot
+  Nether Wart 4, Ethereal Chorus Fruit 5.
+- Keeps bearing, 0.7–1.6 coins per plant and day by effort, where a tree
+  earns 1: Bright Glow Berry 1.5, Warpal Berry 0.75, Spicy Fig 2, Candy
+  Grape 2, Turbo Coffee 1.5, Sunset Tea 0.5, Midnight Dragonbloom 1,
+  Blueshell Banana 0.5, False Pickle 1. The simulation ignores special
+  needs such as lightning or mob kills, so the real income is lower.
 
 ### Difficulty
 
@@ -159,9 +175,8 @@ ruby.
 
 Players sell crops in a Shipping Bin, a placeable crate from the tools
 menu for 5 rubies. Anything fits inside. At midnight server time, UTC−11
-like the season calendar, the bin pays for every harvest of a seed the
-shop sells, at its `cropValue`, and keeps everything else. Loot crops do
-not sell until they get prices by hand.
+like the season calendar, the bin pays for every harvested crop,
+loot crops included, at its `cropValue`, and keeps everything else.
 
 - It pays whole Emerald Coins, one per `ShippingValue.CROP_VALUE_PER_COIN`
   rubies of crop value, and never rubies. Value short of a whole coin
@@ -197,7 +212,7 @@ Emerald Coins a planting earns.
    Fly Agaric, Morel, seaweed and the Nether and End crops never die.
 4. Nether, End and cave crops grow at different speeds within each
    habitat. Infernal Nether Wart is ready within a day, Gloomrot and
-   chorus fruit take three. Loot prices should be set by hand.
+   chorus fruit take three. Loot prices are set by hand.
 5. Loot crops get their difficulty by hand in `PriceTable.LOOT_DIFFICULTY`,
    since special supplies, timing and slow growth are care that visits
    do not measure.
@@ -234,4 +249,4 @@ least hours a day for a first harvest, half and 90% of the all-day yield.
   source. A small reward with a limit per farming year could work.
 - Demand which rewards variety, such as rotating orders with a bonus. It
   should never pay less than the price in the tooltip.
-- Hand-set prices for loot crops.
+- Where players find loot seeds.

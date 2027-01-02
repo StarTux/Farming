@@ -81,7 +81,7 @@ public final class PlantingItem implements Mytem {
         }
         if (!care.isEmpty()) lore.paragraph(String.join(" ", care));
         final Component sale = ShippingValue.describe(variety);
-        if (sale != null) lore.trait("sells for", sale);
+        if (sale != null) lore.inlineTrait("sells for", sale);
         return lore.lines();
     }
 

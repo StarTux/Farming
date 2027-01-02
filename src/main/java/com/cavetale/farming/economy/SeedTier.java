@@ -18,7 +18,7 @@ public enum SeedTier {
     GOAL(4, 2.5, 5, "Rare Seeds", "Coffee, tea, grapes and other prizes."),
     /** Trees keep producing after the pricing horizon, so their seeds cost more. */
     TREE(12, 2.5, 10, "Fruit Trees", "Plant once and harvest for good."),
-    /** The seed shop never sells these. The crop value is a placeholder. */
+    /** The seed shop never sells these. Their crop prices are set by hand. */
     LOOT(4, 2.5, 0, "Rare Finds", "Never sold.");
 
     /** Multiplies the profit of a plot per day. */

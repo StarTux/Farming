@@ -14,7 +14,7 @@
     "rubies": 0,
     "emeraldCoins": 0,
     "bundle": 1,
-    "cropValue": 3.3333,
+    "cropValue": 18.0,
     "firstHarvestDays": 3.0
   },
   "BLACKBERRY": {
@@ -41,7 +41,7 @@
     "rubies": 0,
     "emeraldCoins": 0,
     "bundle": 1,
-    "cropValue": 1.6755,
+    "cropValue": 3.0,
     "firstHarvestDays": 3.0
   },
   "BLUE_POPCORN": {
@@ -59,7 +59,7 @@
     "rubies": 0,
     "emeraldCoins": 0,
     "bundle": 1,
-    "cropValue": 6.8333,
+    "cropValue": 9.0,
     "firstHarvestDays": 1.0
   },
   "CAMAROSA_STRAWBERRY": {
@@ -86,7 +86,7 @@
     "rubies": 0,
     "emeraldCoins": 0,
     "bundle": 1,
-    "cropValue": 7.5,
+    "cropValue": 12.0,
     "firstHarvestDays": 48.0
   },
   "CANTALOUPE": {
@@ -167,7 +167,7 @@
     "rubies": 0,
     "emeraldCoins": 0,
     "bundle": 1,
-    "cropValue": 7.5,
+    "cropValue": 30.0,
     "firstHarvestDays": 5.0
   },
   "EUREKA_LEMON": {
@@ -185,7 +185,7 @@
     "rubies": 0,
     "emeraldCoins": 0,
     "bundle": 1,
-    "cropValue": 3.1127,
+    "cropValue": 6.0,
     "firstHarvestDays": 3.0424
   },
   "FLY_AGARIC_MUSHROOM": {
@@ -239,7 +239,7 @@
     "rubies": 0,
     "emeraldCoins": 0,
     "bundle": 1,
-    "cropValue": 4.1667,
+    "cropValue": 24.0,
     "firstHarvestDays": 3.0
   },
   "GLOWROOT": {
@@ -248,7 +248,7 @@
     "rubies": 0,
     "emeraldCoins": 0,
     "bundle": 1,
-    "cropValue": 5.8333,
+    "cropValue": 18.0,
     "firstHarvestDays": 5.0
   },
   "GOLD_KIWI": {
@@ -392,7 +392,7 @@
     "rubies": 0,
     "emeraldCoins": 0,
     "bundle": 1,
-    "cropValue": 2.5,
+    "cropValue": 12.0,
     "firstHarvestDays": 2.0
   },
   "JALAPENO_PEPPER": {
@@ -437,7 +437,7 @@
     "rubies": 0,
     "emeraldCoins": 0,
     "bundle": 1,
-    "cropValue": 3.4444,
+    "cropValue": 6.0,
     "firstHarvestDays": 2.0
   },
   "MORELLO_CHERRY": {
@@ -626,7 +626,7 @@
     "rubies": 0,
     "emeraldCoins": 0,
     "bundle": 1,
-    "cropValue": 9.0833,
+    "cropValue": 12.0,
     "firstHarvestDays": 5.0
   },
   "SUGAR_PIE_PUMPKIN": {
@@ -644,7 +644,7 @@
     "rubies": 0,
     "emeraldCoins": 0,
     "bundle": 1,
-    "cropValue": 1.778,
+    "cropValue": 3.0,
     "firstHarvestDays": 39.0
   },
   "SWEET_CORN": {
@@ -671,7 +671,7 @@
     "rubies": 0,
     "emeraldCoins": 0,
     "bundle": 1,
-    "cropValue": 5.3333,
+    "cropValue": 9.0,
     "firstHarvestDays": 84.0
   },
   "WAKAME": {
@@ -689,7 +689,7 @@
     "rubies": 0,
     "emeraldCoins": 0,
     "bundle": 1,
-    "cropValue": 3.625,
+    "cropValue": 4.5,
     "firstHarvestDays": 5.0
   },
   "WATERMELON": {

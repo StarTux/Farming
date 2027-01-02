@@ -12,10 +12,8 @@ public final class ShippingValueTest {
         final Map<Mytems, Double> values = ShippingValue.build(FarmPrices.all());
         for (Map.Entry<PlantVariety, FarmPrice> entry : FarmPrices.all().entrySet()) {
             final Double value = values.get(entry.getKey().getHarvestItem());
-            if (entry.getValue().sold()) {
-                Assert.assertNotNull(entry.getKey().name(), value);
-                Assert.assertTrue(entry.getKey().name(), value > 0.0);
-            }
+            Assert.assertNotNull(entry.getKey().name(), value);
+            Assert.assertTrue(entry.getKey().name(), value > 0.0);
         }
     }
 

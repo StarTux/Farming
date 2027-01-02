@@ -97,6 +97,18 @@ public final class FarmPricesTest {
         }
     }
 
+    /** Every loot crop sells at its price by hand, in Emerald Coins. */
+    @Test
+    public void lootCropsSellAtTheirHandSetPrice() {
+        for (PlantVariety variety : PlantVariety.values()) {
+            final boolean loot = SeedTier.of(variety) == SeedTier.LOOT;
+            assertEquals(variety.name(), loot, PriceTable.LOOT_COINS.containsKey(variety));
+            if (!loot) continue;
+            final double value = ShippingValue.all().get(variety.getHarvestItem());
+            assertEquals(variety.name(), PriceTable.LOOT_COINS.get(variety), ShippingValue.coins(value), 0.0001);
+        }
+    }
+
     @Test
     public void lootIsNeverOffered() {
         for (SeasonWindow window : SeasonWindow.values()) {

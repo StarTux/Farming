@@ -46,6 +46,31 @@ public final class PriceTable {
         Map.entry(PlantVariety.ETHEREAL_CHORUS_FRUIT, CareDifficulty.DEMANDING),
         Map.entry(PlantVariety.SPICY_FIG, CareDifficulty.DEMANDING));
 
+    /**
+     * Emerald Coins for one harvested item of each loot crop. Nobody
+     * can buy the seeds and harvests never return them, so the finds
+     * limit the income. Crops with a single harvest pay a lot for it.
+     * Those that keep bearing earn 0.7 to 1.6 coins a day, by effort,
+     * where a tree earns one.
+     */
+    static final Map<PlantVariety, Double> LOOT_COINS = Map.ofEntries(
+        // Single harvest
+        Map.entry(PlantVariety.INFERNAL_NETHER_WART, 2.0),
+        Map.entry(PlantVariety.ASHEN_NETHER_WART, 3.0),
+        Map.entry(PlantVariety.GLOWROOT, 3.0),
+        Map.entry(PlantVariety.GLOOMROT_NETHER_WART, 4.0),
+        Map.entry(PlantVariety.ETHEREAL_CHORUS_FRUIT, 5.0),
+        // Keeps bearing
+        Map.entry(PlantVariety.BRIGHT_GLOW_BERRY, 1.5),
+        Map.entry(PlantVariety.WARPAL_BERRY, 0.75),
+        Map.entry(PlantVariety.SPICY_FIG, 2.0),
+        Map.entry(PlantVariety.CANDY_GRAPE, 2.0),
+        Map.entry(PlantVariety.TURBO_COFFEE, 1.5),
+        Map.entry(PlantVariety.SUNSET_TEA, 0.5),
+        Map.entry(PlantVariety.MIDNIGHT_DRAGONBLOOM, 1.0),
+        Map.entry(PlantVariety.BLUESHELL_BANANA, 0.5),
+        Map.entry(PlantVariety.FALSE_PICKLE, 1.0));
+
     private final Map<PlantVariety, HarvestSimulation.Result[]> results = new EnumMap<>(PlantVariety.class);
     private final Map<PlantVariety, Integer> daysPerWeek = new EnumMap<>(PlantVariety.class);
     private final HarvestSimulation[] sims = new HarvestSimulation[ROUTINES.length];
@@ -143,13 +168,14 @@ public final class PriceTable {
         // Net profit per day of span = seed * (RETURN - 1) / span.
         final double value = profitPerDay * result.spanDays() / (RETURN - 1.0);
         final int rubies = Math.max(1, (int) Math.ceil(value - 1e-9));
-        final double factor = RETURN / result.items();
-        // The crop follows the rounded seed value, so rounding keeps its return.
-        final double crop = rubies * factor;
+        // The crop follows the rounded seed value, so rounding keeps its return. Loot crops are priced by hand.
+        final double crop = tier == SeedTier.LOOT
+            ? LOOT_COINS.get(variety) * ShippingValue.CROP_VALUE_PER_COIN
+            : rubies * RETURN / result.items();
+        final double factor = crop / rubies;
         final double coinsPerSeed = ShippingValue.coins(rubies * RETURN) / tier.coinReturn;
         final int bundle = coinsPerSeed < BUNDLE_BELOW_COINS ? BUNDLE : 1;
         final int coins = Math.max(1, (int) Math.round(coinsPerSeed * bundle));
-        // Loot seeds are not sold. Their crop value is a placeholder at the tier's rate.
         final boolean sold = tier != SeedTier.LOOT;
         final FarmPrice price = new FarmPrice(tier, difficulty, tier == SeedTier.STARTER ? rubies : tier.extraRubies,
                                               sold ? coins : 0, sold ? bundle : 1, round(crop), round(result.firstHarvestDays()));

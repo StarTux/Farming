@@ -12,6 +12,7 @@ import static com.cavetale.core.font.Unicode.tiny;
 import static com.cavetale.mytems.util.Text.ITEM_LORE_WIDTH;
 import static net.kyori.adventure.text.Component.empty;
 import static net.kyori.adventure.text.Component.text;
+import static net.kyori.adventure.text.Component.textOfChildren;
 import static net.kyori.adventure.text.format.NamedTextColor.*;
 
 /**
@@ -69,7 +70,7 @@ public final class PlantLore {
     /** The growing season and its favorite climate. */
     public void plantingWindows(final GrowingSeason growingSeason) {
         season("growing season", growingSeason);
-        trait("favorite climate", growingSeason.favoriteClimate().getDisplayName());
+        inlineTrait("favorite climate", text(growingSeason.favoriteClimate().getDisplayName()));
     }
 
     /** A labeled season, such as when a plant bears fruit. */
@@ -84,6 +85,11 @@ public final class PlantLore {
     void trait(final String label, final Component value) {
         traits.add(text(tiny(label), DARK_GRAY));
         traits.add(value.colorIfAbsent(WHITE));
+    }
+
+    /** A trait short enough to share the line with its label. */
+    void inlineTrait(final String label, final Component value) {
+        traits.add(textOfChildren(text(tiny(label) + " ", DARK_GRAY), value.colorIfAbsent(WHITE)));
     }
 
     public static String growthTime(final int days) {

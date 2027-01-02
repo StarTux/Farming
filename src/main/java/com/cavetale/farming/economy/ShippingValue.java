@@ -13,8 +13,8 @@ import static net.kyori.adventure.text.Component.text;
 import static net.kyori.adventure.text.Component.textOfChildren;
 
 /**
- * What the shipping bin pays for crops. Only harvests of seeds sold
- * in the shop have a value. Loot crops wait for prices set by hand.
+ * What the shipping bin pays for crops, including loot crops whose
+ * seeds the shop never sells.
  */
 public final class ShippingValue {
     /**
@@ -41,7 +41,7 @@ public final class ShippingValue {
     static Map<Mytems, Double> build(final Map<PlantVariety, FarmPrice> prices) {
         final Map<Mytems, Double> result = new EnumMap<>(Mytems.class);
         for (Map.Entry<PlantVariety, FarmPrice> entry : prices.entrySet()) {
-            if (!entry.getValue().sold()) continue;
+            if (entry.getValue().cropValue() <= 0.0) continue;
             final Mytems harvest = entry.getKey().getHarvestItem();
             if (result.containsKey(harvest)) throw new IllegalStateException("Duplicate harvest item: " + harvest);
             result.put(harvest, entry.getValue().cropValue());
@@ -84,7 +84,7 @@ public final class ShippingValue {
     /** What one harvested item sells for, or null if the harvest does not sell. */
     public static Component describe(final PlantVariety variety) {
         final FarmPrice price = FarmPrices.of(variety);
-        if (price == null || !price.sold()) return null;
+        if (price == null || price.cropValue() <= 0.0) return null;
         return textOfChildren(Mytems.EMERALD_COIN, text(formatCoins(price.cropValue()) + " each"));
     }
 }
